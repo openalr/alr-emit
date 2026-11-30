@@ -1,0 +1,103 @@
+[
+  {
+    "agent_id": "agent-f",
+    "alr_id": "tag-rec-1",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-22T08:00:00Z",
+    "finished_at": "2026-09-22T08:00:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-tagged",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "cost_usd": 0.01,
+    "tokens": {
+      "input": 1000,
+      "output": 100
+    },
+    "tags": [
+      "effort:ACME-26-C-0001",
+      "draft"
+    ]
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "tag-rec-2",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-22T08:10:00Z",
+    "finished_at": "2026-09-22T08:10:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-tagged",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "cost_usd": 0.01,
+    "tokens": {
+      "input": 1000,
+      "output": 100
+    },
+    "tags": [
+      "effort:ACME-26-C-0001",
+      "draft"
+    ]
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "tag-ev-1",
+    "tag": "phase:review",
+    "action": "add",
+    "request_id": "req-tagged",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-09-22T09:00:00Z",
+    "reason": "queued for review"
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "tag-ev-2",
+    "tag": "phase:review",
+    "action": "remove",
+    "request_id": "req-tagged",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-09-22T10:00:00Z",
+    "reason": "review paused"
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "tag-ev-3",
+    "tag": "phase:review",
+    "action": "add",
+    "request_id": "req-tagged",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-09-22T11:00:00Z",
+    "reason": "review resumed"
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "tag-ev-4",
+    "tag": "hotfix",
+    "action": "add",
+    "request_id": "req-tagged",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-09-22T11:30:00Z",
+    "alr_id": "tag-rec-2",
+    "reason": "only this record"
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "tag-ev-5",
+    "tag": "draft",
+    "action": "remove",
+    "request_id": "req-never-seen",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-09-22T12:00:00Z",
+    "reason": "names a request this set does not hold"
+  }
+]

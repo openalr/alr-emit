@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-cost-0.1.schema.json",
+  "title": "OpenALR cost correction event (alr-cost/0.1)",
+  "description": "Append-only cost-correction amendment event, joined by request_id and optionally to one record by alr_id; latest-wins per record by occurred_at, totals per cost_basis (SPEC 3.2.1).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "correction_id",
+    "request_id",
+    "cost_usd",
+    "reason",
+    "occurred_at"
+  ],
+  "properties": {
+    "alr_schema": {
+      "const": "alr-cost/0.1",
+      "description": "Schema version pin."
+    },
+    "correction_id": {
+      "type": "string",
+      "description": "Unique id of this correction event."
+    },
+    "request_id": {
+      "type": "string",
+      "description": "The request whose cost is corrected."
+    },
+    "cost_usd": {
+      "type": "number",
+      "description": "The corrected cost in USD; never null — a correction always knows its figure."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the correction was issued."
+    },
+    "source": {
+      "type": ["string", "null"],
+      "description": "Where the corrected figure came from; nullable and omittable (null is equivalent to omitted)."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the correction was issued (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "alr_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "alr_id of the ONE record (same request_id) whose cost this replaces; nullable and omittable. Absent: request-scoped, replacing the request's current records emitted at or before occurred_at."
+    },
+    "cost_basis": {
+      "enum": ["metered", "api-equivalent", null],
+      "description": "Basis of the corrected figure; nullable and omittable. Absent: the basis of the record(s) corrected (unresolvable over mixed bases)."
+    }
+  }
+}

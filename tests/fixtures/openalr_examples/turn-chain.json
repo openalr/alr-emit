@@ -1,0 +1,97 @@
+[
+  {
+    "agent_id": "agent-f",
+    "alr_id": "turn-1",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-20T09:00:05.000Z",
+    "finished_at": "2026-09-20T09:00:05.000Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-turn-1",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "turn_index": 1,
+    "cost_usd": 0.012,
+    "tokens": {
+      "input": 5200,
+      "output": 410
+    },
+    "started_at": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "turn-2-first",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": true,
+    "emitted_at": "2026-09-20T09:02:11.000Z",
+    "finished_at": "2026-09-20T09:02:11.000Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "unknown",
+    "request_id": "req-turn-2",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "turn_index": 2,
+    "cost_usd": null,
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "started_at": "2026-09-20T09:02:00.000Z",
+    "attempt": 1
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "turn-2-restated",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-20T09:02:40.000Z",
+    "finished_at": "2026-09-20T09:02:40.000Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-turn-2",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "turn_index": 2,
+    "attempt": 2,
+    "supersedes": "turn-2-first",
+    "cost_usd": 0.0215,
+    "tokens": {
+      "input": 7900,
+      "output": 820
+    },
+    "started_at": "2026-09-20T09:02:00.000Z"
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "turn-3",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-20T09:05:30.000Z",
+    "finished_at": "2026-09-20T09:05:30.000Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-turn-3",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "turn_index": 3,
+    "cost_usd": 0.0178,
+    "tokens": {
+      "input": 9100,
+      "output": 655
+    },
+    "started_at": "2026-09-20T09:05:20.000Z"
+  }
+]

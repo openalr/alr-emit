@@ -1,0 +1,254 @@
+# CI for alr-emit.
+# Branch pushes and pull requests run a quick check (Linux, oldest and newest
+# supported Python). A push to main runs the quick check plus a smoke leg each
+# on macOS and Windows (newest Python). Only a version tag push (v*, rc or
+# final) runs the full matrix (Linux, macOS, Windows x every supported
+# Python). A manual run runs exactly one leg of that matrix: both inputs are
+# required and name one system and one Python; there is no "all".
+# A push to a branch named *-qa-reports-* runs nothing: such a branch holds
+# documents only and is never merged.
+name: ci
+
+on:
+  push:
+    branches-ignore: ["*-qa-reports-*"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      # One system of the full matrix; no default, so the run must name it.
+      os:
+        description: "The system of the one leg to run"
+        required: true
+        type: choice
+        options: [ubuntu-latest, macos-latest, windows-latest]
+      # One Python of the full matrix; no default, so the run must name it.
+      python:
+        description: "The Python of the one leg to run"
+        required: true
+        type: choice
+        options: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+
+permissions:
+  contents: read
+
+jobs:
+  # The commit messages and identities this event brings in, by the hygiene
+  # scan's --messages mode. The hygiene scan's --ci-range (tested) picks the
+  # range: a pull request's own commits, a push's new commits
+  # (before..after), or, for a new branch, a tag or a manual run, the
+  # commits not on main. Full history is fetched so the range exists.
+  # The hygiene scan is maintainer tooling that the published source leaves
+  # out (.gitattributes export-ignore). Its steps run wherever any of the
+  # files the published source leaves out is present, so they are mandatory
+  # in the maintainers' repository (a missing scan there fails the step) and
+  # skipped in a checkout of the published source, which holds none of them.
+  messages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Hygiene scan of commit messages
+        if: hashFiles('tools/hygiene_scan.py', 'tools/hygiene_allowlist.txt', 'tests/test_hygiene.py', 'RELEASE-rc-*.md') != ''
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          range="$(python tools/hygiene_scan.py --ci-range --event "$EVENT" --base "$PR_BASE" --head "$PR_HEAD" --before "$BEFORE" --sha "$GITHUB_SHA")"
+          echo "scanning commit messages in $range"
+          python tools/hygiene_scan.py --messages "$range" --no-labels
+
+  # Every event but a version tag push and a manual run.
+  quick:
+    if: >-
+      !(github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Hygiene scan (file names, internal labels, bytecode)
+        # maintainer tooling: see the messages job
+        if: hashFiles('tools/hygiene_scan.py', 'tools/hygiene_allowlist.txt', 'tests/test_hygiene.py', 'RELEASE-rc-*.md') != ''
+        run: python tools/hygiene_scan.py
+      - name: Install package with dev extras
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        run: python -m pytest tests
+
+  # A version tag push (rc or final) only: every system x every supported Python.
+  full:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.os }}
+    # A safety cap, not a target: a hung leg ends here, not at GitHub's 6-hour limit.
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev extras
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        # Windows legs also list the 40 slowest tests.
+        run: python -m pytest tests ${{ runner.os == 'Windows' && '--durations=40' || '' }}
+
+  # A manual run only: the one leg of the full matrix its two inputs name,
+  # with the same steps as a full leg.
+  leg:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["${{ inputs.os }}"]
+        python-version: ["${{ inputs.python }}"]
+    runs-on: ${{ matrix.os }}
+    # A safety cap, not a target: a hung leg ends here, not at GitHub's 6-hour limit.
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev extras
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        # Windows legs also list the 40 slowest tests.
+        run: python -m pytest tests ${{ runner.os == 'Windows' && '--durations=40' || '' }}
+
+  # The wheel a tester installs, built from this commit. It must install into a
+  # fresh virtual environment and report there the version pyproject.toml names;
+  # it is then kept as a workflow artifact named for that version. Nothing is
+  # published and no secret is used.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install uv
+        run: python -m pip install "uv==0.11.16"
+      - name: Build the wheel
+        run: uv build --wheel --out-dir dist
+      - name: Install the wheel into a fresh venv and check its version
+        id: check
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          wheel="$PWD/dist/alr_emit-$version-py3-none-any.whl"
+          test -f "$wheel"
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/python" -m pip install "$wheel"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-venv/bin/alr" --help
+          installed="$("$RUNNER_TEMP/wheel-venv/bin/python" -I -c 'import alr_emit; print(alr_emit.__version__)')"
+          metadata="$("$RUNNER_TEMP/wheel-venv/bin/python" -I -c 'import importlib.metadata as m; print(m.version("alr-emit"))')"
+          echo "pyproject $version, installed alr_emit $installed, metadata $metadata"
+          test "$installed" = "$version"
+          test "$metadata" = "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Upload the wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: alr-emit-${{ steps.check.outputs.version }}-wheel
+          path: dist/alr_emit-${{ steps.check.outputs.version }}-py3-none-any.whl
+          if-no-files-found: error
+
+  # The package a release uploads, checked without any credential: the sdist and
+  # the wheel are both built from this commit, their metadata (the long
+  # description included) must pass the validated-metadata and rendering check of
+  # tools/check_dists.py, and the sdist must
+  # hold what the wheel ships from the package, the spec directory and the kit
+  # plugins, byte for byte, and nothing the export leaves out. Nothing is
+  # published; the same two files are then installed on three systems.
+  dists:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install uv
+        run: python -m pip install "uv==0.11.16"
+      - name: Build the sdist and the wheel
+        run: uv build --out-dir dist
+      - name: Check the metadata, the long description, and the sdist against the wheel and the export
+        run: uv run --no-project --with "packaging==26.3" --with "markdown-it-py==4.2.0" --with "mdurl==0.1.2" python tools/check_dists.py dist .
+      - name: Check both with twine (the check the index's own tooling runs)
+        run: uvx --from "twine==7.0.0" twine check --strict dist/*
+      - name: Upload the distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: alr-emit-dists
+          path: dist/
+          if-no-files-found: error
+
+  # The wheel from the dists job, installed from a local file index (no network
+  # index is read) into a fresh virtual environment on each system: `alr --version`
+  # prints the version pyproject.toml names, and one record is written from a
+  # shipped test transcript and read back.
+  dists-install:
+    needs: dists
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@v4
+        with:
+          name: alr-emit-dists
+          path: dist
+      - name: Install from the local index and run
+        shell: bash
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          python -m venv "$RUNNER_TEMP/dist-venv"
+          venv_python="$RUNNER_TEMP/dist-venv/bin/python"
+          test -f "$venv_python" || venv_python="$RUNNER_TEMP/dist-venv/Scripts/python.exe"
+          "$venv_python" -m pip install --no-index --find-links dist "alr-emit==$version"
+          fixtures="$PWD/fixtures"
+          script="$PWD/tools/check_installed.py"
+          cd "$RUNNER_TEMP"
+          "$venv_python" -I "$script" "$version" "$fixtures"
+
+  # A push to main: one macOS and one Windows leg, newest Python, beside quick. The
+  # Windows leg runs only the tests marked smoke; tags and manual runs run them all.
+  smoke:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        python-version: ["3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev extras
+        run: python -m pip install -e ".[dev]"
+      - name: Run tests
+        run: python -m pytest tests ${{ runner.os == 'Windows' && '-m smoke' || '' }}

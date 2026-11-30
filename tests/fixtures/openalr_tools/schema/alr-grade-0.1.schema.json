@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-grade-0.1.schema.json",
+  "title": "OpenALR quality grade event (alr-grade/0.1)",
+  "description": "Append-only quality-grade amendment event, joined to a record by request_id, latest-wins by graded_at.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "grade_id",
+    "request_id",
+    "grade",
+    "grader",
+    "graded_at"
+  ],
+  "properties": {
+    "alr_schema": {
+      "const": "alr-grade/0.1",
+      "description": "Schema version pin."
+    },
+    "grade_id": {
+      "type": "string",
+      "description": "Unique id of this grade event."
+    },
+    "request_id": {
+      "type": "string",
+      "description": "The request being graded."
+    },
+    "grade": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Quality grade, 1 (worst) to 5 (best)."
+    },
+    "grader": {
+      "type": "string",
+      "description": "Identifier of the grading principal (human or agent)."
+    },
+    "comment": {
+      "type": ["string", "null"],
+      "description": "Free-text rationale; nullable and omittable (null is equivalent to omitted). Potentially sensitive — redact before publishing outside your org (see spec privacy note)."
+    },
+    "graded_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the grade was issued (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "note": "The OpenALR specification schemas and versioning history, copied unchanged from the spec repository. They ship inside the wheel as alr_emit/spec/.",
+  "source_repository": "openalr",
+  "source_commit": "09dee8ba3873bd258d749715ae441c5a1953fc4b",
+  "files": [
+    {"vendored": "VERSIONING.md", "source": "VERSIONING.md", "sha256": "8fb39cbaca550ed0048b4e51ab3f376488a4e99d77242ad784031bf2960e5019"},
+    {"vendored": "schema/alr-0.1.schema.json", "source": "schema/alr-0.1.schema.json", "sha256": "6a1bf1a4d36be3047e8e76c35e7f4ee2a2c18b50b6be5f5d586ce3fd95ae9a8a"},
+    {"vendored": "schema/alr-acceptance-0.1.schema.json", "source": "schema/alr-acceptance-0.1.schema.json", "sha256": "7027caae659d104cc220b757aca8ef5916dce1a50342b91130999e4d9b7ceaad"},
+    {"vendored": "schema/alr-cost-0.1.schema.json", "source": "schema/alr-cost-0.1.schema.json", "sha256": "bbf42a55ab495c86d323a4d1ec9ffe0a22b183bd69e465faa8b115b5731525b5"},
+    {"vendored": "schema/alr-grade-0.1.schema.json", "source": "schema/alr-grade-0.1.schema.json", "sha256": "37e421ad759598a2207f0f46c9601595acac0e7dd8511c7d939f865b5efc56e3"},
+    {"vendored": "schema/alr-plan-0.1.schema.json", "source": "schema/alr-plan-0.1.schema.json", "sha256": "e44f0a6765942c5165645ebf85bdcf4ab520f252081ddb4288a6460dcf9a85d1"},
+    {"vendored": "schema/alr-session-0.1.schema.json", "source": "schema/alr-session-0.1.schema.json", "sha256": "faf1ef38a744e809d23e93cbf7955d7b3e0f858bc0eba8b71e59ebca95f9228f"},
+    {"vendored": "schema/alr-tag-0.1.schema.json", "source": "schema/alr-tag-0.1.schema.json", "sha256": "75943063b72cfa6a78a9b1349f1c91730e6b20bf9516144271f04557e9a3d0a1"}
+  ]
+}

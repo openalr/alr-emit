@@ -1,0 +1,28 @@
+{
+  "result": "Print-mode answer placeholder.",
+  "session_id": "12121212-3434-5656-7878-909090909090",
+  "num_turns": 4,
+  "total_cost_usd": 0.42,
+  "usage": {
+    "input_tokens": 5200,
+    "output_tokens": 1900,
+    "cache_read_input_tokens": 41000,
+    "cache_creation_input_tokens": 2600
+  },
+  "modelUsage": {
+    "demo-model-small": {
+      "inputTokens": 400,
+      "outputTokens": 60,
+      "costUSD": 0.004
+    },
+    "demo-model-large": {
+      "inputTokens": 4800,
+      "outputTokens": 1840,
+      "costUSD": 0.416,
+      "modelCalls": 6
+    }
+  },
+  "permission_denials": [
+    {"tool_name": "Bash", "tool_input": {"command": "rm -rf /tmp/demo"}}
+  ]
+}

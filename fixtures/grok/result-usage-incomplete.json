@@ -1,0 +1,21 @@
+{
+  "_fixture_note": "SYNTHETIC: no real grok 1.0.50 capture exercises this branch (twelve real headless runs, two models, all reported a positive total_cost_usd and no completeness flag). Keys follow the real result shape (text, requestId); values are invented. The adapter ignores this key.",
+  "text": "Task summary placeholder.",
+  "stopReason": "end_turn",
+  "sessionId": "99999999-8888-7777-6666-222222222222",
+  "requestId": "22222222-aaaa-bbbb-cccc-dddddddddddd",
+  "num_turns": 2,
+  "usage_is_incomplete": true,
+  "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 340,
+    "cache_read_input_tokens": 800
+  },
+  "modelUsage": {
+    "demo-grok-model": {
+      "modelCalls": 2,
+      "inputTokens": 1200,
+      "outputTokens": 340
+    }
+  }
+}

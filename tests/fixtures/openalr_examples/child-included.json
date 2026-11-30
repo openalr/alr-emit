@@ -1,0 +1,49 @@
+[
+  {
+    "agent_id": "agent-g",
+    "alr_id": "grok-parent",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-21T14:00:30.000Z",
+    "finished_at": "2026-09-21T14:00:30.000Z",
+    "harness": "acme-tui",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-parent-g",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "cost_usd": 0.0412,
+    "tokens": {
+      "input": 20000,
+      "output": 1500,
+      "cache_read": 3000
+    },
+    "started_at": "2026-09-21T14:00:00.000Z"
+  },
+  {
+    "agent_id": "agent-g",
+    "alr_id": "grok-child",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "emitted_at": "2026-09-21T14:00:22.000Z",
+    "finished_at": "2026-09-21T14:00:22.000Z",
+    "harness": "acme-tui",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "req-child-g",
+    "session_id": "sess-7d1c",
+    "synthetic": false,
+    "cost_usd": 0.0108,
+    "parent_request_id": "req-parent-g",
+    "parent_inclusion": "included_in_parent",
+    "tokens": {
+      "input": 6000,
+      "output": 400
+    },
+    "started_at": "2026-09-21T14:00:10.000Z"
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-acceptance-0.1.schema.json",
+  "title": "OpenALR acceptance (alr-acceptance/0.1)",
+  "description": "A task of a project is accepted (withdrawn: false) or an earlier acceptance withdrawn (withdrawn: true). (project, task, seq) is the idempotency key; the greatest seq decides the task's state, never accepted_at (SPEC section 9.2).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "project",
+    "task",
+    "seq",
+    "accepted_at",
+    "accepted_by",
+    "withdrawn"
+  ],
+  "properties": {
+    "alr_schema": {
+      "const": "alr-acceptance/0.1",
+      "description": "Schema version pin."
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9:_.-]{1,120}$",
+      "description": "The value of the project: tag, without the key, as in a plan."
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9:_.-]{1,123}$",
+      "description": "The value of the task: tag, without the key, as in a plan."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Place in the order of acceptances of (project, task); with them, the idempotency key."
+    },
+    "accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the task was accepted or the acceptance withdrawn (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "accepted_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the accepting principal; SHOULD differ from the principal that did the work."
+    },
+    "withdrawn": {
+      "type": "boolean",
+      "description": "false: accepted; true: a withdrawal (the task is no longer accepted)."
+    },
+    "grade": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 5,
+      "description": "The accepting principal's grade of the task (the alr-grade/0.1 scale); not a grade of any request. Null or absent on a withdrawal."
+    },
+    "evidence": {
+      "type": ["string", "null"],
+      "description": "Where the accepted work can be found or checked (a URI, a commit, a reference). Potentially sensitive, see spec privacy note."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "Free text: why the task was accepted or withdrawn. Potentially sensitive, see spec privacy note."
+    }
+  },
+  "if": {"required": ["withdrawn"], "properties": {"withdrawn": {"const": true}}},
+  "then": {"properties": {"grade": {"type": "null"}}}
+}

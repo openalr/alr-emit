@@ -1,0 +1,101 @@
+# A dry run of a release on TestPyPI, the package index for rehearsals.
+#
+# This workflow is run by hand (Actions, "Run workflow"), and only after the
+# maintainer has added a pending trusted publisher for this repository, this
+# workflow file and the environment named testpypi on TestPyPI. It has no other
+# trigger: no push, tag, pull request or schedule starts it.
+#
+# It stores no secret and no token. The publish job asks GitHub for a short-lived
+# OpenID Connect identity (permission id-token: write, on that job alone), and
+# TestPyPI accepts it only from the publisher registered for this file and
+# environment (trusted publishing).
+#
+# Three jobs: build the sdist and the wheel from the chosen commit and check
+# them; upload both to TestPyPI; install the uploaded version back from
+# TestPyPI into a clean virtual environment and run `alr --version`. TestPyPI
+# takes each version once, so a second run needs a new version in pyproject.toml.
+#
+# Publishing to the real PyPI is a separate, later workflow. This one never does.
+name: publish-testpypi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+      - name: Install uv
+        run: python -m pip install "uv==0.11.16"
+      - name: Build the sdist and the wheel
+        run: uv build --out-dir dist
+      - name: Check the metadata, the long description, and the sdist against the wheel and the export
+        run: uv run --no-project --with "packaging==26.3" --with "markdown-it-py==4.2.0" --with "mdurl==0.1.2" python tools/check_dists.py dist .
+      - name: Check both with twine (the check the index's own tooling runs)
+        run: uvx --from "twine==7.0.0" twine check --strict dist/*
+      - name: Read the version
+        id: version
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          test -f "dist/alr_emit-$version-py3-none-any.whl"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Upload the distributions for the publish job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: alr-emit-dists
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: alr-emit-dists
+          path: dist
+      - name: Upload to TestPyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+
+  verify:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.14"
+      - name: Install the uploaded version from TestPyPI and run it
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/testpypi-venv"
+          # TestPyPI alone and no dependencies (there are none): a same-named package on the main
+          # index must not be able to satisfy the pin. The index may take a moment to list the file.
+          for attempt in 1 2 3 4 5 6; do
+            if "$RUNNER_TEMP/testpypi-venv/bin/python" -m pip install --no-cache-dir \
+                --index-url https://test.pypi.org/simple/ \
+                --no-deps \
+                "alr-emit==$VERSION"; then
+              break
+            fi
+            test "$attempt" -lt 6
+            sleep 20
+          done
+          shown="$("$RUNNER_TEMP/testpypi-venv/bin/alr" --version)"
+          echo "$shown"
+          test "$shown" = "OpenALR alr-emit $VERSION"

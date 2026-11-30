@@ -1,0 +1,48 @@
+{
+ "alr_schema": "alr-prices/0.2",
+ "as_of": "2026-11-12",
+ "currency": "USD",
+ "unit": "per_million_tokens",
+ "published_at": "2026-11-12T00:00:00Z",
+ "entries": [
+  {
+   "vendor": "anthropic",
+   "model": "test-model-a",
+   "effective_from": "2026-01-01",
+   "input": 3.0,
+   "output": 15.0,
+   "cache_read": 0.3,
+   "cache_write": 3.75,
+   "source_url": "https://example.invalid/a",
+   "accessed": "2026-11-12",
+   "verified_by": "test",
+   "higher_tier_above_prompt_tokens": null
+  },
+  {
+   "vendor": "anthropic",
+   "model": "test-model-a",
+   "effective_from": "2026-11-01",
+   "input": 2.0,
+   "output": 10.0,
+   "cache_read": 0.2,
+   "cache_write": 2.5,
+   "source_url": "https://example.invalid/a",
+   "accessed": "2026-11-12",
+   "verified_by": "test",
+   "higher_tier_above_prompt_tokens": null
+  },
+  {
+   "vendor": "xai",
+   "model": "test-model-b",
+   "effective_from": "2026-06-01",
+   "input": 1.0,
+   "output": 5.0,
+   "cache_read": null,
+   "cache_write": null,
+   "source_url": "https://example.invalid/b",
+   "accessed": "2026-11-12",
+   "verified_by": "test",
+   "higher_tier_above_prompt_tokens": 200000
+  }
+ ]
+}

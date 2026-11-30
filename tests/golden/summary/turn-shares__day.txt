@@ -1,0 +1,12 @@
+day         records  input  output  cache rd  cache wr  metered  api-equiv  unstated      est.
+----------  -------  -----  ------  --------  --------  -------  ---------  --------  --------
+2026-10-02       20   3.0k     600       600         0    $3.00      $3.00         ?  $0.0060+
+----------  -------  -----  ------  --------  --------  -------  ---------  --------  --------
+total            20   3.0k     600       600         0    $3.00      $3.00         ?  $0.0060+
+
+20 current records, 20 requests; days in UTC.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+4 subagent records are already inside their parent's tokens and cost, and are not added again.
+$0.0060 of est. is estimated from 8 turn records whose session's cost is unknown; it stands in for that cost and gives way to it once reported.
+2 records have no reported cost: 8 estimated, 2 with no tokens to estimate.

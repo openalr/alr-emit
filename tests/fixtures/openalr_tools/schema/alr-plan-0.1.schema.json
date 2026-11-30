@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-plan-0.1.schema.json",
+  "title": "OpenALR plan (alr-plan/0.1)",
+  "description": "The budget for one project in one cost basis, one document per plan version. Identity is (project, cost_basis, plan_version); a later version replaces earlier ones from its issued_at, and history is kept. Earned value is computed by consumers (SPEC section 9.3), never stored.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "project",
+    "cost_basis",
+    "plan_version",
+    "issued_at",
+    "issued_by",
+    "tasks"
+  ],
+  "$defs": {
+    "plan_date": {
+      "anyOf": [
+        {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"},
+        {"type": "string", "format": "date-time"}
+      ],
+      "$comment": "An RFC 3339 full-date, or a date-time with a UTC offset (SPEC section 2). A full-date bound covers its whole UTC day, inclusive (SPEC section 9.3). The pattern bounds month and day; a day past its month's end (2026-02-30) is beyond JSON Schema and is invalid by RFC 3339.",
+      "description": "A planned date: an RFC 3339 full-date or date-time."
+    },
+    "change": {
+      "type": ["string", "null"],
+      "enum": ["scope", "re_estimate", "basis", "schedule", null],
+      "description": "Why a task differs from the previous plan version (SPEC section 9.1.2). schedule: no money moved (dates only, or a first baseline statement, or both)."
+    },
+    "role_hours": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["role", "hours", "rate_usd"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1, "description": "The role, in the producer's words. Potentially sensitive, see spec privacy note."},
+        "hours": {"type": "number", "minimum": 0, "description": "Hours of this role the task would take."},
+        "rate_usd": {"type": "number", "minimum": 0, "description": "Hourly rate for this role, USD."}
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["task", "budget_usd"],
+      "$comment": "No two tasks of one plan carry the same task, and planned_finish is not before planned_start: both are cross-item rules beyond JSON Schema (SPEC section 9.1, Identity).",
+      "properties": {
+        "task": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9:_.-]{1,123}$",
+          "description": "The value of the task's task: tag, without the key (the tags grammar, at most 128 characters with the key)."
+        },
+        "budget_usd": {"type": "number", "minimum": 0, "description": "The task's budget, USD, in the plan's cost_basis."},
+        "planned_start": {"anyOf": [{"$ref": "#/$defs/plan_date"}, {"type": "null"}]},
+        "planned_finish": {"anyOf": [{"$ref": "#/$defs/plan_date"}, {"type": "null"}]},
+        "human_baseline": {
+          "type": ["array", "null"],
+          "items": {"$ref": "#/$defs/role_hours"},
+          "description": "What the task would cost done by people, one entry per role; its value is the sum of hours x rate_usd (SPEC section 9.1.1). The empty list states no human effort of its own (value 0) and requires a baseline_method and a non-empty baseline_note; omission or null means not stated."
+        },
+        "baseline_method": {
+          "type": ["string", "null"],
+          "enum": ["estimate", "historical", "quote", "measured", null],
+          "description": "How human_baseline was arrived at; required (non-null) with a human_baseline."
+        },
+        "baseline_note": {"type": ["string", "null"], "description": "Free text about the baseline. Potentially sensitive, see spec privacy note."},
+        "change": {"$ref": "#/$defs/change"}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["planned_start"], "properties": {"planned_start": {"type": "string"}}},
+          "then": {"required": ["planned_finish"], "properties": {"planned_finish": {"type": "string"}}}
+        },
+        {
+          "if": {"required": ["planned_finish"], "properties": {"planned_finish": {"type": "string"}}},
+          "then": {"required": ["planned_start"], "properties": {"planned_start": {"type": "string"}}}
+        },
+        {
+          "if": {"required": ["human_baseline"], "properties": {"human_baseline": {"type": "array"}}},
+          "then": {"required": ["baseline_method"], "properties": {"baseline_method": {"type": "string"}}}
+        },
+        {
+          "if": {"required": ["human_baseline"], "properties": {"human_baseline": {"type": "array", "maxItems": 0}}},
+          "then": {"required": ["baseline_note"], "properties": {"baseline_note": {"type": "string", "pattern": "\\S"}}}
+        }
+      ]
+    }
+  },
+  "properties": {
+    "alr_schema": {
+      "const": "alr-plan/0.1",
+      "description": "Schema version pin."
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9:_.-]{1,120}$",
+      "description": "The value of the project: tag the plan covers, without the key (the tags grammar, at most 128 characters with the key)."
+    },
+    "cost_basis": {
+      "enum": ["metered", "api-equivalent"],
+      "description": "The basis the budget is stated in (SPEC section 2.2); part of the plan's identity. Never null."
+    },
+    "plan_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version within (project, cost_basis); ordered by this, never by issued_at."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When this version was issued (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "issued_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier of the issuing principal."
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/task"},
+      "description": "The plan's tasks; the budget at completion is the sum of their budget_usd."
+    },
+    "dropped_tasks": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["task", "change"],
+        "properties": {
+          "task": {"type": "string", "pattern": "^[A-Za-z0-9:_.-]{1,123}$"},
+          "change": {"enum": ["scope", "re_estimate", "basis"], "description": "Why the task was dropped; never schedule (a drop moves money)."}
+        }
+      },
+      "description": "Tasks of the previous version this version no longer holds, each with its change (SPEC section 9.1.2)."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "Free text: why this version was issued. Potentially sensitive, see spec privacy note."
+    }
+  },
+  "if": {"required": ["plan_version"], "properties": {"plan_version": {"const": 1}}},
+  "then": {
+    "properties": {
+      "tasks": {"items": {"properties": {"change": {"type": "null"}}}},
+      "dropped_tasks": {"anyOf": [{"type": "null"}, {"maxItems": 0}]}
+    }
+  }
+}

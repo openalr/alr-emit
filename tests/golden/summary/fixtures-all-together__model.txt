@@ -1,0 +1,16 @@
+model                         records  input  output  cache rd  cache wr  unstated     est.
+----------------------------  -------  -----  ------  --------  --------  --------  -------
+model-a                             3    600      60         0         0  $0.7500+  $0.0004
+grok-4.20-0309-non-reasoning        4  49.3k     332     37.2k         0   $0.0698
+grok-4.6                            9  94.4k    5.8k      101k         0         ?
+claude-opus-5-5                     6     22     944      160k     31.2k
+claude-sonnet-5-5                   3      8     150     16.0k     13.6k         ?
+(none)                              4      0       0         0         0  $0.2419+
+----------------------------  -------  -----  ------  --------  --------  --------  -------
+total                              29   144k    7.3k      314k     44.8k    $1.06+  $0.0004
+
+29 current records, 29 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+16 records have no reported cost: 1 estimated, 12 with no rate, 3 with no tokens to estimate.

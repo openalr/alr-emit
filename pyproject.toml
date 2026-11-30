@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "alr-emit"
+version = "0.1.0"
+description = "Reference emitter for OpenALR Agent Labor Records (alr/0.1)."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Kochab Agentics LLC" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["openalr", "agent", "labor-record", "telemetry", "claude-code"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Documentation = "https://openalr.org/"
+
+[project.scripts]
+alr-emit-claude = "alr_emit.adapters.claude_code:main"
+alr-emit-grok = "alr_emit.adapters.grok:main"
+alr-emit-grok-tui = "alr_emit.adapters.grok_tui:main"
+alr-emit-claude-tag = "alr_emit.taghook:claude_main"
+alr-emit-grok-tag = "alr_emit.taghook:grok_main"
+alr = "alr_emit.viewer.cli:main"
+
+[project.optional-dependencies]
+# cryptography (the TLS tests' test CA): 3.1 is the first release whose
+# key-generation and signing calls need no backend argument, which the tests use
+dev = ["pytest", "pytest-xdist", "jsonschema", "hatchling==1.33.0", "cryptography>=3.1"]
+
+# The sdist leaves out the same internal paths as `.gitattributes` does for
+# `git archive`; tests/test_export_definition.py pins the two lists together.
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "RELEASE-rc-*.md",
+    "/docs/qa",
+    "/tools/hygiene_scan.py",
+    "/tools/hygiene_allowlist.txt",
+    "/tests/test_hygiene.py",
+    # the real captures (tests/capture_support.py)
+    "/fixtures/claude-code/real-2.1.296",
+    "/fixtures/claude-code/real-tui-2.1.296",
+    "/fixtures/claude-p/result-2.1.296.json",
+    "/fixtures/claude-p/result-2.1.296-subagent.json",
+    "/fixtures/grok/result-cost-reported.json",
+    "/fixtures/grok/result-cost-reported-grok-4.6.json",
+    "/fixtures/grok/result-spawn-denied.json",
+    "/fixtures/grok-tui/real-1.0.50",
+    "/fixtures/hermes/real-0.21.6",
+    "/fixtures/sdk/real-1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["alr_emit"]
+
+# The kit installs these files (alr install), so they ship inside the package.
+[tool.hatch.build.targets.wheel.force-include]
+"plugins" = "alr_emit/plugins"
+# The spec's JSON Schemas and versioning history, unchanged, with their provenance.
+"spec" = "alr_emit/spec"
+
+# The default run is the offline suite in tests/. The live-harness tool under
+# tools/harness_test/ has its own tests and runs with an explicit path.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# A test still running after 300 s dumps every thread's traceback (stdlib faulthandler).
+faulthandler_timeout = 300
+markers = [
+    "smoke: the small subset a push to main runs on its Windows leg: kit install and uninstall, the home guard, the sink and the CLI entry",
+]

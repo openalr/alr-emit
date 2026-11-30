@@ -1,0 +1,176 @@
+[
+  {
+    "alr_schema": "alr-plan/0.1",
+    "project": "ACME-2026-14",
+    "cost_basis": "api-equivalent",
+    "plan_version": 1,
+    "issued_at": "2026-10-22T09:00:00Z",
+    "issued_by": "owner-1",
+    "tasks": [
+      {
+        "task": "ACME-2026-14:design",
+        "budget_usd": 6.0,
+        "planned_start": "2026-10-23",
+        "planned_finish": "2026-10-24",
+        "human_baseline": [
+          {
+            "role": "senior engineer",
+            "hours": 8,
+            "rate_usd": 150
+          }
+        ],
+        "baseline_method": "estimate",
+        "baseline_note": "illustrative contractor rate"
+      },
+      {
+        "task": "ACME-2026-14:build",
+        "budget_usd": 20.0,
+        "planned_start": "2026-10-25",
+        "planned_finish": "2026-10-30",
+        "human_baseline": [
+          {
+            "role": "software engineer",
+            "hours": 24,
+            "rate_usd": 120
+          },
+          {
+            "role": "senior engineer",
+            "hours": 4,
+            "rate_usd": 150
+          }
+        ],
+        "baseline_method": "estimate",
+        "baseline_note": "illustrative contractor rates"
+      }
+    ]
+  },
+  {
+    "alr_schema": "alr-plan/0.1",
+    "project": "ACME-2026-14",
+    "cost_basis": "api-equivalent",
+    "plan_version": 2,
+    "issued_at": "2026-10-27T09:00:00Z",
+    "issued_by": "owner-1",
+    "tasks": [
+      {
+        "task": "ACME-2026-14:design",
+        "budget_usd": 6.0,
+        "planned_start": "2026-10-23",
+        "planned_finish": "2026-10-24",
+        "human_baseline": [
+          {
+            "role": "senior engineer",
+            "hours": 8,
+            "rate_usd": 150
+          }
+        ],
+        "baseline_method": "estimate",
+        "baseline_note": "illustrative contractor rate"
+      },
+      {
+        "task": "ACME-2026-14:build",
+        "budget_usd": 20.0,
+        "planned_start": "2026-10-26",
+        "planned_finish": "2026-10-31",
+        "human_baseline": [
+          {
+            "role": "software engineer",
+            "hours": 24,
+            "rate_usd": 120
+          },
+          {
+            "role": "senior engineer",
+            "hours": 4,
+            "rate_usd": 150
+          }
+        ],
+        "baseline_method": "estimate",
+        "baseline_note": "illustrative contractor rates",
+        "change": "schedule"
+      }
+    ],
+    "reason": "build starts a day late; nothing else moves"
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "b1f0c7e2-0001-4e5a-9a10-000000000001",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "api-equivalent",
+    "cost_is_partial": false,
+    "cost_usd": 2.4,
+    "emitted_at": "2026-10-23T15:10:00Z",
+    "finished_at": "2026-10-23T15:10:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-design-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:design"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "b1f0c7e2-0001-4e5a-9a10-000000000002",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "api-equivalent",
+    "cost_is_partial": false,
+    "cost_usd": 5.1,
+    "emitted_at": "2026-10-25T16:40:00Z",
+    "finished_at": "2026-10-25T16:40:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-build-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:build"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "b1f0c7e2-0001-4e5a-9a10-000000000003",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "api-equivalent",
+    "cost_is_partial": false,
+    "cost_usd": 0.3,
+    "emitted_at": "2026-10-25T17:05:00Z",
+    "finished_at": "2026-10-25T17:05:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-triage-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-14"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-14",
+    "task": "ACME-2026-14:design",
+    "seq": 1,
+    "accepted_at": "2026-10-24T18:00:00Z",
+    "accepted_by": "reviewer-1",
+    "withdrawn": false,
+    "grade": 4,
+    "evidence": "https://git.example.com/acme/design/commit/5f2c9a1"
+  }
+]

@@ -1,0 +1,30 @@
+day         records  input  output  cache rd  cache wr   metered  api-equiv  unstated  est.
+----------  -------  -----  ------  --------  --------  --------  ---------  --------  ----
+2026-07-18        1  15.6k     118       640         0                        $0.0199
+2026-07-25        1      0       0         0         0                              ?
+2026-08-02        1    851    438k      209M      1.5M              $260.02
+2026-08-05        1  22.8k    1.7k      180k         0   $0.1097
+2026-08-13        1  15.4k     873         0         0                        $0.0592
+2026-09-14        2  43.1k    3.5k         0         0   $0.0999
+2026-09-20        4   102k    6.3k         0         0     $1.15
+2026-09-21        2  20.0k    1.5k      3.0k         0   $0.0412
+2026-09-22        2   2.0k     200         0         0   $0.0200
+2026-10-03        1  12.0k     900         0         0     $3.00
+2026-10-05        1  12.0k     900         0         0   $0.5000
+2026-10-06        1  12.0k     900         0         0     $1.00
+2026-10-12        2      6     145      4.9k      8.4k              $0.0231
+2026-10-20        7  32.7k    2.9k         0         0  $0.1194+
+2026-10-21        1      0       0         0         0   $0.0000
+2026-10-22        4  29.0k    3.1k         0         0   $0.1220
+2026-10-23        4  26.0k    2.9k         0         0   $0.0600      $2.40
+2026-10-25        2  24.0k    1.8k         0         0                $5.40
+----------  -------  -----  ------  --------  --------  --------  ---------  --------  ----
+total            38   370k    466k      209M      1.5M    $6.23+    $267.84  $0.0791+
+
+38 current records, 35 requests; days in UTC.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+2 records have no reported cost: 2 with no tokens to estimate.
+3 documents of another schema (alr-session/0.1) were not read; 'alr check' lists them.
+1 tag events match no record held; 'alr check' lists them.

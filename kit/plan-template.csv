@@ -1,0 +1,3 @@
+project,task,budget_usd,planned_start,planned_finish,baseline_method,baseline_note,change,client,cost_center,work_type,role,hours,rate_usd,dropped
+PROJECT,PROJECT:design,6.00,2026-10-23,2026-10-24,estimate,where the hours and rates come from,,CLIENT,COST_CENTER,plan,senior engineer,8,150,
+PROJECT,PROJECT:orchestration,2,,,estimate,the people's hours are counted in the design task,,,,build,,,,

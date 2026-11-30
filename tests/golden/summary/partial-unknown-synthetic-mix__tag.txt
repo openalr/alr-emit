@@ -1,0 +1,12 @@
+tag         records  input  output  cache rd  cache wr  metered  api-equiv  unstated  est.
+----------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+(untagged)        6   5.0k    1.0k         0         0   $3.50+      $1.25  $0.7500+
+----------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+total             6   5.0k    1.0k         0         0   $3.50+      $1.25  $0.7500+
+
+6 current records, 6 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+2 records have no reported cost: 1 with no rate, 1 with no tokens to estimate.
+A record with several tags counts in each tag's row, so the rows do not add up to the total.
+2 synthetic (test) records left out; --include-synthetic counts them.

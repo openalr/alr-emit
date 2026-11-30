@@ -1,0 +1,95 @@
+{
+  "source_repository": "openalr",
+  "source_commit": "867991a77ba29a6167bb2324ee31d346ee03f24a",
+  "note": "Verbatim copies of the OpenALR spec's example record files, kept unedited as test fixtures. The page cannot read a multi-line JSON file, so the tests write each one out as JSON Lines in a temporary directory; these files are never changed. The openalr README (examples/README.md) is not vendored. Every example file at this commit is vendored; none was left out.",
+  "files": {
+    "allocated-turns.json": {
+      "path": "examples/allocated-turns.json",
+      "sha256": "747a8f83d259f79e0a6b8bf332d500c4769c9ce8ae18e7642f3f0f63366b10b2"
+    },
+    "attempts-summed.json": {
+      "path": "examples/attempts-summed.json",
+      "sha256": "3431868beb132767b555739350476d3617beb0a044080b3b0b7918910629ceed"
+    },
+    "child-cost-in-parent.json": {
+      "path": "examples/child-cost-in-parent.json",
+      "sha256": "83268edfa17083df79c5f68e9da5b4ad97f8d197962d40b603b3ab59bdcf61aa"
+    },
+    "child-included.json": {
+      "path": "examples/child-included.json",
+      "sha256": "53637fde8d7dff913ba16a7d172d61cdfa9d876500aeb398bea164e600781fac"
+    },
+    "cost-corrected-lineage.json": {
+      "path": "examples/cost-corrected-lineage.json",
+      "sha256": "d9d37fe1b4002e20f547a792f388a9835b623391322b7125cedd5b018ef1a2d6"
+    },
+    "empty-session.json": {
+      "path": "examples/empty-session.json",
+      "sha256": "504f51f33128ca909c2d4e24558ada1477b260df3b04ebdd611d784ad2aa044a"
+    },
+    "forked-lineage.json": {
+      "path": "examples/forked-lineage.json",
+      "sha256": "fdcdb22eab06de02681637a5fba2c91b79475d798ec74892c339922d9b03ed24"
+    },
+    "full-record.json": {
+      "path": "examples/full-record.json",
+      "sha256": "f4c3241c1c1859ff30a91360cc2f995ca5ed02dd009bf4e8fefdb48e0ed0172c"
+    },
+    "graded-lineage.json": {
+      "path": "examples/graded-lineage.json",
+      "sha256": "2a5b5b1dc4458544a2f62c04d3b36d23117174bb5fcdfb5fdc52fe1a34b44adf"
+    },
+    "interrupted-no-usage.json": {
+      "path": "examples/interrupted-no-usage.json",
+      "sha256": "28e42df5fe3dafe7facfc825f135af0fcd9809e074993ca3f5a31c10cb000889"
+    },
+    "interrupted-turn.json": {
+      "path": "examples/interrupted-turn.json",
+      "sha256": "b47272eb0b64760fc54dd9f792ae0b5ddb1de7dd7be2e1f88622a60e2f9590c1"
+    },
+    "minimal-record.json": {
+      "path": "examples/minimal-record.json",
+      "sha256": "1c4a5c25c3a09e41fb4a99f3aab50374eb6930dbd3f04aa41ad9ab1a9dbdbb8e"
+    },
+    "plan-accepted.json": {
+      "path": "examples/plan-accepted.json",
+      "sha256": "eae7bcb6bc925418ec4ded42bc7b228c494e735bfcb527f1e05166ed4197291c"
+    },
+    "plan-no-human-effort.json": {
+      "path": "examples/plan-no-human-effort.json",
+      "sha256": "3ef474f8710dfbc5b478ccd3e4fb9f3eb0afe774db1d4acb0fd8ac865ab59758"
+    },
+    "replan-withdrawal.json": {
+      "path": "examples/replan-withdrawal.json",
+      "sha256": "bf7c4cf350cfa92ba6b591800515991ee3c8c836fe0ea781aa56c095e653f14b"
+    },
+    "reserved-key-retag.json": {
+      "path": "examples/reserved-key-retag.json",
+      "sha256": "6e6591a03dbfc3b74440986ffc718bad07a5f586a66d1b77f7ece637b210688c"
+    },
+    "session-gap.json": {
+      "path": "examples/session-gap.json",
+      "sha256": "6feafb7904238a3fa80ddc5767685345a5edf22140dd4a15ceb725d931476aa9"
+    },
+    "subagent-parent-turn.json": {
+      "path": "examples/subagent-parent-turn.json",
+      "sha256": "05ea24da6c210b1d633caa7fe042a486265bafae1c30e2aad5ea698a8f361f3d"
+    },
+    "superseded-lineage.json": {
+      "path": "examples/superseded-lineage.json",
+      "sha256": "f04be47d7e30023017ab18aa5e60b08a47e13c55cb14ebc7ff00a54824d86529"
+    },
+    "tag-amendments.json": {
+      "path": "examples/tag-amendments.json",
+      "sha256": "ed7c54f5fca195b5d74c52a0e894a5983b71d7daaaa38821221f93dbde74dbfa"
+    },
+    "turn-chain.json": {
+      "path": "examples/turn-chain.json",
+      "sha256": "d3494de4c7d8fcef87299e6213da28c70a528f2ea9508492b021c10507c89aef"
+    },
+    "turn-shares.json": {
+      "path": "examples/turn-shares.json",
+      "sha256": "b98009461d20a83dfd68bc511dcb194918fbed6d94bce25becba7b6e51061c7c"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+model    records  input  output  cache rd  cache wr  metered  api-equiv  unstated     est.
+-------  -------  -----  ------  --------  --------  -------  ---------  --------  -------
+model-a        4   2.0k     200         0         0    $4.50    $0.5000     $2.00
+model-b       10   1.0k     100         0         0                                $0.0002
+-------  -------  -----  ------  --------  --------  -------  ---------  --------  -------
+total         14   3.0k     300         0         0    $4.50    $0.5000     $2.00  $0.0002
+
+14 current records, 14 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+$0.0002 of est. is estimated from 1 turn records whose session's cost is unknown; it stands in for that cost and gives way to it once reported.
+1 synthetic (test) records left out; --include-synthetic counts them.
+1 records hold two values of a reserved tag key and are not allocated to either; 'alr check' lists them.

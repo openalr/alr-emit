@@ -1,0 +1,31 @@
+tag                       records  input  output  cache rd  cache wr  metered  api-equiv  unstated  est.
+------------------------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+project:ACME-2026-14            8  65.7k    5.4k         0         0  $0.1101      $7.80
+task:ACME-2026-14:build         1  12.0k     900         0         0               $5.10
+project:ACME-2026-15            4  39.0k    2.9k         0         0    $4.51
+task:ACME-2026-15:spec          1  12.0k     900         0         0    $3.00
+task:ACME-2026-14:design        4  29.3k    2.2k         0         0  $0.0522      $2.40
+task:ACME-2026-15:review        1  12.0k     900         0         0    $1.00
+task:ACME-2026-15:docs          1  12.0k     900         0         0  $0.5000
+effort:project-d                1  22.8k    1.7k      180k         0  $0.1097
+tier:v                          1  22.8k    1.7k      180k         0  $0.1097
+cost_center:engineering         2  12.4k    1.4k         0         0  $0.0579
+draft                           2   2.0k     200         0         0  $0.0200
+effort:ACME-26-C-0001           2   2.0k     200         0         0  $0.0200
+phase:review                    2   2.0k     200         0         0  $0.0200
+hotfix                          1   1.0k     100         0         0  $0.0100
+client:acme                     1   3.0k     240         0         0  $0.0093
+task:ACME-2026-15:build         1   3.0k     240         0         0  $0.0093
+(untagged)                     23   240k    455k      209M      1.5M   $1.48+    $260.04  $0.0791+
+------------------------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+total                          38   370k    466k      209M      1.5M   $6.23+    $267.84  $0.0791+
+
+38 current records, 35 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+2 records have no reported cost: 2 with no tokens to estimate.
+A record with several tags counts in each tag's row, so the rows do not add up to the total.
+A turn's share of its session's cost is shown on the turn's own tags and taken off the session's tags; shares are never added to the total.
+3 documents of another schema (alr-session/0.1) were not read; 'alr check' lists them.
+1 tag events match no record held; 'alr check' lists them.

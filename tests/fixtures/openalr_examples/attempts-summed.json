@@ -1,0 +1,50 @@
+[
+  {
+    "agent_id": "agent-e",
+    "alr_id": "a7534c39-f9e6-4b11-83ea-70b1433d95f3",
+    "alr_schema": "alr/0.1",
+    "attempt": 1,
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 0.0412,
+    "emitted_at": "2026-09-14T10:02:31.204+00:00",
+    "finished_at": "2026-09-14T10:02:31.118+00:00",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "timeout",
+    "pricing_source": "harness_reported",
+    "request_id": "6eec0525-11d0-4134-afd0-70b5f042cb1f",
+    "started_at": "2026-09-14T10:00:31.090+00:00",
+    "synthetic": false,
+    "tokens": {
+      "input": 18240,
+      "output": 1310
+    },
+    "turns": 6,
+    "wall_ms": 120028
+  },
+  {
+    "agent_id": "agent-e",
+    "alr_id": "79ab3868-0c79-4139-8fd5-a6e93c667861",
+    "alr_schema": "alr/0.1",
+    "attempt": 2,
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 0.0587,
+    "emitted_at": "2026-09-14T10:04:12.877+00:00",
+    "finished_at": "2026-09-14T10:04:12.801+00:00",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "6eec0525-11d0-4134-afd0-70b5f042cb1f",
+    "started_at": "2026-09-14T10:02:40.512+00:00",
+    "synthetic": false,
+    "tokens": {
+      "input": 24903,
+      "output": 2215
+    },
+    "turns": 8,
+    "wall_ms": 92289
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "alr_id": "intr-rec-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-intr-1",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "emitted_at": "2026-10-20T14:05:12Z",
+    "started_at": "2026-10-20T14:04:40Z",
+    "finished_at": "2026-10-20T14:05:12Z",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-77c2",
+    "turn_index": 1,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 5100,
+      "output": 420
+    },
+    "cost_usd": 0.0216,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "computed",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-14",
+      "cost_center:engineering"
+    ],
+    "credential": {
+      "kind": "workspace",
+      "id": "wrkspc_01ACMEEXAMPLE0001",
+      "label": "team-a-prod"
+    }
+  },
+  {
+    "alr_id": "intr-rec-2",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-intr-2",
+    "agent_id": "agent-h",
+    "outcome": "interrupted",
+    "emitted_at": "2026-10-20T14:07:03Z",
+    "started_at": "2026-10-20T14:06:10Z",
+    "finished_at": "2026-10-20T14:07:03Z",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-77c2",
+    "turn_index": 2,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 7300,
+      "output": 960
+    },
+    "cost_usd": 0.0363,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "computed",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-14",
+      "cost_center:engineering"
+    ],
+    "credential": {
+      "kind": "workspace",
+      "id": "wrkspc_01ACMEEXAMPLE0001",
+      "label": "team-a-prod"
+    }
+  }
+]

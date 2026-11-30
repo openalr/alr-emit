@@ -1,0 +1,2 @@
+{"type":"user","sessionId":"c0ffee00-1111-2222-3333-444444444444","isSidechain":true,"timestamp":"2026-01-07T14:01:00.000Z","version":"2.1.0","message":{"role":"user","content":"Nested workflow placeholder task for the second subagent."}}
+{"type":"assistant","sessionId":"c0ffee00-1111-2222-3333-444444444444","isSidechain":true,"timestamp":"2026-01-07T14:02:00.000Z","version":"2.1.0","message":{"id":"msg_sub2_001","model":"demo-model-small","usage":{"input_tokens":80,"output_tokens":15},"content":[{"type":"text","text":"Second subagent report placeholder."}]}}

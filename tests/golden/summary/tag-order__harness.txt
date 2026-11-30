@@ -1,0 +1,10 @@
+harness  records  input  output  cache rd  cache wr  metered  est.
+-------  -------  -----  ------  --------  --------  -------  ----
+cli-o          8   1.7k     172         0         0   $27.50
+-------  -------  -----  ------  --------  --------  -------  ----
+total          8   1.7k     172         0         0   $27.50
+
+8 current records, 8 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 records hold two values of a reserved tag key and are not allocated to either; 'alr check' lists them.

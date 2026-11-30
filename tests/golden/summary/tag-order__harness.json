@@ -1,0 +1,88 @@
+{
+  "ambiguous_tag_records": {
+    "order-o7": [
+      "project"
+    ]
+  },
+  "by": "harness",
+  "other_schemas": {},
+  "price_book": {
+    "as_of": "2026-10-01",
+    "label": "estimate at public API list prices as of 2026-10-01; not a bill",
+    "models": 5,
+    "origin": "<price-book>",
+    "published_at": "2026-10-01T00:00:00Z",
+    "schema": "alr-prices/0.1"
+  },
+  "problems": [],
+  "required_tags": [],
+  "required_tags_missing": {},
+  "rows": [
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "cli-o",
+      "records": 8,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 27.5,
+          "records": 8
+        }
+      },
+      "requests": 8,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 1715,
+        "output": 172,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    }
+  ],
+  "schema": "alr-summary/1",
+  "synthetic_left_out": 0,
+  "total": {
+    "estimate": {
+      "cost_usd": 0.0,
+      "for_parent_cost_usd": 0.0,
+      "for_parent_records": 0,
+      "inside_reported_session": 0,
+      "lower_bound": false,
+      "no_token_records": 0,
+      "records": 0,
+      "unpriced_records": 0
+    },
+    "included_in_parent_records": 0,
+    "key": "total",
+    "records": 8,
+    "reported": {
+      "metered": {
+        "complete": true,
+        "cost_usd": 27.5,
+        "records": 8
+      }
+    },
+    "requests": 8,
+    "tokens": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 1715,
+      "output": 172,
+      "reasoning": 0
+    },
+    "unknown_cost_records": 0
+  },
+  "tz": "utc",
+  "unmatched_tag_events": 0
+}

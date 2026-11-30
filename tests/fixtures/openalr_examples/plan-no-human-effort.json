@@ -1,0 +1,42 @@
+[
+  {
+    "alr_schema": "alr-plan/0.1",
+    "project": "ACME-2026-16",
+    "cost_basis": "api-equivalent",
+    "plan_version": 1,
+    "issued_at": "2026-10-22T09:00:00Z",
+    "issued_by": "owner-1",
+    "tasks": [
+      {
+        "task": "ACME-2026-16:build",
+        "budget_usd": 20.0,
+        "planned_start": "2026-10-23",
+        "planned_finish": "2026-10-30",
+        "human_baseline": [
+          {
+            "role": "software engineer",
+            "hours": 24,
+            "rate_usd": 120
+          }
+        ],
+        "baseline_method": "estimate",
+        "baseline_note": "illustrative contractor rate"
+      },
+      {
+        "task": "ACME-2026-16:orchestration",
+        "budget_usd": 2.0,
+        "planned_start": "2026-10-23",
+        "planned_finish": "2026-10-30",
+        "human_baseline": [],
+        "baseline_method": "estimate",
+        "baseline_note": "no human effort of its own: the people's hours are counted in the build task"
+      },
+      {
+        "task": "ACME-2026-16:docs",
+        "budget_usd": 3.0,
+        "planned_start": "2026-10-23",
+        "planned_finish": "2026-10-30"
+      }
+    ]
+  }
+]

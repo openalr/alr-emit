@@ -1,0 +1,4 @@
+{"ts": "2030-01-01T10:00:05.000Z", "type": "turn_started", "turn_number": 0, "conversation_message_count": 3}
+{"ts": "2030-01-01T10:00:10.094Z", "type": "turn_ended", "outcome": "completed"}
+{"ts": "2030-01-01T10:00:15.000Z", "type": "turn_started", "turn_number": 1, "conversation_message_count": 5}
+{"ts": "2030-01-01T10:00:20.194Z", "type": "turn_ended", "outcome": "completed"}

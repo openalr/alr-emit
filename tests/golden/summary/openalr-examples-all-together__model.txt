@@ -1,0 +1,19 @@
+model              records  input  output  cache rd  cache wr   metered  api-equiv  unstated  est.
+-----------------  -------  -----  ------  --------  --------  --------  ---------  --------  ----
+claude-fable-5           1    851    438k      209M      1.5M              $260.02
+acme-large-2            20   260k   18.4k      3.0k         0     $5.88      $7.80
+grok-4.5                 2  22.8k    1.7k      180k         0   $0.1097                    ?
+claude-sonnet-5          1  15.4k     873         0         0                        $0.0592
+claude-sonnet-5-5        2      6     145      4.9k      8.4k              $0.0231
+grok-4.3                 1  15.6k     118       640         0                        $0.0199
+(none)                  11  55.4k    6.5k         0         0  $0.2399+
+-----------------  -------  -----  ------  --------  --------  --------  ---------  --------  ----
+total                   38   370k    466k      209M      1.5M    $6.23+    $267.84  $0.0791+
+
+38 current records, 35 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+2 records have no reported cost: 2 with no tokens to estimate.
+3 documents of another schema (alr-session/0.1) were not read; 'alr check' lists them.
+1 tag events match no record held; 'alr check' lists them.

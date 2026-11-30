@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-0.1.schema.json",
+  "title": "OpenALR Agent Labor Record (alr/0.1)",
+  "description": "One metadata-only record per executed agent request/task. Never contains prompt or response content. Optional fields present with value null are equivalent to omitted.",
+  "type": "object",
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "required": ["cost_allocation"],
+        "properties": {"cost_allocation": {"type": "string"}}
+      },
+      "then": {
+        "anyOf": [
+          {"properties": {"cost_usd": {"type": "number"}}},
+          {
+            "required": ["cost_share_usd"],
+            "properties": {"cost_share_usd": {"type": "number"}}
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": ["cost_share_usd"],
+        "properties": {"cost_share_usd": {"type": "number"}}
+      },
+      "then": {
+        "required": ["parent_inclusion"],
+        "properties": {"parent_inclusion": {"const": "cost_in_parent"}}
+      }
+    }
+  ],
+  "required": [
+    "alr_id",
+    "alr_schema",
+    "request_id",
+    "agent_id",
+    "outcome",
+    "emitted_at",
+    "finished_at",
+    "tokens",
+    "cost_usd",
+    "cost_is_partial",
+    "pricing_source",
+    "synthetic"
+  ],
+  "properties": {
+    "alr_id": {
+      "type": "string",
+      "description": "Unique id of this record."
+    },
+    "alr_schema": {
+      "const": "alr/0.1",
+      "description": "Schema version pin."
+    },
+    "request_id": {
+      "type": "string",
+      "description": "Unique id of the executed request/task."
+    },
+    "agent_id": {
+      "type": "string",
+      "description": "Stable identifier of the performing agent."
+    },
+    "outcome": {
+      "enum": ["ok", "error", "timeout", "blocked", "hitl_escalated", "interrupted"],
+      "description": "Terminal outcome; human escalation is first-class, not an error. interrupted: the operator stopped the work before it finished, after it had consumed resources."
+    },
+    "emitted_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When this record was emitted (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the work ended (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Token consumption; each key optional with default 0 (absent means 0, not unknown).",
+      "properties": {
+        "input": {"type": "integer", "minimum": 0, "default": 0},
+        "output": {"type": "integer", "minimum": 0, "default": 0},
+        "cache_read": {"type": "integer", "minimum": 0, "default": 0},
+        "cache_write": {"type": "integer", "minimum": 0, "default": 0},
+        "reasoning": {"type": "integer", "minimum": 0, "default": 0}
+      }
+    },
+    "cost_usd": {
+      "type": ["number", "null"],
+      "description": "Cost in USD; null means honestly unknown — a cost is never invented."
+    },
+    "cost_is_partial": {
+      "type": "boolean",
+      "description": "True when the cost figure is known to be incomplete."
+    },
+    "pricing_source": {
+      "enum": ["harness_reported", "computed", "unknown"],
+      "description": "How the cost figure was obtained; 'unknown' means the pricing provenance is honestly unknown (the provenance partner of cost_usd null)."
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "True keeps benchmark/test work out of economic aggregates."
+    },
+    "runtime": {
+      "type": ["string", "null"],
+      "description": "Free-form runtime class (deliberately not an enum)."
+    },
+    "model": {
+      "type": ["string", "null"],
+      "description": "Primary model used."
+    },
+    "models": {
+      "type": ["array", "null"],
+      "items": {"type": "string"},
+      "description": "Full list of models used."
+    },
+    "chain_id": {
+      "type": ["string", "null"],
+      "description": "Correlation convenience: multi-hop chain id."
+    },
+    "conversation_id": {
+      "type": ["string", "null"],
+      "description": "Correlation convenience: broader conversation/thread id."
+    },
+    "harness": {
+      "type": ["string", "null"],
+      "description": "Execution harness that ran the work."
+    },
+    "harness_version": {
+      "type": ["string", "null"],
+      "description": "Harness version; lets economics be version-scoped."
+    },
+    "provider": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The service that served and billed the model calls, e.g. anthropic, openai, x_ai, aws.bedrock, gcp.vertex_ai; SHOULD be an OpenTelemetry gen_ai.provider.name well-known value when one applies. Distinct from harness and model."
+    },
+    "assigned_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the request was assigned/queued (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "started_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When work actually began (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "wall_ms": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Wall-clock duration in milliseconds."
+    },
+    "llm_calls": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Number of model API calls consumed."
+    },
+    "turns": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Number of agentic turns consumed."
+    },
+    "tool_call_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Total tool invocations (tool-thrash signal)."
+    },
+    "tool_calls": {
+      "type": ["array", "null"],
+      "description": "Per-tool detail; element shape is emitter-defined in v0.1."
+    },
+    "session_id": {
+      "type": ["string", "null"],
+      "description": "Harness session correlation id."
+    },
+    "notional_value_usd": {
+      "type": ["number", "null"],
+      "description": "The shadow price of the work — what it was worth, as distinct from what it cost."
+    },
+    "task_class": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9._:-]{0,63}$",
+      "description": "Task classification label."
+    },
+    "tags": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "pattern": "^[A-Za-z0-9:_.-]{1,128}$"},
+      "allOf": [
+        {"contains": {"type": "string", "pattern": "^project:"}, "minContains": 0, "maxContains": 1},
+        {"contains": {"type": "string", "pattern": "^task:"}, "minContains": 0, "maxContains": 1},
+        {"contains": {"type": "string", "pattern": "^client:"}, "minContains": 0, "maxContains": 1},
+        {"contains": {"type": "string", "pattern": "^cost_center:"}, "minContains": 0, "maxContains": 1},
+        {"contains": {"type": "string", "pattern": "^work_type:"}, "minContains": 0, "maxContains": 1}
+      ],
+      "description": "Originator-supplied analysis labels; compared byte-wise, case-sensitive; potentially sensitive, see spec privacy note. At most one tag per reserved key (project:, task:, client:, cost_center:, work_type:; SPEC 2.3)."
+    },
+    "origin_kind": {
+      "enum": ["human", "agent", "system", null],
+      "description": "Who originated the request."
+    },
+    "cost_basis": {
+      "enum": ["metered", "api-equivalent", null],
+      "description": "What cost_usd is: 'metered' = money charged for the work; 'api-equivalent' = a valuation at API list prices, no money changed hands. Normative for aggregation: never sum the two together."
+    },
+    "billing_basis": {
+      "type": ["string", "null"],
+      "description": "Informative free text describing the commercial arrangement, e.g. api-key, subscription-cli-api-equivalent. Not an aggregation key; see cost_basis."
+    },
+    "pricing_version": {
+      "type": ["string", "null"],
+      "description": "Opaque price-book reference; compare for equality, never parse."
+    },
+    "cost_allocation": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Non-null when cost_usd is this record's share of a cost figure obtained for a larger unit of work (e.g. a cumulative session total split over turns). The value names the allocation method; opaque, compare for equality only. Absent or null: not an allocation. Never non-null with neither a cost_usd nor a cost_share_usd."
+    },
+    "cost_share_usd": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Only with parent_inclusion cost_in_parent: this child's share of its parent's cost, in the parent's cost_basis: the parent request's EFFECTIVE cost in that basis (SPEC 3.2.1), or, when the parent is itself a cost_in_parent child, the parent's own share. It includes the child's own cost_in_parent descendants. A breakdown, NEVER added to any total; the remainder stays with the parent (SPEC 2.2). A cost_allocation on the child names how the share was obtained. Producers write cost_usd null on a cost_in_parent child (a producer rule; the schema keeps cost_usd permissive so older files validate)."
+    },
+    "attempt": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "1-based ordinal of this record among its emitter's records for the same request_id; fixed at emission. Informational: orders records, never implies supersession."
+    },
+    "supersedes": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "alr_id of the record this one replaces (same request_id and agent_id; never this record's own alr_id). Supersession is explicit: records sharing a request_id without this link are distinct work and are summed."
+    },
+    "turn_index": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "1-based ordinal of this record's turn within its session_id for one agent_id; fixed at emission and kept by a superseding restatement. Informational: orders turns, never implies supersession."
+    },
+    "turn_index_space": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "How turn_index was assigned. eager: at turn start, 1-based, one numbering per session_id x agent_id shared with alr-session/0.1 events; numbering keeps advancing through unmetered turns. Absent: unspecified. Consumers MUST NOT join turn_index across records of different spaces."
+    },
+    "parent_request_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "request_id of the work that spawned this record's work. A request id, not an alr_id."
+    },
+    "parent_inclusion": {
+      "enum": ["separate", "cost_in_parent", "included_in_parent", null],
+      "description": "How this record's figures relate to its parent's. separate: add tokens and cost. cost_in_parent: add tokens, never cost. included_in_parent: add neither. Absent with a parent link means separate."
+    },
+    "credential": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "description": "The billing credential the provider charged: named, never held. MUST NOT carry key material or any value derived from it (hash, prefix, suffix). At least one of id / label.",
+      "properties": {
+        "kind": {
+          "enum": ["api_key", "subscription", "workspace", "other", null],
+          "description": "What kind of credential; null or absent: not stated."
+        },
+        "id": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Provider-issued, non-secret identifier of the key, workspace or plan; meaningful within provider. An account-identifying id is opt-in only."
+        },
+        "label": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Operator-chosen alias, e.g. team-a-prod; label alone is always acceptable."
+        }
+      },
+      "anyOf": [
+        {"required": ["id"], "properties": {"id": {"type": "string"}}},
+        {"required": ["label"], "properties": {"label": {"type": "string"}}}
+      ]
+    }
+  }
+}

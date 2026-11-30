@@ -1,0 +1,14 @@
+name: alr-emit
+version: "0.1.0"
+description: >
+  Emits one OpenALR alr/0.1 Agent Labor Record per completed Hermes
+  gateway turn: per-API-call token deltas, tool call counts, and the
+  gateway-reported cost, appended to a JSONL sink. Metering failures
+  never affect the turn.
+# Hermes's package manager installs this when the plugin is enabled; the
+# kit never runs pip. `alr install hermes` pins it to the installed alr-emit
+# version and, when it has a wheel, hands Hermes that wheel via
+# UV_FIND_LINKS; with no wheel it sets nothing, and Hermes installs the
+# pinned version from its package index.
+python_dependencies:
+  - alr-emit

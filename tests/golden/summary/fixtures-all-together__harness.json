@@ -1,0 +1,146 @@
+{
+  "ambiguous_tag_records": {},
+  "by": "harness",
+  "other_schemas": {},
+  "price_book": {
+    "as_of": "2026-10-01",
+    "label": "estimate at public API list prices as of 2026-10-01; not a bill",
+    "models": 5,
+    "origin": "<price-book>",
+    "published_at": "2026-10-01T00:00:00Z",
+    "schema": "alr-prices/0.1"
+  },
+  "problems": [],
+  "required_tags": [],
+  "required_tags_missing": {},
+  "rows": [
+    {
+      "estimate": {
+        "cost_usd": 0.0004,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 1,
+        "unpriced_records": 3
+      },
+      "included_in_parent_records": 0,
+      "key": "claude-code",
+      "records": 13,
+      "reported": {
+        "unstated": {
+          "complete": false,
+          "cost_usd": 0.9918793,
+          "records": 7
+        }
+      },
+      "requests": 13,
+      "tokens": {
+        "cache_read": 176196,
+        "cache_write": 44786,
+        "input": 630,
+        "output": 1154,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 4
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 3,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 1,
+      "key": "grok-cli",
+      "records": 7,
+      "reported": {
+        "unstated": {
+          "complete": false,
+          "cost_usd": 0.0698471,
+          "records": 6
+        }
+      },
+      "requests": 7,
+      "tokens": {
+        "cache_read": 37248,
+        "cache_write": 0,
+        "input": 49254,
+        "output": 332,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 3
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 9
+      },
+      "included_in_parent_records": 0,
+      "key": "hermes",
+      "records": 9,
+      "reported": {
+        "unstated": {
+          "complete": false,
+          "cost_usd": null,
+          "records": 9
+        }
+      },
+      "requests": 9,
+      "tokens": {
+        "cache_read": 100864,
+        "cache_write": 0,
+        "input": 94439,
+        "output": 5796,
+        "reasoning": 1900
+      },
+      "unknown_cost_records": 9
+    }
+  ],
+  "schema": "alr-summary/1",
+  "synthetic_left_out": 0,
+  "total": {
+    "estimate": {
+      "cost_usd": 0.0004,
+      "for_parent_cost_usd": 0.0,
+      "for_parent_records": 0,
+      "inside_reported_session": 0,
+      "lower_bound": false,
+      "no_token_records": 3,
+      "records": 1,
+      "unpriced_records": 12
+    },
+    "included_in_parent_records": 1,
+    "key": "total",
+    "records": 29,
+    "reported": {
+      "unstated": {
+        "complete": false,
+        "cost_usd": 1.0617264,
+        "records": 22
+      }
+    },
+    "requests": 29,
+    "tokens": {
+      "cache_read": 314308,
+      "cache_write": 44786,
+      "input": 144323,
+      "output": 7282,
+      "reasoning": 1900
+    },
+    "unknown_cost_records": 16
+  },
+  "tz": "utc",
+  "unmatched_tag_events": 0
+}

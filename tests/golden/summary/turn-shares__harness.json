@@ -1,0 +1,104 @@
+{
+  "ambiguous_tag_records": {},
+  "by": "harness",
+  "other_schemas": {},
+  "price_book": {
+    "as_of": "2026-10-01",
+    "label": "estimate at public API list prices as of 2026-10-01; not a bill",
+    "models": 5,
+    "origin": "<price-book>",
+    "published_at": "2026-10-01T00:00:00Z",
+    "schema": "alr-prices/0.1"
+  },
+  "problems": [],
+  "required_tags": [],
+  "required_tags_missing": {},
+  "rows": [
+    {
+      "estimate": {
+        "cost_usd": 0.00604,
+        "for_parent_cost_usd": 0.00604,
+        "for_parent_records": 8,
+        "inside_reported_session": 0,
+        "lower_bound": true,
+        "no_token_records": 2,
+        "records": 8,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 4,
+      "key": "test-cli",
+      "records": 20,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 3.0,
+          "records": 1
+        },
+        "metered": {
+          "complete": true,
+          "cost_usd": 3.0,
+          "records": 1
+        },
+        "unstated": {
+          "complete": false,
+          "cost_usd": null,
+          "records": 2
+        }
+      },
+      "requests": 20,
+      "tokens": {
+        "cache_read": 600,
+        "cache_write": 0,
+        "input": 3000,
+        "output": 600,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 2
+    }
+  ],
+  "schema": "alr-summary/1",
+  "synthetic_left_out": 0,
+  "total": {
+    "estimate": {
+      "cost_usd": 0.00604,
+      "for_parent_cost_usd": 0.00604,
+      "for_parent_records": 8,
+      "inside_reported_session": 0,
+      "lower_bound": true,
+      "no_token_records": 2,
+      "records": 8,
+      "unpriced_records": 0
+    },
+    "included_in_parent_records": 4,
+    "key": "total",
+    "records": 20,
+    "reported": {
+      "api-equivalent": {
+        "complete": true,
+        "cost_usd": 3.0,
+        "records": 1
+      },
+      "metered": {
+        "complete": true,
+        "cost_usd": 3.0,
+        "records": 1
+      },
+      "unstated": {
+        "complete": false,
+        "cost_usd": null,
+        "records": 2
+      }
+    },
+    "requests": 20,
+    "tokens": {
+      "cache_read": 600,
+      "cache_write": 0,
+      "input": 3000,
+      "output": 600,
+      "reasoning": 0
+    },
+    "unknown_cost_records": 2
+  },
+  "tz": "utc",
+  "unmatched_tag_events": 0
+}

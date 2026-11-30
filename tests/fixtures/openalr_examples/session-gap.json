@@ -1,0 +1,185 @@
+[
+  {
+    "alr_schema": "alr-session/0.1",
+    "session_id": "sess-41aa",
+    "agent_id": "agent-g",
+    "harness": "acme-cli",
+    "seq": 1,
+    "prev_seq": null,
+    "effective_from_turn": 1,
+    "from": {
+      "tags": [],
+      "task_class": null,
+      "emitting": true
+    },
+    "to": {
+      "tags": [
+        "project:ACME-2026-14",
+        "task:ACME-2026-14:design"
+      ],
+      "task_class": "interactive",
+      "emitting": true
+    },
+    "cause": "config",
+    "changed_by": "operator-1",
+    "changed_at": "2026-10-20T09:00:00Z",
+    "reason": "session started with the configured project and task"
+  },
+  {
+    "alr_id": "sess-rec-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-sess-1",
+    "agent_id": "agent-g",
+    "outcome": "ok",
+    "emitted_at": "2026-10-20T09:02:10Z",
+    "finished_at": "2026-10-20T09:02:10Z",
+    "tokens": {
+      "input": 4200,
+      "output": 310
+    },
+    "cost_usd": 0.0124,
+    "cost_is_partial": false,
+    "pricing_source": "harness_reported",
+    "synthetic": false,
+    "cost_basis": "metered",
+    "harness": "acme-cli",
+    "provider": "acme",
+    "model": "acme-large-2",
+    "session_id": "sess-41aa",
+    "turn_index": 1,
+    "turn_index_space": "eager",
+    "task_class": "interactive",
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:design"
+    ],
+    "credential": {
+      "kind": "subscription",
+      "label": "team-a-seat"
+    }
+  },
+  {
+    "alr_id": "sess-rec-2",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-sess-2",
+    "agent_id": "agent-g",
+    "outcome": "ok",
+    "emitted_at": "2026-10-20T09:05:41Z",
+    "finished_at": "2026-10-20T09:05:41Z",
+    "tokens": {
+      "input": 6100,
+      "output": 455
+    },
+    "cost_usd": 0.0187,
+    "cost_is_partial": false,
+    "pricing_source": "harness_reported",
+    "synthetic": false,
+    "cost_basis": "metered",
+    "harness": "acme-cli",
+    "provider": "acme",
+    "model": "acme-large-2",
+    "session_id": "sess-41aa",
+    "turn_index": 2,
+    "turn_index_space": "eager",
+    "task_class": "interactive",
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:design"
+    ],
+    "credential": {
+      "kind": "subscription",
+      "label": "team-a-seat"
+    }
+  },
+  {
+    "alr_schema": "alr-session/0.1",
+    "session_id": "sess-41aa",
+    "agent_id": "agent-g",
+    "harness": "acme-cli",
+    "seq": 2,
+    "prev_seq": 1,
+    "effective_from_turn": 3,
+    "from": {
+      "tags": [
+        "project:ACME-2026-14",
+        "task:ACME-2026-14:design"
+      ],
+      "task_class": "interactive",
+      "emitting": true
+    },
+    "to": {
+      "tags": [
+        "project:ACME-2026-14",
+        "task:ACME-2026-14:design"
+      ],
+      "task_class": "interactive",
+      "emitting": false
+    },
+    "cause": "command",
+    "changed_by": "operator-1",
+    "changed_at": "2026-10-20T09:06:00Z",
+    "reason": "operator stopped metering"
+  },
+  {
+    "alr_schema": "alr-session/0.1",
+    "session_id": "sess-41aa",
+    "agent_id": "agent-g",
+    "harness": "acme-cli",
+    "seq": 3,
+    "prev_seq": 2,
+    "effective_from_turn": 6,
+    "from": {
+      "tags": [
+        "project:ACME-2026-14",
+        "task:ACME-2026-14:design"
+      ],
+      "task_class": "interactive",
+      "emitting": false
+    },
+    "to": {
+      "tags": [
+        "project:ACME-2026-14",
+        "task:ACME-2026-14:design"
+      ],
+      "task_class": "interactive",
+      "emitting": true
+    },
+    "cause": "command",
+    "changed_by": "operator-1",
+    "changed_at": "2026-10-20T09:31:12Z",
+    "reason": "operator restarted metering"
+  },
+  {
+    "alr_id": "sess-rec-6",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-sess-6",
+    "agent_id": "agent-g",
+    "outcome": "ok",
+    "emitted_at": "2026-10-20T09:33:05Z",
+    "finished_at": "2026-10-20T09:33:05Z",
+    "tokens": {
+      "input": 7000,
+      "output": 520
+    },
+    "cost_usd": 0.0211,
+    "cost_is_partial": false,
+    "pricing_source": "harness_reported",
+    "synthetic": false,
+    "cost_basis": "metered",
+    "harness": "acme-cli",
+    "provider": "acme",
+    "model": "acme-large-2",
+    "session_id": "sess-41aa",
+    "turn_index": 6,
+    "turn_index_space": "eager",
+    "task_class": "interactive",
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:design"
+    ],
+    "credential": {
+      "kind": "subscription",
+      "label": "team-a-seat"
+    }
+  }
+]

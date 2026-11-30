@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-session-0.1.schema.json",
+  "title": "OpenALR session event (alr-session/0.1)",
+  "description": "One change of a harness session's state (tags, task_class, metering) effective from a turn of the eager turn_index space. Not an amendment: it changes no record. (session_id, seq) is the idempotency key; a prev_seq gap is surfaced, never refused.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "session_id",
+    "agent_id",
+    "harness",
+    "seq",
+    "prev_seq",
+    "effective_from_turn",
+    "from",
+    "to",
+    "cause",
+    "changed_at"
+  ],
+  "$defs": {
+    "state": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["tags", "emitting"],
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9:_.-]{1,128}$"},
+          "uniqueItems": true,
+          "allOf": [
+            {"contains": {"type": "string", "pattern": "^project:"}, "minContains": 0, "maxContains": 1},
+            {"contains": {"type": "string", "pattern": "^task:"}, "minContains": 0, "maxContains": 1},
+            {"contains": {"type": "string", "pattern": "^client:"}, "minContains": 0, "maxContains": 1},
+            {"contains": {"type": "string", "pattern": "^cost_center:"}, "minContains": 0, "maxContains": 1},
+            {"contains": {"type": "string", "pattern": "^work_type:"}, "minContains": 0, "maxContains": 1}
+          ],
+          "description": "The WHOLE tag set in force (not a delta); the alr/0.1 tags grammar, compared byte-wise, case-sensitive. At most one tag per reserved key (project:, task:, client:, cost_center:, work_type:; SPEC 2.3). Potentially sensitive, see spec privacy note."
+        },
+        "task_class": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9][a-z0-9._:-]{0,63}$",
+          "description": "The task_class in force; null or absent means none."
+        },
+        "emitting": {
+          "type": "boolean",
+          "description": "Whether the session's turns are metered (records emitted)."
+        }
+      }
+    }
+  },
+  "properties": {
+    "alr_schema": {
+      "const": "alr-session/0.1",
+      "description": "Schema version pin."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The session the event belongs to (the records' session_id)."
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The agent whose turns the event governs; turn_index counts per session_id x agent_id."
+    },
+    "harness": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The harness that ran the session."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The event's place in the session's event order; with session_id, the idempotency key."
+    },
+    "prev_seq": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "$comment": "prev_seq < seq is cross-field, beyond JSON Schema; SPEC section 3.4 requires it and tools/validate.py asserts it.",
+      "description": "The seq of the session event this one follows; null only on the session's first event. A prev_seq naming a seq the consumer does not hold is a sequence gap: surfaced, never refused."
+    },
+    "effective_from_turn": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The first turn (eager turn_index space) the new state applies to."
+    },
+    "from": {"$ref": "#/$defs/state", "description": "The session state before the change."},
+    "to": {"$ref": "#/$defs/state", "description": "The session state from effective_from_turn on."},
+    "cause": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What made the change: command, door_verb or config; producer-extensible (an unknown value is an unspecified cause, never a rejection)."
+    },
+    "changed_by": {
+      "type": ["string", "null"],
+      "description": "Identifier of the principal that made the change; stamped at the sink where the producer has one. Nullable and omittable."
+    },
+    "changed_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the change was made (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "Free-text reason; nullable and omittable. Potentially sensitive, see spec privacy note."
+    }
+  }
+}

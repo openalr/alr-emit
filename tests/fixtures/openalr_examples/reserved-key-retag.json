@@ -1,0 +1,48 @@
+[
+  {
+    "alr_id": "retag-rec-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-retag",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "emitted_at": "2026-10-20T14:00:00Z",
+    "finished_at": "2026-10-20T14:00:00Z",
+    "tokens": {
+      "input": 3000,
+      "output": 240
+    },
+    "cost_usd": 0.0093,
+    "cost_is_partial": false,
+    "pricing_source": "harness_reported",
+    "synthetic": false,
+    "cost_basis": "metered",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "task_class": "code-review",
+    "tags": [
+      "project:ACME-2026-14",
+      "task:ACME-2026-14:design",
+      "client:acme"
+    ]
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "retag-ev-1",
+    "tag": "project:ACME-2026-15",
+    "action": "add",
+    "request_id": "req-retag",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-10-21T08:00:00Z",
+    "reason": "charged to the wrong project"
+  },
+  {
+    "alr_schema": "alr-tag/0.1",
+    "tag_id": "retag-ev-2",
+    "tag": "task:ACME-2026-15:build",
+    "action": "add",
+    "request_id": "req-retag",
+    "tagged_by": "reviewer-1",
+    "tagged_at": "2026-10-21T08:00:01Z",
+    "reason": "task under the corrected project"
+  }
+]

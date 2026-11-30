@@ -1,0 +1,76 @@
+[
+  {
+    "agent_id": "agent-f",
+    "alr_id": "378217d5-ec64-4779-9ebb-6e4576f97ad8",
+    "alr_schema": "alr/0.1",
+    "attempt": 1,
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 0.4127,
+    "emitted_at": "2026-09-20T08:20:15.903+00:00",
+    "finished_at": "2026-09-20T08:20:15.803+00:00",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "session_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "started_at": "2026-09-20T08:00:04.112+00:00",
+    "synthetic": false,
+    "tokens": {
+      "input": 31740,
+      "output": 1802
+    },
+    "turns": 9
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "0d7f5cbe-c3d2-4b7f-98bb-6636b7b0b8f1",
+    "alr_schema": "alr/0.1",
+    "attempt": 2,
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 1.1036,
+    "emitted_at": "2026-09-20T08:41:02.917+00:00",
+    "finished_at": "2026-09-20T08:41:02.817+00:00",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "session_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "started_at": "2026-09-20T08:00:04.112+00:00",
+    "supersedes": "378217d5-ec64-4779-9ebb-6e4576f97ad8",
+    "synthetic": false,
+    "tokens": {
+      "input": 80233,
+      "output": 4410
+    },
+    "turns": 21
+  },
+  {
+    "agent_id": "agent-f",
+    "alr_id": "50526e9c-c4c8-4968-825b-56589f361259",
+    "alr_schema": "alr/0.1",
+    "attempt": 2,
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 1.1036,
+    "emitted_at": "2026-09-20T08:41:02.958+00:00",
+    "finished_at": "2026-09-20T08:41:02.858+00:00",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "session_id": "d9fcfa8f-6c66-423d-9d88-d972eea068e8",
+    "started_at": "2026-09-20T08:00:04.112+00:00",
+    "supersedes": "378217d5-ec64-4779-9ebb-6e4576f97ad8",
+    "synthetic": false,
+    "tokens": {
+      "input": 80233,
+      "output": 4410
+    },
+    "turns": 21
+  }
+]

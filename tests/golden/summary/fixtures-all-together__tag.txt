@@ -1,0 +1,15 @@
+tag            records  input  output  cache rd  cache wr  unstated     est.
+-------------  -------  -----  ------  --------  --------  --------  -------
+project:older        3    600      60         0         0  $0.7500+  $0.0004
+probe:e6            13  49.3k    1.3k      183k     25.1k  $0.3117+
+client:older         1    200      20         0         0         ?  $0.0004
+(untagged)          13  94.4k    6.0k      131k     19.7k         ?
+-------------  -------  -----  ------  --------  --------  --------  -------
+total               29   144k    7.3k      314k     44.8k    $1.06+  $0.0004
+
+29 current records, 29 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+16 records have no reported cost: 1 estimated, 12 with no rate, 3 with no tokens to estimate.
+A record with several tags counts in each tag's row, so the rows do not add up to the total.

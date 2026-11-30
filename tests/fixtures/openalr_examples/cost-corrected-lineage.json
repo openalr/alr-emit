@@ -1,0 +1,49 @@
+[
+  {
+    "agent_id": "agent-l",
+    "alr_id": "50ffa986-f347-5ff5-b7fd-6faded97eed0",
+    "alr_schema": "alr/0.1",
+    "assigned_at": null,
+    "chain_id": null,
+    "conversation_id": "13318f7f-aa32-5120-b808-4cfc4a6ca7ba",
+    "cost_is_partial": false,
+    "cost_usd": null,
+    "emitted_at": "2026-07-18T17:42:52.332+00:00",
+    "finished_at": "2026-07-18T17:42:52.332+00:00",
+    "harness": "acme-cli",
+    "harness_version": null,
+    "llm_calls": null,
+    "model": "grok-4.3",
+    "models": ["grok-4.3"],
+    "notional_value_usd": null,
+    "origin_kind": "agent",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "13318f7f-aa32-5120-b808-4cfc4a6ca7ba",
+    "runtime": "acme-adapter",
+    "session_id": "a6343ffa-2f9b-5be3-bc77-e1a0f80d433a",
+    "started_at": "2026-07-18T17:42:45.788+00:00",
+    "synthetic": false,
+    "task_class": null,
+    "tokens": {
+      "cache_read": 640,
+      "cache_write": 0,
+      "input": 15566,
+      "output": 118,
+      "reasoning": 110
+    },
+    "tool_call_count": 0,
+    "tool_calls": null,
+    "turns": null,
+    "wall_ms": 6527
+  },
+  {
+    "alr_schema": "alr-cost/0.1",
+    "correction_id": "502c3441-296e-5e4c-a875-1c5cbd93ac61",
+    "cost_usd": 0.0198805,
+    "occurred_at": "2026-07-22T23:18:00.790+00:00",
+    "reason": "Reprice at official vendor rates: original figure was computed against an unverified seed price row ($3/$15, no cache rates => partial) ingested ~50s before the official rates landed. Corrected: input 15566 x $1.25 + output 118 x $2.50 + cache_read 640 x $0.20 per MTok (cache_write $0 per vendor). Was 0.048468.",
+    "request_id": "13318f7f-aa32-5120-b808-4cfc4a6ca7ba",
+    "source": null
+  }
+]

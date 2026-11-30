@@ -1,0 +1,441 @@
+{
+  "ambiguous_tag_records": {
+    "b18c871c-ad2a-53d0-a154-b46de1d4c250": [
+      "project"
+    ]
+  },
+  "by": "day",
+  "other_schemas": {},
+  "price_book": {
+    "as_of": "2026-10-01",
+    "label": "estimate at public API list prices as of 2026-10-01; not a bill",
+    "models": 5,
+    "origin": "<price-book>",
+    "published_at": "2026-10-01T00:00:00Z",
+    "schema": "alr-prices/0.1"
+  },
+  "problems": [],
+  "required_tags": [],
+  "required_tags_missing": {},
+  "rows": [
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-09-21",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 3.0,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 500,
+        "output": 50,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-09-22",
+      "records": 1,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 0.5,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 500,
+        "output": 50,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-09-23",
+      "records": 1,
+      "reported": {
+        "unstated": {
+          "complete": true,
+          "cost_usd": 2.0,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 500,
+        "output": 50,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-09-25",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 1.5,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 500,
+        "output": 50,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-05",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-06",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-07",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-08",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-12",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-13",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-14",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0002,
+        "for_parent_cost_usd": 0.0002,
+        "for_parent_records": 1,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 1,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-15",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-16",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "2026-10-19",
+      "records": 1,
+      "reported": {},
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 100,
+        "output": 10,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    }
+  ],
+  "schema": "alr-summary/1",
+  "synthetic_left_out": 1,
+  "total": {
+    "estimate": {
+      "cost_usd": 0.0002,
+      "for_parent_cost_usd": 0.0002,
+      "for_parent_records": 1,
+      "inside_reported_session": 0,
+      "lower_bound": false,
+      "no_token_records": 0,
+      "records": 1,
+      "unpriced_records": 0
+    },
+    "included_in_parent_records": 0,
+    "key": "total",
+    "records": 14,
+    "reported": {
+      "api-equivalent": {
+        "complete": true,
+        "cost_usd": 0.5,
+        "records": 1
+      },
+      "metered": {
+        "complete": true,
+        "cost_usd": 4.5,
+        "records": 2
+      },
+      "unstated": {
+        "complete": true,
+        "cost_usd": 2.0,
+        "records": 1
+      }
+    },
+    "requests": 14,
+    "tokens": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 3000,
+      "output": 300,
+      "reasoning": 0
+    },
+    "unknown_cost_records": 0
+  },
+  "tz": "utc",
+  "unmatched_tag_events": 0
+}

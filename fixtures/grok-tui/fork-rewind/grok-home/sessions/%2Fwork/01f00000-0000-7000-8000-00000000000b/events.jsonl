@@ -1,0 +1,8 @@
+{"ts": "2030-01-01T10:00:35.000Z", "type": "turn_started", "turn_number": 2, "conversation_message_count": 7}
+{"ts": "2030-01-01T10:00:40.394Z", "type": "turn_ended", "outcome": "completed"}
+{"ts": "2030-01-01T10:00:45.000Z", "type": "turn_started", "turn_number": 3, "conversation_message_count": 9}
+{"ts": "2030-01-01T10:00:50.494Z", "type": "turn_ended", "outcome": "completed"}
+{"ts": "2030-01-01T10:00:55.000Z", "type": "turn_started", "turn_number": 4, "conversation_message_count": 13}
+{"ts": "2030-01-01T10:01:00.594Z", "type": "turn_ended", "outcome": "completed"}
+{"ts": "2030-01-01T10:01:25.000Z", "type": "turn_started", "turn_number": 4, "conversation_message_count": 13}
+{"ts": "2030-01-01T10:01:30.694Z", "type": "turn_ended", "outcome": "completed"}

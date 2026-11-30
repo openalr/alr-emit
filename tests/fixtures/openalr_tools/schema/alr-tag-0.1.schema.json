@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openalr.org/schema/alr-tag-0.1.schema.json",
+  "title": "OpenALR tag amendment event (alr-tag/0.1)",
+  "description": "Append-only tag amendment event: adds or removes ONE tag on the records of a request, or on one record's lineage. Latest tagged_at wins per tag.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "alr_schema",
+    "tag_id",
+    "tag",
+    "action",
+    "request_id",
+    "tagged_by",
+    "tagged_at"
+  ],
+  "properties": {
+    "alr_schema": {
+      "const": "alr-tag/0.1",
+      "description": "Schema version pin."
+    },
+    "tag_id": {
+      "type": "string",
+      "description": "Unique id of this tag event."
+    },
+    "tag": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9:_.-]{1,128}$",
+      "description": "ONE tag, same grammar as the alr/0.1 tags items; compared byte-wise, case-sensitive."
+    },
+    "action": {
+      "enum": ["add", "remove"],
+      "description": "Whether the tag is added or removed."
+    },
+    "request_id": {
+      "type": "string",
+      "description": "The request whose records the event applies to."
+    },
+    "alr_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional: restrict the event to the lineage of this record (it MUST name a record of the same request_id). Null is equivalent to omitted: every record of request_id."
+    },
+    "tagged_by": {
+      "type": "string",
+      "description": "Identifier of the tagging principal."
+    },
+    "tagged_at": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "format is only an annotation in JSON Schema 2020-12; SPEC section 2 makes an offset-less or non-RFC 3339 timestamp invalid, and tools/validate.py asserts it.",
+      "description": "When the tag event was issued (RFC 3339 date-time with a UTC offset, Z or ±hh:mm)."
+    },
+    "reason": {
+      "type": ["string", "null"],
+      "description": "Free-text reason; nullable and omittable. Potentially sensitive, see spec privacy note."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Bytecode, virtual environments and build metadata are never committed.
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+# Not consumed: CI installs with pip install -e .[dev]; hatchling builds the wheel.
+uv.lock

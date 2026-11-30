@@ -1,0 +1,79 @@
+[
+  {
+    "alr_id": "share-sess",
+    "request_id": "req-share-sess",
+    "emitted_at": "2026-10-23T10:20:00Z",
+    "started_at": "2026-10-23T10:10:00Z",
+    "finished_at": "2026-10-23T10:20:00Z",
+    "tokens": {
+      "input": 0,
+      "output": 0
+    },
+    "cost_usd": 0.06,
+    "pricing_source": "harness_reported",
+    "alr_schema": "alr/0.1",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-c4e2",
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "synthetic": false
+  },
+  {
+    "alr_id": "share-turn-1",
+    "request_id": "req-share-turn-1",
+    "emitted_at": "2026-10-23T10:20:00Z",
+    "started_at": "2026-10-23T10:10:30Z",
+    "finished_at": "2026-10-23T10:14:00Z",
+    "turn_index": 1,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 6000,
+      "output": 400
+    },
+    "cost_usd": null,
+    "cost_share_usd": 0.024,
+    "parent_request_id": "req-share-sess",
+    "parent_inclusion": "cost_in_parent",
+    "pricing_source": "harness_reported",
+    "alr_schema": "alr/0.1",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-c4e2",
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "synthetic": false
+  },
+  {
+    "alr_id": "share-turn-2",
+    "request_id": "req-share-turn-2",
+    "emitted_at": "2026-10-23T10:20:00Z",
+    "started_at": "2026-10-23T10:15:00Z",
+    "finished_at": "2026-10-23T10:20:00Z",
+    "turn_index": 2,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 8000,
+      "output": 1600
+    },
+    "cost_usd": null,
+    "cost_share_usd": 0.036,
+    "cost_allocation": "token-weighted",
+    "parent_request_id": "req-share-sess",
+    "parent_inclusion": "cost_in_parent",
+    "pricing_source": "harness_reported",
+    "alr_schema": "alr/0.1",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-c4e2",
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "synthetic": false
+  }
+]

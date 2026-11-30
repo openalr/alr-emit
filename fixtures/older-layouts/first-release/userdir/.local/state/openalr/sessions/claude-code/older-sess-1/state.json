@@ -1,0 +1,20 @@
+{
+ "schema": "openalr-session-state/0.1",
+ "session_id": "older-sess-1",
+ "harness": "claude-code",
+ "profile": "personal",
+ "emitting": false,
+ "seq": 2,
+ "tags": [
+  "project:older"
+ ],
+ "tombstones": [],
+ "task_class": null,
+ "next_turn": 3,
+ "updated_at": "2026-10-28T11:41:59.074Z",
+ "overrides": {},
+ "sent_seq": 0,
+ "last_emitted_turn": 0,
+ "tags_from_turn": 3,
+ "stop_reason": "lunch"
+}

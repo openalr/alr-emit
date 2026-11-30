@@ -1,0 +1,795 @@
+{
+ "hermes_version": "0.21.6",
+ "description": "Synthetic hook-payload sequence, wire-encoded as a plugin host receives it. A delegating root turn with an in-turn compression call; child a, a nested child b, an interrupted child c; a late titling call, a streamed and a failed auxiliary attempt, an out-of-turn auxiliary call; a background fork turn that never sees post_llm_call.",
+ "events": [
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "api_request_id": "api-turn-root-1-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 1,
+    "api_duration": 1.5,
+    "started_at": 1767225600.0,
+    "ended_at": 1767225601.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 1200,
+      "output_tokens": 80,
+      "cache_read_tokens": 3000,
+      "cache_write_tokens": 400,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 4600,
+      "total_tokens": 4680
+     }
+    },
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 80,
+     "cache_read_tokens": 3000,
+     "cache_write_tokens": 400,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 4600,
+     "total_tokens": 4680
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "post_auxiliary_call",
+   "kwargs": {
+    "aux_task": "compression",
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "api_request_id": "aux-0001",
+    "api_call_count": 1,
+    "retry_count": 0,
+    "streaming": false,
+    "model": "demo-model-small",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "request_messages": [],
+    "system_prompt": "<synthetic>",
+    "message_count": 2,
+    "tool_count": 0,
+    "approx_input_tokens": 100,
+    "request_char_count": 400,
+    "max_tokens": 1024,
+    "started_at": 1767225602.0,
+    "request": {
+     "model": "demo-model-small"
+    },
+    "api_duration": 0.5,
+    "ended_at": 1767225602.5,
+    "finish_reason": "stop",
+    "response_model": "demo-model-small",
+    "usage": {
+     "input_tokens": 5000,
+     "output_tokens": 300,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 5000,
+     "total_tokens": 5300
+    },
+    "response": {
+     "model": "demo-model-small",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 5000,
+      "output_tokens": 300,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 5000,
+      "total_tokens": 5300
+     }
+    },
+    "assistant_content_chars": 12,
+    "assistant_tool_call_count": 0,
+    "error": null,
+    "error_type": null
+   }
+  },
+  {
+   "hook": "post_tool_call",
+   "kwargs": {
+    "tool_name": "delegate_task",
+    "args": {
+     "query": "<synthetic>"
+    },
+    "result": "{\"output\": \"<synthetic>\"}",
+    "task_id": "sess-root",
+    "session_id": "sess-root",
+    "tool_call_id": "call-turn-root-1-1",
+    "turn_id": "turn-root-1",
+    "api_request_id": "api-turn-root-1-1",
+    "duration_ms": 250,
+    "status": "ok",
+    "error_type": "",
+    "error_message": "",
+    "middleware_trace": []
+   }
+  },
+  {
+   "hook": "subagent_start",
+   "kwargs": {
+    "parent_session_id": "sess-root",
+    "parent_turn_id": "turn-root-1",
+    "parent_subagent_id": null,
+    "child_session_id": "sess-child-a",
+    "child_subagent_id": "sa-0001",
+    "child_role": "leaf",
+    "child_goal": "<synthetic>"
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-child-a",
+    "turn_id": "turn-child-a-1",
+    "api_request_id": "api-turn-child-a-1-1",
+    "session_id": "sess-child-a",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 1,
+    "api_duration": 1.5,
+    "started_at": 1767225603.0,
+    "ended_at": 1767225604.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 700,
+      "output_tokens": 90,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 40,
+      "request_count": 1,
+      "prompt_tokens": 700,
+      "total_tokens": 790
+     }
+    },
+    "usage": {
+     "input_tokens": 700,
+     "output_tokens": 90,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 40,
+     "request_count": 1,
+     "prompt_tokens": 700,
+     "total_tokens": 790
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "post_tool_call",
+   "kwargs": {
+    "tool_name": "web_search",
+    "args": {
+     "query": "<synthetic>"
+    },
+    "result": "{\"output\": \"<synthetic>\"}",
+    "task_id": "sess-child-a",
+    "session_id": "sess-child-a",
+    "tool_call_id": "call-turn-child-a-1-1",
+    "turn_id": "turn-child-a-1",
+    "api_request_id": "api-turn-child-a-1-1",
+    "duration_ms": 250,
+    "status": "ok",
+    "error_type": "",
+    "error_message": "",
+    "middleware_trace": []
+   }
+  },
+  {
+   "hook": "subagent_start",
+   "kwargs": {
+    "parent_session_id": "sess-child-a",
+    "parent_turn_id": "turn-child-a-1",
+    "parent_subagent_id": "sa-0001",
+    "child_session_id": "sess-child-b",
+    "child_subagent_id": "sa-0002",
+    "child_role": "leaf",
+    "child_goal": "<synthetic>"
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-child-b",
+    "turn_id": "turn-child-b-1",
+    "api_request_id": "api-turn-child-b-1-1",
+    "session_id": "sess-child-b",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 1,
+    "api_duration": 1.5,
+    "started_at": 1767225605.0,
+    "ended_at": 1767225606.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 300,
+      "output_tokens": 30,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 300,
+      "total_tokens": 330
+     }
+    },
+    "usage": {
+     "input_tokens": 300,
+     "output_tokens": 30,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 300,
+     "total_tokens": 330
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "post_llm_call",
+   "kwargs": {
+    "session_id": "sess-child-b",
+    "task_id": "sess-child-b",
+    "turn_id": "turn-child-b-1",
+    "user_message": "<synthetic>",
+    "assistant_response": "<synthetic>",
+    "conversation_history": [],
+    "model": "demo-model-large",
+    "platform": "cli"
+   }
+  },
+  {
+   "hook": "subagent_stop",
+   "kwargs": {
+    "parent_session_id": "sess-child-a",
+    "parent_turn_id": "turn-child-a-1",
+    "child_session_id": "sess-child-b",
+    "child_role": "leaf",
+    "child_summary": "<synthetic>",
+    "child_status": "completed",
+    "tool_call_history": [],
+    "duration_ms": 4000
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-child-a",
+    "turn_id": "turn-child-a-1",
+    "api_request_id": "api-turn-child-a-1-2",
+    "session_id": "sess-child-a",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 2,
+    "api_duration": 1.5,
+    "started_at": 1767225607.0,
+    "ended_at": 1767225608.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 800,
+      "output_tokens": 120,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 800,
+      "total_tokens": 920
+     }
+    },
+    "usage": {
+     "input_tokens": 800,
+     "output_tokens": 120,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 800,
+     "total_tokens": 920
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "post_llm_call",
+   "kwargs": {
+    "session_id": "sess-child-a",
+    "task_id": "sess-child-a",
+    "turn_id": "turn-child-a-1",
+    "user_message": "<synthetic>",
+    "assistant_response": "<synthetic>",
+    "conversation_history": [],
+    "model": "demo-model-large",
+    "platform": "cli"
+   }
+  },
+  {
+   "hook": "subagent_start",
+   "kwargs": {
+    "parent_session_id": "sess-root",
+    "parent_turn_id": "turn-root-1",
+    "parent_subagent_id": null,
+    "child_session_id": "sess-child-c",
+    "child_subagent_id": "sa-0003",
+    "child_role": "leaf",
+    "child_goal": "<synthetic>"
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-child-c",
+    "turn_id": "turn-child-c-1",
+    "api_request_id": "api-turn-child-c-1-1",
+    "session_id": "sess-child-c",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 1,
+    "api_duration": 1.5,
+    "started_at": 1767225609.0,
+    "ended_at": 1767225610.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 400,
+      "output_tokens": 10,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 400,
+      "total_tokens": 410
+     }
+    },
+    "usage": {
+     "input_tokens": 400,
+     "output_tokens": 10,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 400,
+     "total_tokens": 410
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "subagent_stop",
+   "kwargs": {
+    "parent_session_id": "sess-root",
+    "parent_turn_id": "turn-root-1",
+    "child_session_id": "sess-child-a",
+    "child_role": "leaf",
+    "child_summary": "<synthetic>",
+    "child_status": "completed",
+    "tool_call_history": [],
+    "duration_ms": 4000
+   }
+  },
+  {
+   "hook": "subagent_stop",
+   "kwargs": {
+    "parent_session_id": "sess-root",
+    "parent_turn_id": "turn-root-1",
+    "child_session_id": "sess-child-c",
+    "child_role": "leaf",
+    "child_summary": "<synthetic>",
+    "child_status": "interrupted",
+    "tool_call_history": [],
+    "duration_ms": 4000
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "api_request_id": "api-turn-root-1-2",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 2,
+    "api_duration": 1.5,
+    "started_at": 1767225612.0,
+    "ended_at": 1767225613.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 1500,
+      "output_tokens": 200,
+      "cache_read_tokens": 4200,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 5700,
+      "total_tokens": 5900
+     }
+    },
+    "usage": {
+     "input_tokens": 1500,
+     "output_tokens": 200,
+     "cache_read_tokens": 4200,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 5700,
+     "total_tokens": 5900
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "post_llm_call",
+   "kwargs": {
+    "session_id": "sess-root",
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "user_message": "<synthetic>",
+    "assistant_response": "<synthetic>",
+    "conversation_history": [],
+    "model": "demo-model-large",
+    "platform": "cli"
+   }
+  },
+  {
+   "hook": "post_auxiliary_call",
+   "kwargs": {
+    "aux_task": "title_generation",
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "api_request_id": "aux-0002",
+    "api_call_count": 1,
+    "retry_count": 0,
+    "streaming": false,
+    "model": "demo-model-small",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "request_messages": [],
+    "system_prompt": "<synthetic>",
+    "message_count": 2,
+    "tool_count": 0,
+    "approx_input_tokens": 100,
+    "request_char_count": 400,
+    "max_tokens": 1024,
+    "started_at": 1767225614.0,
+    "request": {
+     "model": "demo-model-small"
+    },
+    "api_duration": 0.5,
+    "ended_at": 1767225614.5,
+    "finish_reason": "stop",
+    "response_model": "demo-model-small",
+    "usage": {
+     "input_tokens": 250,
+     "output_tokens": 12,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 250,
+     "total_tokens": 262
+    },
+    "response": {
+     "model": "demo-model-small",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 250,
+      "output_tokens": 12,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 250,
+      "total_tokens": 262
+     }
+    },
+    "assistant_content_chars": 12,
+    "assistant_tool_call_count": 0,
+    "error": null,
+    "error_type": null
+   }
+  },
+  {
+   "hook": "post_auxiliary_call",
+   "kwargs": {
+    "aux_task": "title_generation",
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "api_request_id": "aux-0003",
+    "api_call_count": 1,
+    "retry_count": 0,
+    "streaming": true,
+    "model": "demo-model-small",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "request_messages": [],
+    "system_prompt": "<synthetic>",
+    "message_count": 2,
+    "tool_count": 0,
+    "approx_input_tokens": 100,
+    "request_char_count": 400,
+    "max_tokens": 1024,
+    "started_at": 1767225615.0,
+    "request": {
+     "model": "demo-model-small"
+    },
+    "api_duration": 0.5,
+    "ended_at": 1767225615.5,
+    "finish_reason": null,
+    "response_model": null,
+    "usage": null,
+    "response": null,
+    "assistant_content_chars": 0,
+    "assistant_tool_call_count": 0,
+    "error": null,
+    "error_type": null
+   }
+  },
+  {
+   "hook": "post_auxiliary_call",
+   "kwargs": {
+    "aux_task": "vision",
+    "task_id": "sess-root",
+    "turn_id": "turn-root-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "api_request_id": "aux-0004",
+    "api_call_count": 1,
+    "retry_count": 0,
+    "streaming": false,
+    "model": "demo-model-small",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "request_messages": [],
+    "system_prompt": "<synthetic>",
+    "message_count": 2,
+    "tool_count": 0,
+    "approx_input_tokens": 100,
+    "request_char_count": 400,
+    "max_tokens": 1024,
+    "started_at": 1767225616.0,
+    "request": {
+     "model": "demo-model-small"
+    },
+    "api_duration": 0.5,
+    "ended_at": 1767225616.5,
+    "finish_reason": null,
+    "response_model": null,
+    "usage": null,
+    "response": null,
+    "assistant_content_chars": 0,
+    "assistant_tool_call_count": 0,
+    "error": {
+     "__opaque__": "TimeoutError",
+     "repr": "<synthetic>"
+    },
+    "error_type": "TimeoutError"
+   }
+  },
+  {
+   "hook": "post_auxiliary_call",
+   "kwargs": {
+    "aux_task": "memory",
+    "task_id": "",
+    "turn_id": "",
+    "session_id": "",
+    "platform": "",
+    "api_request_id": "aux-0005",
+    "api_call_count": 1,
+    "retry_count": 0,
+    "streaming": false,
+    "model": "demo-model-small",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "request_messages": [],
+    "system_prompt": "<synthetic>",
+    "message_count": 2,
+    "tool_count": 0,
+    "approx_input_tokens": 100,
+    "request_char_count": 400,
+    "max_tokens": 1024,
+    "started_at": 1767225617.0,
+    "request": {
+     "model": "demo-model-small"
+    },
+    "api_duration": 0.5,
+    "ended_at": 1767225617.5,
+    "finish_reason": "stop",
+    "response_model": "demo-model-small",
+    "usage": {
+     "input_tokens": 90,
+     "output_tokens": 9,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 90,
+     "total_tokens": 99
+    },
+    "response": {
+     "model": "demo-model-small",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 90,
+      "output_tokens": 9,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 90,
+      "total_tokens": 99
+     }
+    },
+    "assistant_content_chars": 12,
+    "assistant_tool_call_count": 0,
+    "error": null,
+    "error_type": null
+   }
+  },
+  {
+   "hook": "post_api_request",
+   "kwargs": {
+    "task_id": "sess-root",
+    "turn_id": "turn-review-1",
+    "api_request_id": "api-turn-review-1-1",
+    "session_id": "sess-root",
+    "platform": "cli",
+    "model": "demo-model-large",
+    "provider": "demo-provider",
+    "base_url": "https://api.example.invalid/v1",
+    "api_mode": "chat_completions",
+    "api_call_count": 1,
+    "api_duration": 1.5,
+    "started_at": 1767225618.0,
+    "ended_at": 1767225619.5,
+    "finish_reason": "stop",
+    "message_count": 4,
+    "response_model": "demo-model-large",
+    "response": {
+     "model": "demo-model-large",
+     "finish_reason": "stop",
+     "usage": {
+      "input_tokens": 600,
+      "output_tokens": 60,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "request_count": 1,
+      "prompt_tokens": 600,
+      "total_tokens": 660
+     }
+    },
+    "usage": {
+     "input_tokens": 600,
+     "output_tokens": 60,
+     "cache_read_tokens": 0,
+     "cache_write_tokens": 0,
+     "reasoning_tokens": 0,
+     "request_count": 1,
+     "prompt_tokens": 600,
+     "total_tokens": 660
+    },
+    "assistant_message": {
+     "__opaque__": "SimpleNamespace",
+     "repr": "<synthetic>"
+    },
+    "assistant_content_chars": 42,
+    "assistant_tool_call_count": 0,
+    "context_length": 200000
+   }
+  },
+  {
+   "hook": "on_session_finalize",
+   "kwargs": {
+    "session_id": "sess-root",
+    "platform": "cli"
+   }
+  }
+ ]
+}

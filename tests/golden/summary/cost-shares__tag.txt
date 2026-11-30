@@ -1,0 +1,50 @@
+tag                  records  input  output  cache rd  cache wr  metered  api-equiv  unstated     est.
+-------------------  -------  -----  ------  --------  --------  -------  ---------  --------  -------
+client:c-p                 4   2.0k     200         0         0    $2.75   $-0.2000     $1.25
+cost_center:cc-p           4   2.0k     200         0         0    $2.75   $-0.2000     $1.25
+role:carrier               4   2.0k     200         0         0    $2.75   $-0.2000     $1.25
+task:t-p                   4   2.0k     200         0         0    $2.75   $-0.2000     $1.25
+role:child                 9    900      90         0         0    $1.50    $0.7000   $0.7500  $0.0002
+client:c-c                 8    800      80         0         0    $1.50    $0.7000   $0.7500  $0.0002
+cost_center:cc-c           8    800      80         0         0    $1.50    $0.7000   $0.7500  $0.0002
+project:sh-c               8    800      80         0         0    $1.50    $0.7000   $0.7500  $0.0002
+task:t-c                   8    800      80         0         0    $1.50    $0.7000   $0.7500  $0.0002
+project:sh-p1              1    500      50         0         0    $1.75
+project:sh-p3              1    500      50         0         0                         $1.25
+project:sh-p5              1    500      50         0         0    $1.00
+project:sh-g               1    100      10         0         0  $0.2500
+role:grandchild            1    100      10         0         0  $0.2500
+project:(ambiguous)        1    100      10         0         0  $0.0000
+project:sh-p2              1    500      50         0         0            $-0.2000
+-------------------  -------  -----  ------  --------  --------  -------  ---------  --------  -------
+total                     14   3.0k     300         0         0    $4.50    $0.5000     $2.00  $0.0002
+
+14 current records, 14 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+$0.0002 of est. is estimated from 1 turn records whose session's cost is unknown; it stands in for that cost and gives way to it once reported.
+A record with several tags counts in each tag's row, so the rows do not add up to the total.
+A turn's share of its session's cost is shown on the turn's own tags and taken off the session's tags; shares are never added to the total.
+client:c-p: $2.75 metered remains on the session after its turns' shares.
+client:c-p: $-0.2000 api-equiv remains on the session after its turns' shares (shares exceed the session's cost).
+client:c-p: $1.25 unstated remains on the session after its turns' shares.
+cost_center:cc-p: $2.75 metered remains on the session after its turns' shares.
+cost_center:cc-p: $-0.2000 api-equiv remains on the session after its turns' shares (shares exceed the session's cost).
+cost_center:cc-p: $1.25 unstated remains on the session after its turns' shares.
+role:carrier: $2.75 metered remains on the session after its turns' shares.
+role:carrier: $-0.2000 api-equiv remains on the session after its turns' shares (shares exceed the session's cost).
+role:carrier: $1.25 unstated remains on the session after its turns' shares.
+task:t-p: $2.75 metered remains on the session after its turns' shares.
+task:t-p: $-0.2000 api-equiv remains on the session after its turns' shares (shares exceed the session's cost).
+task:t-p: $1.25 unstated remains on the session after its turns' shares.
+role:child: $1.00 metered remains on the session after its turns' shares.
+client:c-c: $1.00 metered remains on the session after its turns' shares.
+cost_center:cc-c: $1.00 metered remains on the session after its turns' shares.
+project:sh-c: $1.00 metered remains on the session after its turns' shares.
+task:t-c: $1.00 metered remains on the session after its turns' shares.
+project:sh-p1: $1.75 metered remains on the session after its turns' shares.
+project:sh-p3: $1.25 unstated remains on the session after its turns' shares.
+project:sh-p5: $1.00 metered remains on the session after its turns' shares.
+project:sh-p2: $-0.2000 api-equiv remains on the session after its turns' shares (shares exceed the session's cost).
+1 synthetic (test) records left out; --include-synthetic counts them.
+1 records hold two values of a reserved tag key and are not allocated to either; 'alr check' lists them.

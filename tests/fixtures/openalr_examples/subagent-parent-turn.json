@@ -1,0 +1,48 @@
+[
+  {
+    "alr_id": "sub-turn-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-turn-1",
+    "agent_id": "agent-g",
+    "outcome": "ok",
+    "emitted_at": "2026-10-22T09:01:00Z",
+    "started_at": "2026-10-22T09:00:00Z",
+    "finished_at": "2026-10-22T09:01:00Z",
+    "harness": "acme-tui",
+    "session_id": "sess-4e90",
+    "turn_index": 1,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    },
+    "cost_usd": 0.05,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "harness_reported",
+    "synthetic": false
+  },
+  {
+    "alr_id": "sub-child-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-sub-1",
+    "agent_id": "agent-g-sub",
+    "outcome": "ok",
+    "emitted_at": "2026-10-22T09:00:45Z",
+    "started_at": "2026-10-22T09:00:20Z",
+    "finished_at": "2026-10-22T09:00:45Z",
+    "harness": "acme-tui",
+    "session_id": "sess-4e90",
+    "parent_request_id": "req-turn-1",
+    "parent_inclusion": "separate",
+    "tokens": {
+      "input": 3000,
+      "output": 250
+    },
+    "cost_usd": 0.012,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "harness_reported",
+    "synthetic": false
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "agent_id": "agent-d",
+  "alr_id": "1bd2fe33-ec8d-5d51-a041-e49611d1fb2f",
+  "alr_schema": "alr/0.1",
+  "assigned_at": null,
+  "chain_id": null,
+  "conversation_id": "5c1abf1d-4111-5535-b076-e498e13c6257",
+  "cost_is_partial": false,
+  "cost_usd": null,
+  "emitted_at": "2026-07-25T03:38:11.556+00:00",
+  "finished_at": "2026-07-25T03:38:11.556+00:00",
+  "harness": null,
+  "harness_version": null,
+  "llm_calls": null,
+  "model": "grok-4.5",
+  "models": [
+    "grok-4.5"
+  ],
+  "notional_value_usd": null,
+  "origin_kind": "agent",
+  "outcome": "error",
+  "pricing_source": "computed",
+  "request_id": "5c1abf1d-4111-5535-b076-e498e13c6257",
+  "runtime": "unknown",
+  "session_id": null,
+  "started_at": "2026-07-25T03:31:15.258+00:00",
+  "synthetic": false,
+  "task_class": "pair:project-b:writer",
+  "tokens": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "input": 0,
+    "output": 0,
+    "reasoning": 0
+  },
+  "tool_call_count": 0,
+  "tool_calls": null,
+  "turns": null,
+  "wall_ms": 416286
+}

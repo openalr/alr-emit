@@ -1,0 +1,52 @@
+[
+  {
+    "alr_id": "alloc-rec-1",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-alloc-1",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "emitted_at": "2026-10-22T09:12:30Z",
+    "started_at": "2026-10-22T09:11:50Z",
+    "finished_at": "2026-10-22T09:12:30Z",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-b3d1",
+    "turn_index": 1,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 6000,
+      "output": 400
+    },
+    "cost_usd": 0.024,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "harness_reported",
+    "cost_allocation": "token-weighted",
+    "synthetic": false
+  },
+  {
+    "alr_id": "alloc-rec-2",
+    "alr_schema": "alr/0.1",
+    "request_id": "req-alloc-2",
+    "agent_id": "agent-h",
+    "outcome": "ok",
+    "emitted_at": "2026-10-22T09:15:10Z",
+    "started_at": "2026-10-22T09:13:00Z",
+    "finished_at": "2026-10-22T09:15:10Z",
+    "harness": "acme-cli",
+    "provider": "anthropic",
+    "session_id": "sess-b3d1",
+    "turn_index": 2,
+    "turn_index_space": "eager",
+    "tokens": {
+      "input": 8000,
+      "output": 1600
+    },
+    "cost_usd": 0.036,
+    "cost_is_partial": false,
+    "cost_basis": "metered",
+    "pricing_source": "harness_reported",
+    "cost_allocation": "token-weighted",
+    "synthetic": false
+  }
+]

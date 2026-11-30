@@ -1,0 +1,57 @@
+[
+  {
+    "agent_id": "agent-h",
+    "alr_id": "cc-parent",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "api-equivalent",
+    "cost_is_partial": false,
+    "emitted_at": "2026-10-12T02:23:26.408Z",
+    "finished_at": "2026-10-12T02:23:26.408Z",
+    "harness": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "outcome": "ok",
+    "pricing_source": "harness_reported",
+    "request_id": "0826d736-3a8a-4a5d-8caf-3644acebf8e8",
+    "session_id": "0826d736-3a8a-4a5d-8caf-3644acebf8e8",
+    "synthetic": false,
+    "harness_version": "2.1.296",
+    "billing_basis": "subscription-cli-api-equivalent",
+    "cost_usd": 0.0230513,
+    "runtime": "cli",
+    "tokens": {
+      "input": 4,
+      "output": 141,
+      "cache_read": 4868,
+      "cache_write": 5260
+    },
+    "started_at": "2026-10-12T02:23:20.627Z"
+  },
+  {
+    "agent_id": "agent-h",
+    "alr_id": "cc-child",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "api-equivalent",
+    "cost_is_partial": false,
+    "emitted_at": "2026-10-12T02:23:26.409Z",
+    "finished_at": "2026-10-12T02:23:26.409Z",
+    "harness": "claude-code",
+    "model": "claude-sonnet-5-5",
+    "outcome": "ok",
+    "pricing_source": "unknown",
+    "request_id": "0826d736-3a8a-4a5d-8caf-3644acebf8e8:sub:aa6e8fb9a5aec7ca1",
+    "session_id": "0826d736-3a8a-4a5d-8caf-3644acebf8e8",
+    "synthetic": false,
+    "harness_version": "2.1.296",
+    "billing_basis": "subscription-cli-api-equivalent",
+    "cost_usd": null,
+    "runtime": "cli",
+    "parent_request_id": "0826d736-3a8a-4a5d-8caf-3644acebf8e8",
+    "parent_inclusion": "cost_in_parent",
+    "tokens": {
+      "input": 2,
+      "output": 4,
+      "cache_write": 3181
+    },
+    "started_at": "2026-10-12T02:23:22.235Z"
+  }
+]

@@ -1,0 +1,613 @@
+{
+  "ambiguous_tag_records": {},
+  "by": "tag",
+  "other_schemas": {
+    "alr-session/0.1": 3
+  },
+  "price_book": {
+    "as_of": "2026-10-01",
+    "label": "estimate at public API list prices as of 2026-10-01; not a bill",
+    "models": 5,
+    "origin": "<price-book>",
+    "published_at": "2026-10-01T00:00:00Z",
+    "schema": "alr-prices/0.1"
+  },
+  "problems": [],
+  "required_tags": [],
+  "required_tags_missing": {},
+  "rows": [
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "project:ACME-2026-14",
+      "records": 8,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 7.8,
+          "records": 3
+        },
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.1101,
+          "records": 5
+        }
+      },
+      "requests": 8,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 65700,
+        "output": 5365,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-14:build",
+      "records": 1,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 5.1,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 12000,
+        "output": 900,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "project:ACME-2026-15",
+      "records": 4,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 4.5093,
+          "records": 4
+        }
+      },
+      "requests": 4,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 39000,
+        "output": 2940,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-15:spec",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 3.0,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 12000,
+        "output": 900,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-14:design",
+      "records": 4,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 2.4,
+          "records": 1
+        },
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.0522,
+          "records": 3
+        }
+      },
+      "requests": 4,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 29300,
+        "output": 2185,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-15:review",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 1.0,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 12000,
+        "output": 900,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-15:docs",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.5,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 12000,
+        "output": 900,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "effort:project-d",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.1097336,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 180352,
+        "cache_write": 0,
+        "input": 22810,
+        "output": 1668,
+        "reasoning": 203
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "tier:v",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.1097336,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 180352,
+        "cache_write": 0,
+        "input": 22810,
+        "output": 1668,
+        "reasoning": 203
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "cost_center:engineering",
+      "records": 2,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.0579,
+          "records": 2
+        }
+      },
+      "requests": 2,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 12400,
+        "output": 1380,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "draft",
+      "records": 2,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.02,
+          "records": 2
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 2000,
+        "output": 200,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "effort:ACME-26-C-0001",
+      "records": 2,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.02,
+          "records": 2
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 2000,
+        "output": 200,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "phase:review",
+      "records": 2,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.02,
+          "records": 2
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 2000,
+        "output": 200,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "hotfix",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.01,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 1000,
+        "output": 100,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "client:acme",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.0093,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 3000,
+        "output": 240,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 0,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 0,
+      "key": "task:ACME-2026-15:build",
+      "records": 1,
+      "reported": {
+        "metered": {
+          "complete": true,
+          "cost_usd": 0.0093,
+          "records": 1
+        }
+      },
+      "requests": 1,
+      "tokens": {
+        "cache_read": 0,
+        "cache_write": 0,
+        "input": 3000,
+        "output": 240,
+        "reasoning": 0
+      },
+      "unknown_cost_records": 0
+    },
+    {
+      "estimate": {
+        "cost_usd": 0.0,
+        "for_parent_cost_usd": 0.0,
+        "for_parent_records": 0,
+        "inside_reported_session": 0,
+        "lower_bound": false,
+        "no_token_records": 2,
+        "records": 0,
+        "unpriced_records": 0
+      },
+      "included_in_parent_records": 1,
+      "key": "(untagged)",
+      "records": 23,
+      "reported": {
+        "api-equivalent": {
+          "complete": true,
+          "cost_usd": 260.0387803,
+          "records": 2
+        },
+        "metered": {
+          "complete": false,
+          "cost_usd": 1.478,
+          "records": 16
+        },
+        "unstated": {
+          "complete": false,
+          "cost_usd": 0.0790975,
+          "records": 3
+        }
+      },
+      "requests": 21,
+      "share_records": 2,
+      "tokens": {
+        "cache_read": 208663807,
+        "cache_write": 1481407,
+        "input": 240373,
+        "output": 455458,
+        "reasoning": 110
+      },
+      "unknown_cost_records": 2
+    }
+  ],
+  "schema": "alr-summary/1",
+  "synthetic_left_out": 0,
+  "total": {
+    "estimate": {
+      "cost_usd": 0.0,
+      "for_parent_cost_usd": 0.0,
+      "for_parent_records": 0,
+      "inside_reported_session": 0,
+      "lower_bound": false,
+      "no_token_records": 2,
+      "records": 0,
+      "unpriced_records": 0
+    },
+    "included_in_parent_records": 1,
+    "key": "total",
+    "records": 38,
+    "reported": {
+      "api-equivalent": {
+        "complete": true,
+        "cost_usd": 267.8387803,
+        "records": 5
+      },
+      "metered": {
+        "complete": false,
+        "cost_usd": 6.2271336,
+        "records": 26
+      },
+      "unstated": {
+        "complete": false,
+        "cost_usd": 0.0790975,
+        "records": 3
+      }
+    },
+    "requests": 35,
+    "tokens": {
+      "cache_read": 208844159,
+      "cache_write": 1481407,
+      "input": 369883,
+      "output": 465631,
+      "reasoning": 313
+    },
+    "unknown_cost_records": 2
+  },
+  "tz": "utc",
+  "unmatched_tag_events": 1
+}

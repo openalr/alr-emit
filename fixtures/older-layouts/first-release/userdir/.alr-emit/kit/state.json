@@ -1,0 +1,65 @@
+{
+  "claude-code:.claude/commands/alr-ctl.md": {
+    "backup": null,
+    "created": true,
+    "created_containers": [],
+    "created_dirs": [
+      ".claude",
+      ".claude/commands"
+    ],
+    "written_sha256": "f1020efd18ec160aece0c1055660fe25ab0cd328ce68df4bfd6fa145ddf92bb0"
+  },
+  "claude-code:.claude/commands/alr-tag.md": {
+    "backup": null,
+    "created": true,
+    "created_containers": [],
+    "created_dirs": [
+      ".claude",
+      ".claude/commands"
+    ],
+    "written_sha256": "4aab1bb0fa4e7ba9f535872d847a8ccf80df224259cc012cefc9c76a3f04a7ae"
+  },
+  "claude-code:.claude/commands/alr-turns.md": {
+    "backup": null,
+    "created": true,
+    "created_containers": [],
+    "created_dirs": [
+      ".claude",
+      ".claude/commands"
+    ],
+    "written_sha256": "e39fb192775a5b235412726658f1b3c16592f71fb6015faaa2e22f7c416d08db"
+  },
+  "claude-code:.claude/settings.json": {
+    "backup": null,
+    "created": true,
+    "created_containers": [
+      [
+        "hooks"
+      ],
+      [
+        "hooks",
+        "Stop"
+      ],
+      [
+        "hooks",
+        "SubagentStop"
+      ],
+      [
+        "hooks",
+        "SessionEnd"
+      ],
+      [
+        "hooks",
+        "UserPromptExpansion"
+      ],
+      [
+        "hooks",
+        "UserPromptSubmit"
+      ]
+    ],
+    "created_dirs": [
+      ".claude"
+    ],
+    "written_sha256": "0901d620ae022aab23aa1dca875bb9343b115ef092a566ec02f1470e71639bc9"
+  }
+}

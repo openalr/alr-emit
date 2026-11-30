@@ -1,0 +1,13 @@
+harness      records  input  output  cache rd  cache wr  unstated     est.
+-----------  -------  -----  ------  --------  --------  --------  -------
+claude-code       13    630    1.2k      176k     44.8k  $0.9919+  $0.0004
+grok-cli           7  49.3k     332     37.2k         0  $0.0698+
+hermes             9  94.4k    5.8k      101k         0         ?
+-----------  -------  -----  ------  --------  --------  --------  -------
+total             29   144k    7.3k      314k     44.8k    $1.06+  $0.0004
+
+29 current records, 29 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+16 records have no reported cost: 1 estimated, 12 with no rate, 3 with no tokens to estimate.

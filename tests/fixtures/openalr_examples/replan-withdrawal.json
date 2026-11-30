@@ -1,0 +1,177 @@
+[
+  {
+    "alr_schema": "alr-plan/0.1",
+    "project": "ACME-2026-15",
+    "cost_basis": "metered",
+    "plan_version": 1,
+    "issued_at": "2026-10-01T09:00:00Z",
+    "issued_by": "owner-1",
+    "tasks": [
+      {
+        "task": "ACME-2026-15:spec",
+        "budget_usd": 10.0
+      },
+      {
+        "task": "ACME-2026-15:review",
+        "budget_usd": 4.0
+      },
+      {
+        "task": "ACME-2026-15:docs",
+        "budget_usd": 3.0
+      }
+    ]
+  },
+  {
+    "alr_schema": "alr-plan/0.1",
+    "project": "ACME-2026-15",
+    "cost_basis": "metered",
+    "plan_version": 2,
+    "issued_at": "2026-10-08T09:00:00Z",
+    "issued_by": "owner-1",
+    "reason": "spec re-estimated after review; docs moved to another project; migration added",
+    "tasks": [
+      {
+        "task": "ACME-2026-15:spec",
+        "budget_usd": 12.0,
+        "change": "re_estimate"
+      },
+      {
+        "task": "ACME-2026-15:review",
+        "budget_usd": 4.0
+      },
+      {
+        "task": "ACME-2026-15:migrate",
+        "budget_usd": 5.0,
+        "change": "scope"
+      }
+    ],
+    "dropped_tasks": [
+      {
+        "task": "ACME-2026-15:docs",
+        "change": "scope"
+      }
+    ]
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "c2a1d8f3-0002-4b6c-8b21-000000000001",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 3.0,
+    "emitted_at": "2026-10-03T11:00:00Z",
+    "finished_at": "2026-10-03T11:00:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-spec-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-15",
+      "task:ACME-2026-15:spec"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "c2a1d8f3-0002-4b6c-8b21-000000000002",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 1.0,
+    "emitted_at": "2026-10-06T11:00:00Z",
+    "finished_at": "2026-10-06T11:00:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-review-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-15",
+      "task:ACME-2026-15:review"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "agent_id": "agent-p",
+    "alr_id": "c2a1d8f3-0002-4b6c-8b21-000000000003",
+    "alr_schema": "alr/0.1",
+    "cost_basis": "metered",
+    "cost_is_partial": false,
+    "cost_usd": 0.5,
+    "emitted_at": "2026-10-05T11:00:00Z",
+    "finished_at": "2026-10-05T11:00:00Z",
+    "harness": "acme-cli",
+    "model": "acme-large-2",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "req-docs-1",
+    "synthetic": false,
+    "tags": [
+      "project:ACME-2026-15",
+      "task:ACME-2026-15:docs"
+    ],
+    "tokens": {
+      "input": 12000,
+      "output": 900
+    }
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-15",
+    "task": "ACME-2026-15:spec",
+    "seq": 1,
+    "accepted_at": "2026-10-04T12:00:00Z",
+    "accepted_by": "reviewer-1",
+    "withdrawn": false,
+    "grade": 3
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-15",
+    "task": "ACME-2026-15:spec",
+    "seq": 2,
+    "accepted_at": "2026-10-04T11:59:00Z",
+    "accepted_by": "reviewer-1",
+    "withdrawn": true,
+    "reason": "review found gaps; back for rework"
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-15",
+    "task": "ACME-2026-15:spec",
+    "seq": 3,
+    "accepted_at": "2026-10-07T12:00:00Z",
+    "accepted_by": "reviewer-1",
+    "withdrawn": false,
+    "grade": 5
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-15",
+    "task": "ACME-2026-15:review",
+    "seq": 1,
+    "accepted_at": "2026-10-06T15:00:00Z",
+    "accepted_by": "owner-1",
+    "withdrawn": false,
+    "grade": 4
+  },
+  {
+    "alr_schema": "alr-acceptance/0.1",
+    "project": "ACME-2026-15",
+    "task": "ACME-2026-15:docs",
+    "seq": 1,
+    "accepted_at": "2026-10-05T15:00:00Z",
+    "accepted_by": "reviewer-1",
+    "withdrawn": false,
+    "grade": 4
+  }
+]

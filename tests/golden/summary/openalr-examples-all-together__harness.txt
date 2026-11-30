@@ -1,0 +1,18 @@
+harness        records  input  output  cache rd  cache wr  metered  api-equiv  unstated  est.
+-------------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+claude-code          3    857    438k      209M      1.5M             $260.04
+acme-cli            28   296k   22.4k       640         0   $6.01+      $7.80   $0.0199
+grok-cli             1  22.8k    1.7k      180k         0  $0.1097
+acme-tui             4  35.0k    2.6k      3.0k         0  $0.1032
+anthropic-sdk        1  15.4k     873         0         0                       $0.0592
+(none)               1      0       0         0         0                             ?
+-------------  -------  -----  ------  --------  --------  -------  ---------  --------  ----
+total               38   370k    466k      209M      1.5M   $6.23+    $267.84  $0.0791+
+
+38 current records, 35 requests.
+Reported cost is the figure on each record, kept per cost basis and never added across bases. '+' marks a lower bound (a figure in it is unknown or partial).
+est.: ESTIMATE from price book alr-prices/0.1 as of 2026-10-01 (estimate at public API list prices as of 2026-10-01; not a bill); only for records with no reported cost; never added to reported cost.
+1 subagent records are already inside their parent's tokens and cost, and are not added again.
+2 records have no reported cost: 2 with no tokens to estimate.
+3 documents of another schema (alr-session/0.1) were not read; 'alr check' lists them.
+1 tag events match no record held; 'alr check' lists them.

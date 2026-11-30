@@ -1,0 +1,51 @@
+[
+  {
+    "agent_id": "agent-a",
+    "alr_id": "511c46fa-41a8-5fd5-8c5e-6ef451aec8ef",
+    "alr_schema": "alr/0.1",
+    "assigned_at": null,
+    "billing_basis": "api-key",
+    "chain_id": null,
+    "conversation_id": "2e4f9354-56e0-5b35-b08f-15484621a875",
+    "cost_is_partial": false,
+    "cost_usd": 0.059217,
+    "emitted_at": "2026-08-13T01:07:20.785+00:00",
+    "finished_at": "2026-08-13T01:07:20.785+00:00",
+    "harness": "anthropic-sdk",
+    "harness_version": null,
+    "llm_calls": null,
+    "model": "claude-sonnet-5",
+    "models": ["claude-sonnet-5"],
+    "notional_value_usd": null,
+    "origin_kind": "human",
+    "outcome": "ok",
+    "pricing_source": "computed",
+    "request_id": "2e4f9354-56e0-5b35-b08f-15484621a875",
+    "runtime": "claude",
+    "session_id": null,
+    "started_at": "2026-08-13T01:07:03.856+00:00",
+    "synthetic": false,
+    "tags": [],
+    "task_class": "host-admin",
+    "tokens": {
+      "cache_read": 0,
+      "cache_write": 0,
+      "input": 15374,
+      "output": 873,
+      "reasoning": 0
+    },
+    "tool_call_count": 4,
+    "tool_calls": null,
+    "turns": null,
+    "wall_ms": 16913
+  },
+  {
+    "alr_schema": "alr-grade/0.1",
+    "comment": null,
+    "grade": 4,
+    "grade_id": "90dfdaea-f142-5299-9feb-7e59a378df84",
+    "graded_at": "2026-08-13T01:07:42.012+00:00",
+    "grader": "grader-1",
+    "request_id": "2e4f9354-56e0-5b35-b08f-15484621a875"
+  }
+]
