@@ -7,10 +7,7 @@ record format and its frozen JSON Schemas are defined by the OpenALR 0.1
 specification ("SPEC" on this page), at
 [https://openalr.org/](https://openalr.org/).
 
-`alr-emit` is developed by Kochab Agentics LLC as a personal,
-independent project: written and tested on personal equipment, on
-personal time. It has no institutional sponsor and no affiliation with
-any employer.
+alr-emit is maintained by Kochab Agentics LLC.
 
 Pure Python, zero runtime dependencies, Python 3.10+. Windows, macOS, and
 Linux are all first-class targets.
