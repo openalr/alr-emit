@@ -28,13 +28,13 @@ def _flat(text):
 
 
 def test_no_dollar_figure_is_called_measured():
-    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    readme = _flat((ROOT / "MANUAL.md").read_text(encoding="utf-8"))
     found = [m.group(0) for m in DOLLAR_MEASURED.finditer(readme)]
     assert found == []
 
 
 def test_the_costing_words_are_the_costing_pages():
-    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    readme = _flat((ROOT / "MANUAL.md").read_text(encoding="utf-8"))
     assert "*Own figure*: the figure belongs to the unit itself" in readme
     assert "*Allocated share*: split from a session's own total" in readme
     assert ("the tokens are measured, the dollars are the harness's own figure "
@@ -44,7 +44,7 @@ def test_the_costing_words_are_the_costing_pages():
 def test_an_allocated_share_is_set_against_the_turns_own_figure():
     """No measurement exists to contrast an allocation with: the allocated share is a part
     of the session's own figure, and the other kind is the turn's own figure."""
-    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    readme = _flat((ROOT / "MANUAL.md").read_text(encoding="utf-8"))
     assert "not a measurement" not in readme
     assert ("is an allocated part of the session's own figure, not the turn's own figure"
             in readme)

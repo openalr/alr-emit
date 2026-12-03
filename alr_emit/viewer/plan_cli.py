@@ -429,7 +429,7 @@ def _read_plan_file(path: str, project: str | None = None
 
 def list_files(args: argparse.Namespace) -> dict[str, Any]:
     """The client and cost-center list files (``tag_lists``) named by ``--clients`` and
-    ``--cost-centers``, else their variables, else the state directory; a named file
+    ``--cost-centers``, else their variables, else the OpenALR home; a named file
     that cannot be found is a usage error (exit 2)."""
     from alr_emit import tag_lists
     from alr_emit.projects import ProjectsError

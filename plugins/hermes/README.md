@@ -38,7 +38,7 @@ own record that names the parent turn it was spawned from; auxiliary
 calls fold into their turn or become their own records; turns that never
 finish are flushed at session finalize, at subagent stop, at exit, or
 after `ALR_EMIT_HERMES_TURN_TTL_S` idle seconds (default 3600, 0
-disables). See the package README's Hermes section and its known
+disables). See the manual's Hermes section and its known
 limitations.
 
 ## Sink configuration

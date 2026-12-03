@@ -163,7 +163,8 @@ def test_alr_check_lists_each_refused_key(setup, monkeypatch):
     # One warning names every refused key (never their values) and the file.
     assert (f"warning: project config {project_file}: refused "
             f"{', '.join(['profile', *REFUSED])} (a repository may not set these); see "
-            "Configuration in the alr-emit README") in lines, text
+            "Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration") in lines, text
     assert not any(" from project" in line for line in lines), lines
     assert code == 0, text           # a refusal is listed, not a failed check
     doc = json.loads(_alr("check", "--json")[1])

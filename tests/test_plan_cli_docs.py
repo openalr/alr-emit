@@ -10,7 +10,7 @@ import pytest
 from alr_emit import plans
 from alr_emit.viewer import cli, plan_cli
 
-README = Path(__file__).resolve().parent.parent / "README.md"
+README = Path(__file__).resolve().parent.parent / "MANUAL.md"
 
 
 def _section() -> str:

@@ -1473,7 +1473,7 @@ def test_status_works_read_only_on_windows(home, managed, monkeypatch):
 # the README
 # --------------------------------------------------------------------------
 
-README = Path(__file__).resolve().parent.parent / "README.md"
+README = Path(__file__).resolve().parent.parent / "MANUAL.md"
 
 
 def _readme() -> str:

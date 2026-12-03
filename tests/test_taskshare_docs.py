@@ -17,7 +17,7 @@ def _flat(path: Path) -> str:
 
 
 def test_the_readme_describes_the_split_the_remainder_and_the_notes():
-    text = _flat(ROOT / "README.md")
+    text = _flat(ROOT / "MANUAL.md")
     assert "Turn shares then split a session across the values its turns carry" in text
     assert "keeps its cost minus its turns' shares (the remainder)" in text
     assert "a negative one (shares above the session's cost) is flagged, never clamped" in text
@@ -28,7 +28,7 @@ def test_the_readme_describes_the_split_the_remainder_and_the_notes():
 
 
 def test_the_known_limitations_name_the_unmarked_partial_share_on_tag_rows():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     section = text.split("\n## Known limitations\n", 1)[1].split("\n## ", 1)[0]
     assert ("- `alr summary --by tag` (and the dashboard's Tag view) does not mark a tag row as a "
             "lower bound when the row holds a partial turn share (`cost_is_partial`); "

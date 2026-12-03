@@ -231,7 +231,7 @@ def test_a_bzip2_or_lzma_sheet_of_30_mib_is_refused_at_a_small_peak(tmp_path, mo
 def test_the_three_documents_name_the_two_methods_read():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     texts = {"docstring": wb.__doc__}
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         with open(os.path.join(root, name), encoding="utf-8") as fh:
             texts[name] = fh.read()
     for name, text in texts.items():
@@ -243,7 +243,7 @@ def test_the_three_documents_name_the_two_methods_read():
 
 def test_the_readme_and_the_notes_name_the_compressed_patch_data_refusal():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         with open(os.path.join(root, name), encoding="utf-8") as fh:
             words = " ".join(fh.read().split()).replace("`", "")
         assert "compressed patch data (flag 0x20)" in words, name

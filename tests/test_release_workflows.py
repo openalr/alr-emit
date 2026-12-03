@@ -161,7 +161,8 @@ def test_the_testpypi_install_back_reads_only_that_index_and_no_dependencies():
 
 
 def test_the_release_checks_are_in_the_maintainer_readme_not_the_pypi_page():
-    assert "## Checking a release" not in (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in ("README.md", "MANUAL.md"):
+        assert "## Checking a release" not in (ROOT / name).read_text(encoding="utf-8")
 
 
 def test_the_readme_gives_the_ci_check_commands_and_there_are_exactly_three_workflows():
@@ -590,18 +591,22 @@ def test_the_makefile_points_at_the_live_harness_test_where_it_is():
     assert "## Live harness test" in tools
 
 
-def test_the_project_urls_name_only_the_documentation_site():
-    # No repository URL until the repository is confirmed public.
+def test_the_project_urls_name_the_documentation_site_the_source_and_the_specification():
     try:
         import tomllib
     except ModuleNotFoundError:  # Python 3.10
         tomllib = pytest.importorskip("tomli")
     meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert meta["project"]["urls"] == {"Documentation": "https://openalr.org/"}
+    assert meta["project"]["urls"] == {
+        "Documentation": "https://openalr.org/",
+        "Source": "https://github.com/openalr/alr-emit",
+        "Issues": "https://github.com/openalr/alr-emit/issues",
+        "Specification": "https://github.com/openalr/openalr",
+    }
 
 
 def test_the_pypi_page_sends_a_maintainer_to_the_sdist_for_tools_readme():
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     section = readme.split("## Maintainer tools", 1)[1].split(" ## ", 1)[0]
     assert "`tools/README.md` in the source distribution (the sdist" in section
     assert "source repository" not in section

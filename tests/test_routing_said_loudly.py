@@ -186,7 +186,8 @@ def test_a_repository_setting_routing_is_listed_by_name(where, reader):
     _setup(where, "", ROUTE_ALL)
     warning = [x for x in viewer_cli._config_refused_lines() if x.startswith("warning: ")]
     assert warning == [(f"warning: project config {where.proj}: refused routing "
-                       "(a repository may not set these); see Configuration in the alr-emit README")]
+                       "(a repository may not set these); see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration")]
     text = cmd.run("/alr-ctl config", _ctx(where)).text
     assert f"from project: refused ({cf.ROUTING_NOT_FROM_REPO})" in text
 

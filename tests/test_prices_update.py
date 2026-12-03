@@ -588,7 +588,7 @@ def test_the_deadline_clock_starts_before_the_host_name_lookup(monkeypatch):
 
 def test_the_docs_say_the_deadline_includes_the_host_name_lookup():
     root = Path(__file__).resolve().parent.parent
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         text = " ".join((root / name).read_text(encoding="utf-8").split())
         assert "after the host name is resolved" not in text, name
         assert "after the system resolves the host name" not in text, name

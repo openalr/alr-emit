@@ -395,7 +395,7 @@ def test_an_upgrade_restates_an_already_restated_turn_as_the_next_attempt(env, m
         last[r["request_id"]] = r
     one = last[f"{S}:t0001"]
     assert one["attempt"] == 3 and one.get("cost_share_usd") == pytest.approx(0.10)
-    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md")
+    readme = " ".join((Path(__file__).resolve().parents[1] / "MANUAL.md")
                       .read_text(encoding="utf-8").split())
     assert "It also restates `cost_in_parent` turn records as the next attempt" in readme
     assert "An upgrade backfill restates what changed" not in readme

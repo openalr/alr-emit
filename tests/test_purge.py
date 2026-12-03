@@ -604,7 +604,7 @@ def test_the_docs_say_what_purge_deletes():
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    readme = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((root / "MANUAL.md").read_text(encoding="utf-8").split())
     try_md = " ".join((root / "kit" / "TRY.md").read_text(encoding="utf-8").split())
     assert "deletes the record file and its lock" not in readme
     assert "`--purge` deletes only the named harness's records" in readme

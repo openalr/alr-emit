@@ -12,7 +12,7 @@ from pathlib import Path
 from alr_emit import config as cf
 
 ROOT = Path(__file__).resolve().parents[1]
-README = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+README = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
 
 SAYS = (
     "`tag_checks`, `work_types`, `clients`, and `cost_centers` are set by the provisioned (user) "

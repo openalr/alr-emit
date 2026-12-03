@@ -232,7 +232,7 @@ def test_the_known_limit_after_a_move_over_a_future_dated_add_holds_as_written(s
         assert {t for t in _tags_by_turn(sink)[2] if t.startswith("task:")} == {"task:y"}
     assert _alr("tag", f"{SID}:t0002", "phase:v", "--remove")[0] == 0
     assert "phase:v" not in _tags_by_turn(sink)[2]
-    known = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    known = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("On a one-value key, EVERY later plain tag of that key on those turns loses: an "
             "add of any value (the old one included) and a `--remove` of the new tag. On a "
             "many-value key (`phase:`), a later plain add of another value still wins, and so "
@@ -262,7 +262,7 @@ def test_a_future_dated_event_naming_only_the_new_tag_dates_the_moves_add_after_
     key = old.split(":")[0] + ":"
     values = {t for t in _tags_by_turn(sink)[2] if t.startswith(key)}
     assert values == ({new, other} if key == "phase:" else {new})
-    known = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    known = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("If the event names the new tag (an add or a remove of it, on any key), the move's "
             "add of the new tag is so dated. While the add of the new tag is so dated, a later "
             "plain `--remove` of the new tag on those turns loses, and the turns keep the new "
@@ -669,7 +669,7 @@ def test_a_from_now_move_on_turns_already_carrying_new_writes_only_the_session_e
 
 
 def test_the_readme_says_a_from_now_move_on_turns_already_carrying_new_is_not_refused():
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("unless it is a `from-now` move that changes the tags in force: then it writes "
             "no tag line, only its session event, and says so.") in readme
 
@@ -842,7 +842,7 @@ def test_no_help_line_of_any_subcommand_ends_in_a_split_flag_name(monkeypatch, c
 
 
 def test_the_readme_and_release_notes_say_what_a_move_does():
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     for phrase in ('"I booked turns 3-7 to the wrong task."',
                    "alr tag last --session --turns 3-7 --move task:a task:b --reason \"wrong task\"",
                    "/alr-tag move task:a task:b turn 3-7 wrong task",
@@ -883,7 +883,7 @@ def test_the_known_limits_name_a_moves_lines_dated_after_a_future_event():
               "or a future-dated record) and that event gave the old tag or names the new one. "
               "`alr tag --move` then dates its own line for that tag just after that event.")
     narrower = "When the old tag came from a tag event dated later than now"
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     notes = (ROOT / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8")
     for section in (readme.split("\n## Known limitations\n", 1)[1].split("\n## ", 1)[0],
                     notes.split("\n## Known limits\n", 1)[1]):
@@ -892,7 +892,7 @@ def test_the_known_limits_name_a_moves_lines_dated_after_a_future_event():
 
 def test_the_refusal_codes_the_readme_names_are_the_codes_the_code_uses():
     source = (ROOT / "alr_emit" / "commands.py").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     for code in ("move_not_undone",):
         assert f'"{code}"' in source and f"`{code}`" in readme
     assert commands.MOVE_FIELD == "x_move" and "`x_move`" in readme

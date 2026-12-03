@@ -33,7 +33,7 @@ def test_the_page_and_the_journal_export_start_on_the_same_characters():
 
 
 def test_the_journal_exports_rule_names_the_paragraph_it_follows():
-    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md")
+    readme = " ".join((Path(__file__).resolve().parents[1] / "MANUAL.md")
                       .read_text(encoding="utf-8").split())
     rule = readme.split("Text cells get a leading `'` in both profiles", 1)[1].split(" ### ", 1)[0]
     assert ('"Formula neutralization" paragraph under "The dashboard\'s breakdown and its '

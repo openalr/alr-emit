@@ -32,7 +32,7 @@ def test_the_package_names_the_old_profile_only_in_the_alias_table():
 
 
 def test_the_readme_names_it_only_where_the_alias_is_explained():
-    readme = ROOT / "README.md"
+    readme = ROOT / "MANUAL.md"
     if not readme.exists():
         pytest.skip("no README in this tree")
     assert all("deprecated" in text for _, text in hits(readme))

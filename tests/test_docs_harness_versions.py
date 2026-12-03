@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("README.md", "RELEASE-rc-0.1i.md", "kit/TRY.md")
+FILES = ("MANUAL.md", "RELEASE-rc-0.1i.md", "kit/TRY.md")
 CLAUDE = re.compile(r"\b2\.1\.(\d+)\b")
 GROK = re.compile(r"\b1\.0\.(\d+)\b")
 
@@ -47,8 +47,9 @@ def test_the_release_notes_point_only_to_what_they_hold():
     assert "this README" not in notes
     assert '"Library use" above' not in notes
     assert "and is not among the documented library functions." in notes
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "in the README" not in " ".join(readme.split())
+    for name in ("README.md", "MANUAL.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "in the README" not in " ".join(text.split())
 
 
 def test_the_otel_sink_help_says_whose_cost_it_is():
@@ -91,12 +92,22 @@ def test_list_file_help_names_the_openalr_home():
     assert "else the OpenALR home's)" in text
 
 
+def test_projects_check_help_names_the_openalr_home():
+    from alr_emit.viewer import cli
+
+    projects = cli.build_parser()._subparsers._group_actions[0].choices["projects"]
+    check = projects._subparsers._group_actions[0].choices["check"]
+    text = " ".join(check.format_help().split())
+    assert "state directory" not in text
+    assert "else alr-projects.csv in the OpenALR home)" in text
+
+
 def _flat(name: str) -> str:
     return " ".join((ROOT / name).read_text(encoding="utf-8").split())
 
 
 def test_the_network_paragraphs_count_the_commands_they_name():
-    for name in ("README.md", "kit/TRY.md"):
+    for name in ("MANUAL.md", "kit/TRY.md"):
         text = _flat(name)
         assert "Two commands open a network connection" not in text, name
         assert "Three commands can open a network connection" in text, name
@@ -104,7 +115,7 @@ def test_the_network_paragraphs_count_the_commands_they_name():
 
 
 def test_the_readme_links_the_walkthrough_by_url():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     assert "kit/TRY.md" not in text
     assert text.count("[https://openalr.org/](https://openalr.org/)") >= 2
 
@@ -112,12 +123,13 @@ def test_the_readme_links_the_walkthrough_by_url():
 def test_the_readme_has_no_relative_link():
     """README.md is the PyPI page, where a link to a path in the repository
     leads nowhere: every link is a web address or an anchor on the page."""
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    targets = [*re.findall(r"\]\(([^)\s]+)", text),
-               *re.findall(r"^\[[^\]]+\]:\s*(\S+)", text, re.M),
-               *re.findall(r"(?:href|src)=\"([^\"]+)\"", text)]
-    assert targets
-    assert [t for t in targets if not t.startswith(("https://", "http://", "#", "mailto:"))] == []
+    for name in ("README.md", "MANUAL.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        targets = [*re.findall(r"\]\(([^)\s]+)", text),
+                   *re.findall(r"^\[[^\]]+\]:\s*(\S+)", text, re.M),
+                   *re.findall(r"(?:href|src)=\"([^\"]+)\"", text)]
+        assert targets, name
+        assert [t for t in targets if not t.startswith(("https://", "http://", "#", "mailto:"))] == [], name
 
 
 def test_the_demo_counts_the_dashboard_filter_toggles():

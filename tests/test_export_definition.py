@@ -84,7 +84,7 @@ def test_ci_runs_the_hygiene_scan_exactly_where_the_left_out_files_are():
 def test_git_archive_of_head_carries_no_release_notes_no_qa_dir_and_no_internal_tooling():
     names = _archive_names(ROOT)
     assert names, "git archive listed nothing"
-    assert "README.md" in names
+    assert "README.md" in names and "MANUAL.md" in names
     assert [n for n in names if n.startswith("RELEASE-rc-")] == []
     assert [n for n in names if n.startswith(INTERNAL_DIR)] == []
     assert [n for n in names if n in INTERNAL_TOOLING] == []
@@ -253,7 +253,7 @@ def test_no_shipped_file_points_at_an_excluded_path(tmp_path):
     _extract_archive(tmp_path)
     hits = []
     for rel in _archive_names(ROOT):
-        if not (rel == "README.md" or rel.startswith(_SHIPPED_ROOTS)):
+        if not (rel in ("README.md", "MANUAL.md") or rel.startswith(_SHIPPED_ROOTS)):
             continue
         try:
             text = (tmp_path / rel).read_text(encoding="utf-8")

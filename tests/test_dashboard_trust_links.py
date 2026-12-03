@@ -118,7 +118,7 @@ def test_the_row_landed_on_is_highlighted_by_a_target_style_with_no_colour_of_it
 
 
 def test_the_readme_describes_the_trust_links_and_the_way_back():
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     flat = " ".join(readme.split())
     for words in ("Each Trust line links to its own row in Data Health",
                   'the three project-tag lines to "Untagged spend (no project)"',

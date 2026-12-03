@@ -30,7 +30,7 @@ def test_the_core_takes_no_phase_check():
 
 def test_the_words_about_phase_say_it_is_an_ordinary_tag(managed):
     root = Path(commands.__file__).resolve().parents[1]
-    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme = (root / "MANUAL.md").read_text(encoding="utf-8")
     row = next(line for line in readme.splitlines() if line.startswith("| a new `phase:` tag"))
     assert "an ordinary tag" in row and "effort:" not in row and "phase_unverified" not in row
     assert "phase_not_in_effort" not in readme and "invalid_phase" not in readme

@@ -23,7 +23,7 @@ from alr_emit.sink import JsonlSink
 SID = "77777777-bbbb-7000-8000-000000000001"
 CWD = "/work"
 LEGACY = commands.LEGACY_SPACE_FIELD
-README = Path(__file__).resolve().parents[1] / "README.md"
+README = Path(__file__).resolve().parents[1] / "MANUAL.md"
 
 
 def _ts(seconds: int) -> str:

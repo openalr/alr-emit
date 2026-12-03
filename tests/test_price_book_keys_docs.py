@@ -18,7 +18,7 @@ from alr_emit import config as cf
 from alr_emit.viewer import cli
 
 ROOT = Path(__file__).resolve().parents[1]
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+README = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
 FLAT = " ".join(README.split())
 VECTORS = Path(__file__).resolve().parent / "pricebook_vectors"
 RFC_TEST_1_PUBLIC = "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="     # published test key

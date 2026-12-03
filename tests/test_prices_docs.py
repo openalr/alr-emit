@@ -13,7 +13,7 @@ import pytest
 
 from alr_emit.viewer import cli, pricebook
 
-README = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+README = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
 
 
 def _help(capsys, *argv):
@@ -212,7 +212,7 @@ def test_known_limits_name_the_lookup_gap_and_not_a_multi_address_one_in_readme_
     for text in (readme_limits, notes_limits):
         for piece in pieces:
             assert piece in text, piece
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         whole = " ".join((root / name).read_text(encoding="utf-8").split())
         for piece in gone:
             assert piece not in whole, (name, piece)

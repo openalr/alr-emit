@@ -23,7 +23,7 @@ def _flat(text: str) -> str:
 
 
 def _section(start: str, end: str) -> str:
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     return _flat(text[text.index(start):text.index(end)])
 
 

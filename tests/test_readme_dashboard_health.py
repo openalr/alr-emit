@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_the_readme_describes_the_data_health_screen():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     start = text.index("## The dashboard's Data Health screen")
     paragraph = text[start:].split("\n## ", 1)[0]
     assert "ordered by the spend at stake" in " ".join(paragraph.split())

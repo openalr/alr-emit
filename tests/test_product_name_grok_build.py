@@ -23,11 +23,11 @@ def test_no_package_source_says_the_old_product_name():
 
 
 def test_no_readme_line_says_the_old_product_name():
-    assert _hits([ROOT / "README.md"]) == []
+    assert _hits([ROOT / "README.md", ROOT / "MANUAL.md"]) == []
 
 
 def test_the_readme_and_the_try_kit_say_the_product_name():
-    assert "Grok Build" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Grok Build" in (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     assert "Grok Build" in (ROOT / "kit" / "TRY.md").read_text(encoding="utf-8")
 
 

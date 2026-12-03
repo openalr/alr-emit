@@ -113,7 +113,7 @@ def test_the_readme_describes_the_price_weighted_split_and_its_fallback():
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
-    text = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    text = " ".join((root / "MANUAL.md").read_text(encoding="utf-8").split())
     assert "what is planned" not in text
     assert ("split from a session's own total by its tokens at list price "
             "(`cost_allocation: \"price-weighted\"`") in text

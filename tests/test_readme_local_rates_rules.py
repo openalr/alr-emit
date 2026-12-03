@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-README = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+README = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
 FLAT = " ".join(README.split())
 
 VIEW_RULE = ("A local rate is a view: it is shown beside the list-price figure in "
@@ -97,7 +97,7 @@ def test_the_alr_prices_section_names_each_harness_file_beside_alr_plan():
     assert README.index("\n### `/alr-plan`\n") < README.index("\n### `/alr-prices`\n")
 
 
-HOME_LINE = ("The examples in this README show your home folder as `~`; OpenALR itself prints "
+HOME_LINE = ("The examples in this manual show your home folder as `~`; OpenALR itself prints "
              "the full path.")
 
 

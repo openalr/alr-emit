@@ -69,7 +69,8 @@ def test_alr_check_lists_the_refusal_once_and_each_value_with_its_source(where):
     assert _config_lines(text) == [
         f"config: project file {proj}: repo (trusted)",
         f"warning: project config {proj}: refused log_dir, credential_id (a repository may "
-        "not set these); see Configuration in the alr-emit README",
+        "not set these); see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration",
         "config: task_class = 'batch'  (repo (trusted))",
         "config: provider = 'acme'  (user)",
     ]
@@ -105,7 +106,8 @@ def test_the_config_listing_shows_the_file_its_state_and_the_refusal(where):
     lines = cmd.run("/alr-ctl config", ctx).text.splitlines()
     assert f"  project file {proj}: trusted" in lines
     assert (f"  project config {proj}: refused log_dir, credential_id (a repository may not "
-            "set these); see Configuration in the alr-emit README") in lines
+            "set these); see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration") in lines
     assert "task_class = 'batch'  (repo (trusted))" in lines
 
 
@@ -117,7 +119,8 @@ def test_the_emitter_writes_the_refusal_once_per_session(where, capsys):
         sink.resolve_sink_path(cwd=clone)
     assert capsys.readouterr().err.splitlines() == [
         f"alr-emit: project config {proj}: refused log_dir, credential_id (a repository may "
-        "not set these); see Configuration in the alr-emit README"]
+        "not set these); see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration"]
 
 
 def test_hostile_key_names_are_cleaned_and_capped(where):
@@ -127,7 +130,8 @@ def test_hostile_key_names_are_cleaned_and_capped(where):
     user.write_bytes(b'repo_settings = "trusted"\n')
     line = cf.project_refusal_line(cf.load_config(clone, env))
     assert line is not None and line.endswith(" and 16 more (a repository may not set these); "
-                                              "see Configuration in the alr-emit README")
+                                              "see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration")
     shown = display.clean(line)
     assert chr(0x1B) not in shown and all(ch.isprintable() for ch in shown)
     warning = [x for x in viewer_cli._config_refused_lines() if x.startswith("warning: ")]

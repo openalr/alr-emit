@@ -8,7 +8,7 @@ from pathlib import Path
 
 from alr_emit import kit
 
-README = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+README = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
 
 
 def _section() -> str:

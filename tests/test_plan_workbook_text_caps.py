@@ -256,7 +256,7 @@ def test_the_json_a_record_writes_for_one_task_besides_its_text_is_the_named_con
     assert wb.MAX_TEXT_TOTAL_BYTES + (wb.MAX_ROWS - 1) * wb.RECORD_TASK_KEY_BYTES == 6259787
     # and the docs state that bound from these constants
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         with open(os.path.join(root, name), encoding="utf-8") as fh:
             words = " ".join(fh.read().split())
         assert f"{wb.RECORD_TASK_KEY_BYTES} bytes of JSON keys" in words, name
@@ -295,7 +295,7 @@ def test_the_three_documents_state_the_same_measured_worst_case():
     # with the instruction targets counted, and all three the same ones.
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     texts = {"docstring": wb.__doc__}
-    for name in ("README.md", "RELEASE-rc-0.1i.md"):
+    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
         with open(os.path.join(root, name), encoding="utf-8") as fh:
             texts[name] = fh.read()
     for name, text in texts.items():

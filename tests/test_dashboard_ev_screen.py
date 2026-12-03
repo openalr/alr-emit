@@ -358,7 +358,7 @@ def test_a_project_starting_with_a_dash_prints_a_command_alr_plan_new_reads(tmp_
 def test_the_readme_says_one_command_per_basis_as_the_page_prints(tmp_path):
     """The README's sentence on a project with no plan matches the page: commands, one
     per basis the spend holds, both when it holds neither or both."""
-    readme = Path(__file__).resolve().parents[1] / "README.md"
+    readme = Path(__file__).resolve().parents[1] / "MANUAL.md"
     text = " ".join(readme.read_text(encoding="utf-8").split())
     start = text.index('shows "no plan on record" and the `alr plan new`')
     said = text[start:text.index(".", start)]

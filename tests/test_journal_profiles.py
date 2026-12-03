@@ -63,7 +63,7 @@ def test_qbo_description_carries_the_dimensions_it_has_no_column_for(tmp_path):
 
 
 def test_the_readme_says_the_headers_are_mapped_on_import_and_cites_the_page():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
     assert "Journal/Description" in qbo
     text = " ".join(qbo.split())
@@ -73,7 +73,7 @@ def test_the_readme_says_the_headers_are_mapped_on_import_and_cites_the_page():
 
 
 def test_the_readme_names_dimensions_in_description_as_a_known_limit():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
     assert "Known limit: the dimensions are text in `Journal/Description`." in qbo
     assert "will not read them as\nClass, Location" in qbo
@@ -176,7 +176,7 @@ def test_the_generic_profile_does_not_need_the_name(tmp_path, capsys):
 
 
 def test_the_readme_says_name_is_requested_and_the_duplicate_setting_per_country():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = " ".join(readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0].split())
     assert ("QuickBooks Online requests a Name (a vendor or customer) on those lines; Name "
             "is not in the page's list of required columns") in qbo
@@ -218,7 +218,7 @@ def test_plain_account_names_draw_no_warning(tmp_path, capsys):
 
 
 def test_the_readme_says_accounts_go_by_name_with_account_numbers_off():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
     assert "account numbers" in qbo and "turned off" in qbo
     assert "Parent:Child" in qbo and "warn" in qbo
@@ -250,13 +250,13 @@ def test_the_qbo_journal_number_changes_when_the_records_change(tmp_path):
 
 
 def test_the_readme_states_the_21_character_journal_number_as_an_inference():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
     assert "21 characters" in qbo and "inference" in qbo and "DocNumber" in qbo
 
 
 def _qbo_section():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     return readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
 
 

@@ -2600,7 +2600,7 @@ def build_parser() -> argparse.ArgumentParser:
     common(q)
     q.add_argument("--projects", metavar="FILE",
                    help="the project list (default: $ALR_PROJECTS, else alr-projects.csv in "
-                        "the state directory)")
+                        "the OpenALR home)")
     q.add_argument("--include-synthetic", action="store_true")
     q.add_argument("--price-book", metavar="FILE", help="price book (the summary it reads needs one)")
     q.add_argument("--json", action="store_true", help="machine-readable output")

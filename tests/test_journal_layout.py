@@ -88,7 +88,7 @@ def test_other_choices_are_refused(tmp_path, capsys):
 
 
 def test_the_readme_lists_both_flags_as_uncited_assumptions():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     qbo = readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
     for needle in ("--date-format", "--delimiter", "MM/DD/YYYY", "DD/MM/YYYY", "semicolon",
                    "assumption", "not cited"):

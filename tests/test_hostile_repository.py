@@ -325,7 +325,8 @@ def test_escaped_quoted_key_names_are_refused_key_by_key(where, reader):
     assert len([k for k, _v, s in c.refused if s == "project"]) == 40
     line = cf.project_refusal_line(c)
     assert line is not None and line.endswith(" and 16 more (a repository may not set these); "
-                                              "see Configuration in the alr-emit README")
+                                              "see Configuration in the alr-emit manual, "
+        "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration")
     assert chr(0x1B) not in display.clean(line)
 
 

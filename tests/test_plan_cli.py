@@ -606,7 +606,7 @@ def test_the_two_templates_are_the_same_plan():
 
 def test_the_readme_plan_file_is_one_alr_plan_new_takes(tmp_path, sink):
     from pathlib import Path
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     section = readme.split("## Plans and acceptances", 1)[1].split("\n## ", 1)[0]
     block = section.split("```json\n", 1)[1].split("```", 1)[0]
     code, _ = run("plan", "new", "--project", "ACME-2026-14", "--basis", "api-equivalent",

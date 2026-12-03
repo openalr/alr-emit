@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SHIPPED = ("alr_emit", "tests", "kit", "plugins", "fixtures", "tools", "README.md")
+SHIPPED = ("alr_emit", "tests", "kit", "plugins", "fixtures", "tools", "README.md", "MANUAL.md")
 
 # A work-tracking id ("F-R" + two digits + "-" + a number) and a work label in a test
 # file name ("_s" + digits + a letter, then "_", "." or the end). Built in pieces so this file

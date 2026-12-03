@@ -406,7 +406,7 @@ def test_a_linked_alr_emit_home_is_refused_and_never_contacted(home, monkeypatch
 def _readme_flat() -> str:
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     return " ".join(text.split())
 
 

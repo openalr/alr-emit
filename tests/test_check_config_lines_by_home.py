@@ -13,7 +13,7 @@ import pytest
 from alr_emit import config as cf
 from alr_emit.viewer import cli as viewer_cli
 
-README = Path(__file__).resolve().parents[1] / "README.md"
+README = Path(__file__).resolve().parents[1] / "MANUAL.md"
 ALR_VARS = ("ALR_EMIT_SINK", "ALR_LOG_DIR", "ALR_TRANSMIT", "ALR_DESTINATION",
             "ALR_PROVIDER", "ALR_CREDENTIAL_LABEL", "ALR_CREDENTIAL_KIND",
             "ALR_CREDENTIAL_ID", "ALR_TASK_CLASS", "ALR_PROFILE")

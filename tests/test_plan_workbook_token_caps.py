@@ -356,7 +356,7 @@ def test_the_documents_credit_the_part_cap_for_expats_raw_name_tables():
     import inspect
     import os
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "README.md"), encoding="utf-8") as fh:
+    with open(os.path.join(root, "MANUAL.md"), encoding="utf-8") as fh:
         readme = " ".join(fh.read().split())
     doc = " ".join(wb.__doc__.split())
     source = " ".join(inspect.getsource(wb).replace("#", " ").split())

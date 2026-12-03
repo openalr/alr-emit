@@ -15,7 +15,7 @@ def _one_paragraph(path: Path) -> str:
 
 
 def test_the_readme_says_env_and_session_cannot_set_them_under_managed():
-    text = _one_paragraph(ROOT / "README.md")
+    text = _one_paragraph(ROOT / "MANUAL.md")
     assert ("Under the managed profile the environment and the session cannot set "
             "`transmit` or `destination`: `ALR_TRANSMIT`, `ALR_DESTINATION`, and a "
             "session value are ignored, and the user config's value (else the default) "

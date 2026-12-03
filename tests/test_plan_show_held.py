@@ -14,7 +14,7 @@ from alr_emit.viewer import cli, plan_cli
 STAMP = "2026-10-22T09:00:00Z"
 PLAN = '{"tasks": [{"task": "P-1:a", "budget_usd": "1", "human_baseline": [], ' \
        '"baseline_method": "estimate", "baseline_note": "n"}]}'
-README = Path(__file__).resolve().parent.parent / "README.md"
+README = Path(__file__).resolve().parent.parent / "MANUAL.md"
 
 
 @pytest.fixture(autouse=True)

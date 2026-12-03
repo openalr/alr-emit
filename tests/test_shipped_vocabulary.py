@@ -15,7 +15,7 @@ from checkout_support import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-SHIPPED = ["alr_emit", "kit", "plugins", "fixtures", "README.md"]
+SHIPPED = ["alr_emit", "kit", "plugins", "fixtures", "README.md", "MANUAL.md"]
 # one tracked file under each shipped root, so a listing that names nothing fails
 KNOWN = {
     "alr_emit": "alr_emit/paths.py",
@@ -23,6 +23,7 @@ KNOWN = {
     "plugins": "plugins/claude-code/commands/alr-ctl.md",
     "fixtures": "fixtures/README.md",
     "README.md": "README.md",
+    "MANUAL.md": "MANUAL.md",
 }
 # built from parts so this file never spells the word it looks for
 WORD = re.compile(r"\b" + "se" + "ats?" + r"\b", re.IGNORECASE)
@@ -60,7 +61,7 @@ def _scan(root: Path = ROOT) -> list[str]:
         except UnicodeDecodeError:
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            if WORD.search(line) and not (rel == "README.md" and KEPT in line):
+            if WORD.search(line) and not (rel in ("README.md", "MANUAL.md") and KEPT in line):
                 hits.append(f"{rel}:{n}")
     return hits
 
@@ -71,7 +72,7 @@ def test_shipped_files_use_only_the_one_kept_phrase():
 
 
 def test_the_kept_phrase_is_still_in_the_readme():
-    assert KEPT in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert KEPT in (ROOT / "MANUAL.md").read_text(encoding="utf-8")
 
 
 def _export_into(dest: Path) -> None:
@@ -138,7 +139,7 @@ SPEC_TOOL = "tools/" + "totals.py"
 
 def test_no_shipped_text_points_at_a_spec_tool_this_tree_lacks():
     assert not (ROOT / SPEC_TOOL).exists()
-    texts = [ROOT / "README.md", *sorted((ROOT / "alr_emit").rglob("*.py")),
+    texts = [ROOT / "README.md", ROOT / "MANUAL.md", *sorted((ROOT / "alr_emit").rglob("*.py")),
              *sorted((ROOT / "alr_emit").rglob("*.md"))]
     hits = [f"{p.relative_to(ROOT)}:{n}" for p in texts
             for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if SPEC_TOOL in line]

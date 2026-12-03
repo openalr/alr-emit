@@ -97,7 +97,7 @@ def test_the_readme_and_the_data_contract_name_the_bundled_books_schema():
     schema = bundled_price_book().schema
     assert schema == "alr-prices/0.3"
     root = Path(__file__).resolve().parents[1]
-    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme = (root / "MANUAL.md").read_text(encoding="utf-8")
     contract = (root / "alr_emit" / "dashboard" / "DATA_CONTRACT.md").read_text(encoding="utf-8")
     assert f"from the signed price book (the bundled book is `{schema}`)" in readme
     assert "from the signed price book (`alr-prices/0.2`)" not in readme

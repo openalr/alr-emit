@@ -87,7 +87,7 @@ def test_the_exempt_tooling_is_exactly_what_the_export_leaves_out_by_path():
 
 
 def _checked_files():
-    yield from [*_files(), ROOT / "README.md"]
+    yield from [*_files(), ROOT / "README.md", ROOT / "MANUAL.md"]
 
 
 def _is_label_name(stem: str) -> bool:

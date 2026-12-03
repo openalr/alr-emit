@@ -4,17 +4,23 @@ build-backend = "hatchling.build"
 
 [project]
 name = "alr-emit"
-version = "0.1.0"
-description = "Reference emitter for OpenALR Agent Labor Records (alr/0.1)."
+version = "0.1.1"
+description = "An open record of what agent work costs: the OpenALR reference emitter for Claude Code, Grok Build, Hermes, and the Anthropic SDK."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Kochab Agentics LLC" }]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["openalr", "agent", "labor-record", "telemetry", "claude-code"]
+keywords = [
+    "openalr", "agent", "ai-agents", "agent-cost", "llm-cost", "finops",
+    "labor-record", "telemetry", "claude-code", "grok-build", "hermes", "anthropic",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Environment :: Console",
     "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -22,10 +28,15 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Topic :: System :: Logging",
 ]
 
 [project.urls]
 Documentation = "https://openalr.org/"
+Source = "https://github.com/openalr/alr-emit"
+Issues = "https://github.com/openalr/alr-emit/issues"
+Specification = "https://github.com/openalr/openalr"
 
 [project.scripts]
 alr-emit-claude = "alr_emit.adapters.claude_code:main"

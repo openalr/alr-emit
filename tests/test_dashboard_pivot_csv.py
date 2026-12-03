@@ -29,7 +29,7 @@ from dashboard_page_support import (
 from test_dashboard_overview import at, corpus
 
 STATIC = Path(__file__).resolve().parents[1] / "alr_emit" / "dashboard" / "static" / "dashboard.js"
-README = Path(__file__).resolve().parents[1] / "README.md"
+README = Path(__file__).resolve().parents[1] / "MANUAL.md"
 # The rule, written out here independently of the page. A cell is a formula start when it
 # begins with a tab, CR or LF, or when its first character after leading white space is one of
 # FORMULA_CHARS. White space is JavaScript's \s, spelled out (Python's \s is a different set).

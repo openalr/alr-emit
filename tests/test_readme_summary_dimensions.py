@@ -8,7 +8,7 @@ from pathlib import Path
 
 from alr_emit.viewer.summary import DIMENSIONS, RESERVED_DIMENSIONS
 
-README = Path(__file__).resolve().parents[1] / "README.md"
+README = Path(__file__).resolve().parents[1] / "MANUAL.md"
 
 
 def _section() -> str:

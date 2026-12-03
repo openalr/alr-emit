@@ -24,7 +24,7 @@ def _flat(text: str) -> str:
 
 
 def _known_limitations() -> str:
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     return _flat(text.split("\n## Known limitations\n", 1)[1].split("\n## ", 1)[0])
 
 
@@ -67,7 +67,7 @@ def test_the_known_limits_say_both_lines_hold_only_without_the_sink():
 
 
 def test_no_other_place_says_claude_code_cost_comes_only_at_exit_unqualified():
-    readme = _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    readme = _flat((ROOT / "MANUAL.md").read_text(encoding="utf-8"))
     assert "no reported cost (Claude Code reports cost only at session exit)" not in readme
     assert "Claude Code reports its cost only for the whole session, at exit." not in readme
     assert "so there is no harness cost for a turn when it ends" not in readme

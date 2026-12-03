@@ -223,7 +223,7 @@ def test_a_rule_that_overrides_the_header_bar_is_caught(planted):
 
 
 def test_the_readme_describes_the_logo_and_the_light_dark_button():
-    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("Its top line holds the OpenALR logo, the title, and a sun/moon button (a sun in light mode, a moon "
             "in dark mode) that switches the page, charts included, between light and dark; the page follows "
             "the system setting until you pick, and your browser keeps the pick when it allows storage.") in readme

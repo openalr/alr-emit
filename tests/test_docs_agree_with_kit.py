@@ -18,7 +18,7 @@ def _text(*parts: str) -> str:
 
 
 def _install_row(harness: str) -> str:
-    table = _text("README.md").split("| harness | what `alr install` does |", 1)[1]
+    table = _text("MANUAL.md").split("| harness | what `alr install` does |", 1)[1]
     return next(line for line in table.splitlines()
                 if line.startswith(f"| `{harness}` | "))
 
@@ -47,7 +47,7 @@ def test_try_names_every_claude_code_command_file_and_their_count():
 
 
 def test_the_precedence_line_names_every_layer_in_order():
-    text = " ".join(_text("README.md").split())
+    text = " ".join(_text("MANUAL.md").split())
     line = text.split("Precedence: ", 1)[1].split(", where", 1)[0]
     order = [part.split(" (", 1)[0].strip() for part in line.split(" > ")]
     assert order == ["session", "flag", "env", "user", "project", "default"]

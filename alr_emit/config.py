@@ -806,7 +806,8 @@ def project_refusal_line(cfg: Config) -> str | None:
     if not keys or cfg.project_path is None:
         return None
     return (f"project config {cfg.project_path}: refused {name_list(keys)} "
-            "(a repository may not set these); see Configuration in the alr-emit README")
+            "(a repository may not set these); see Configuration in the alr-emit manual, "
+            "https://github.com/openalr/alr-emit/blob/main/MANUAL.md#configuration")
 
 
 REFUSED_KEYS_SHOWN = 24

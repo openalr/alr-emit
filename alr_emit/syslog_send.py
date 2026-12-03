@@ -278,7 +278,7 @@ def _dry_run(paths: list[Path], facility: int, hostname: str | None,
 class Cursor:
     """Where a send to one target stopped, per file.
 
-    One small JSON file under ``<alr state directory>/syslog/``, named by a
+    One small JSON file under ``<OpenALR home>/syslog/``, named by a
     hash of the target. Per file it keeps the identity (device, inode and a
     hash of the file's first bytes) and the byte offset just after the last
     line passed at a confirmed checkpoint. It is replaced atomically (temp

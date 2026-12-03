@@ -240,7 +240,7 @@ def test_readme_kit_state_digest_rule_matches_paths(tmp_path):
     import subprocess
     import sys
 
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     assert "first 16\nhex characters of the sha256 of the resolved `--home` path" in readme
     cmd = re.search(r"```sh\n(python3 -c '.*?' \"\$HOME\")\n```", readme).group(1)
     argv = [sys.executable, "-c", re.search(r"-c '(.*)' \"\$HOME\"", cmd).group(1), str(tmp_path)]
@@ -259,7 +259,7 @@ def test_the_kit_state_digest_is_of_the_resolved_home(tmp_path):
     import subprocess
     import sys
 
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     code = re.search(r"python3 -c '(.*?)' \"\$HOME\"", readme).group(1)
     real = tmp_path / "real"
     real.mkdir()

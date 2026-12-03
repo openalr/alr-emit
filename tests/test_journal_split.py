@@ -165,7 +165,7 @@ def _period():
 
 
 def _qbo_section() -> str:
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     return readme.split("#### QuickBooks Online", 1)[1].split("\n### ", 1)[0]
 
 
@@ -232,7 +232,7 @@ def test_the_readme_says_account_nets_match_and_gross_columns_can_differ():
 
 
 def test_the_readme_map_rules_do_not_call_every_table_a_map_line():
-    readme = " ".join((Path(__file__).resolve().parent.parent / "README.md")
+    readme = " ".join((Path(__file__).resolve().parent.parent / "MANUAL.md")
                       .read_text(encoding="utf-8").split())
     assert "every table is a map line" not in readme
     assert "every table is either a map line or an account mark" in readme

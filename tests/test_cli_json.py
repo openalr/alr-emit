@@ -211,7 +211,7 @@ def test_check_json_shape_and_exit_status(files):
 
 def _readme_check_json_block() -> str:
     from pathlib import Path
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     start = readme.index('`alr check --json` (`"schema": "alr-check/1"`):')
     return readme[start:readme.index("\n## ", start)]
 

@@ -172,14 +172,14 @@ def test_usage_errors_exit_2(tmp_path, capsys):
 @needs_real_captures
 def test_committed_fixtures_and_docs_are_clean():
     """The gate: every committed fixture and the package docs, zero hits after the allowlist."""
-    report = leak_scan.scan([PACKAGE_ROOT / "fixtures", PACKAGE_ROOT / "README.md",
+    report = leak_scan.scan([PACKAGE_ROOT / "fixtures", PACKAGE_ROOT / "README.md", PACKAGE_ROOT / "MANUAL.md",
                              PACKAGE_ROOT / "kit" / "TRY.md"], root=PACKAGE_ROOT)
     assert report.hits == [], "\n".join(h.render() for h in report.hits)
     # Every file is scanned (none skipped as binary), whatever fixtures land
     # from other branches; the allowlisted count moves only deliberately.
     fixture_files = [p for p in (PACKAGE_ROOT / "fixtures").rglob("*") if p.is_file()
                      and "__pycache__" not in p.parts]
-    expected_files = len(fixture_files) + 2
+    expected_files = len(fixture_files) + 3
     assert report.summary() == (
         f"leak scan: CLEAN — {expected_files} files; rules v4, public hosts as of 2026-11-27; "
         "7 allowlisted, 0 binary skipped")  # 7 = 5 + the vendor no-reply line in the real interactive capture (2 files)

@@ -93,7 +93,7 @@ def test_a_correction_posts_its_figure_and_drops_the_replaced_partial_flag(tmp_p
     assert len(line) == 1 and line[0]["debit"] == "3.50"
     assert "PARTIAL" not in line[0]["memo"]
     assert "partial cost flagged" not in report
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parent.parent / "MANUAL.md").read_text(encoding="utf-8")
     assert "A correction takes the corrected figure and drops the partial flag." in readme
 
 

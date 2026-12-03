@@ -376,7 +376,7 @@ def test_alr_grade_help_prints_the_same_screen(sink):
 
 
 def test_the_readme_command_list_and_passage_agree_with_the_code():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     for line in ("/alr-grade                        # list this session's ungraded finished turns",
                  "/alr-grade <1-5> turn <N>         # grade turn N of this session "
                  "(also: t <N>, -t <N>)"):

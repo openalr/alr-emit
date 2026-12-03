@@ -282,7 +282,7 @@ def test_the_sink_names_the_command_in_its_listening_line(home, capsys, monkeypa
 
 
 def test_the_readme_uses_the_command_not_a_hand_copy():
-    text = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     section = text.split("## Per-turn cost for Claude Code: `alr otel-sink`", 1)[1]
     section = section.split("\n## ", 1)[0]
     assert "umask 077" not in section

@@ -183,7 +183,7 @@ def test_a_move_to_a_listed_value_says_nothing(env, checks):
 
 
 def test_the_readme_says_a_move_applies_the_tag_checks_to_the_new_tag():
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("A move checks the NEW tag exactly as `/alr-tag add` does, past turns and "
             "`from-now` alike, in `/alr-tag move` and in `alr tag --move`") in readme
     assert "nothing is written" in readme
@@ -299,7 +299,7 @@ def test_a_shell_remove_is_never_checked(env, config):
 
 
 def test_the_readme_names_every_form_that_checks_and_the_project_a_task_is_judged_against():
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "MANUAL.md").read_text(encoding="utf-8").split())
     assert ("Every form that adds a tag makes these checks: `/alr-tag add`, `/alr-tag move`, "
             "a plain `alr tag TARGET TAG` (with or without `--session`), and `alr tag --move`; "
             "`alr tag --remove` is never checked") in readme

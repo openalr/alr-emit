@@ -12,7 +12,7 @@ from pathlib import Path
 from alr_emit import kit
 from alr_emit.viewer import cli
 
-README = Path(__file__).resolve().parents[1] / "README.md"
+README = Path(__file__).resolve().parents[1] / "MANUAL.md"
 
 
 def _section(text: str, heading: str) -> str:

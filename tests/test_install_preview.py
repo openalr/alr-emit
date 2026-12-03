@@ -94,7 +94,7 @@ def test_the_help_says_preview_and_apply_these_changes(monkeypatch):
 
 
 def test_the_readme_and_try_call_it_a_preview():
-    readme = ROOT.joinpath("README.md").read_text(encoding="utf-8")
+    readme = ROOT.joinpath("MANUAL.md").read_text(encoding="utf-8")
     assert "alr install <harness>            # shows a preview: each file it would change" in readme
     assert "shows the plan" not in readme
     try_md = ROOT.joinpath("kit", "TRY.md").read_text(encoding="utf-8")

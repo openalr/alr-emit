@@ -303,7 +303,7 @@ def test_the_frame_builder_has_no_network_or_file_imports():
 
 # ------------------------------------------------------------------ README
 
-README = (PACKAGE_ROOT / "README.md").read_text(encoding="utf-8")
+README = (PACKAGE_ROOT / "MANUAL.md").read_text(encoding="utf-8")
 
 
 def _syslog_section() -> str:

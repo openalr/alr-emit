@@ -23,7 +23,7 @@ EXAMPLE_NUMBERS = {"0001", "1201", "1202", "1203", "1204"}
 
 @pytest.mark.parametrize("name", ["README", "tagmodel"])
 def test_the_prefix_rule_is_stated_in_plain_words(name):
-    text = (ROOT / "README.md").read_text(encoding="utf-8") if name == "README" else tagmodel.__doc__
+    text = (ROOT / "MANUAL.md").read_text(encoding="utf-8") if name == "README" else tagmodel.__doc__
     assert RULE in re.sub(r"\s+", " ", text)
 
 
@@ -39,7 +39,7 @@ def test_the_stated_rule_is_the_pattern():
 def test_every_example_id_in_the_readme_tests_and_package_uses_an_example_number():
     pattern = re.compile(r"-26-[A-Z]-(\d{4})\b")
     hits = []
-    for base in (ROOT / "README.md", ROOT / "alr_emit", ROOT / "tests"):
+    for base in (ROOT / "MANUAL.md", ROOT / "alr_emit", ROOT / "tests"):
         files = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file())
         for path in files:
             try:
@@ -55,12 +55,12 @@ def test_the_new_synthetic_examples_are_in_use():
     text = (ROOT / "tests" / "test_tag_model.py").read_text(encoding="utf-8")
     for serial in ("ACME-26-C-1202", "ACME-26-C-1203", "ACME-26-H-1204"):
         assert serial in text
-    assert "ACME-26-C-1201" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "ACME-26-C-1201" in (ROOT / "MANUAL.md").read_text(encoding="utf-8")
 
 
 def test_the_readme_says_which_reserved_keys_tag_checks_governs_in_alr_tag():
     """The /alr-tag section names every key this release checks and every refusal code."""
-    text = re.sub(r"\s+", " ", (ROOT / "README.md").read_text(encoding="utf-8"))
+    text = re.sub(r"\s+", " ", (ROOT / "MANUAL.md").read_text(encoding="utf-8"))
     assert "Four reserved keys have their values checked" in text
     assert "Two reserved keys have their values checked" not in text
     for code in ("task_not_in_plan", "work_type_unlisted", "client_unlisted",

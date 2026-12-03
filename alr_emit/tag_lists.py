@@ -11,8 +11,8 @@ named by file and line, and a duplicate code is used by none of its rows.
 - ``alr-cost-centers.csv``: columns ``cost_center`` (required) and ``name``.
 
 Each is found as the project list is: ``--clients FILE``, then ``ALR_CLIENTS``, then
-the state directory (``--cost-centers FILE``, ``ALR_COST_CENTERS``, the state
-directory), with the same handling of an empty option and of a symbolic link. Names
+the OpenALR home (``--cost-centers FILE``, ``ALR_COST_CENTERS``, the OpenALR
+home), with the same handling of an empty option and of a symbolic link. Names
 come from these files only, never from records or repositories. There is no TOML
 table of names.
 

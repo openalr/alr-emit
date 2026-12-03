@@ -934,7 +934,7 @@ def test_the_readme_says_how_the_pages_are_made_and_checked():
     readme = (ROOT / "tools" / "README.md").read_text(encoding="utf-8")
     heading = "## Reference pages for the docs site (development tool)"
     assert readme.count(heading) == 1
-    assert heading not in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert heading not in (ROOT / "MANUAL.md").read_text(encoding="utf-8")
     section = _folded_lines(readme.split(heading, 1)[1].split("\n## ", 1)[0])
     for page in gen.PAGES:
         assert f"`{page}`" in section, page

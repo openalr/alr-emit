@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+README = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
 DEMO = (ROOT / "examples" / "demo" / "README.md").read_text(encoding="utf-8")
 
 

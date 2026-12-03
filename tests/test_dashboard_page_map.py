@@ -108,7 +108,7 @@ def test_a_contents_entry_is_a_link_only_while_its_heading_is_drawn():
 
 
 def test_the_readme_describes_the_contents_the_way_to_the_top_and_the_groups():
-    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    readme = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     flat = " ".join(readme.split())
     for words in ("Below it come the **contents**, one column: the five groups, numbered (Overview, Breakdown, "
                   "Sessions, Earned Value, and Reference), each with its sections lettered under it",

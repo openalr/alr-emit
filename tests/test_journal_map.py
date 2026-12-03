@@ -106,7 +106,7 @@ def test_tomllib_is_imported_only_by_the_parity_test_which_skips_before_3_11():
 
 
 def _readme_map_example():
-    readme = Path(__file__).resolve().parent.parent / "README.md"
+    readme = Path(__file__).resolve().parent.parent / "MANUAL.md"
     section = readme.read_text(encoding="utf-8").split("### The GL-mapping file", 1)[1]
     return section.split("```toml\n", 1)[1].split("```", 1)[0]
 

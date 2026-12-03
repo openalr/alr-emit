@@ -34,10 +34,10 @@ CSV and join the rows between them into one cell).
 Where it is found
 -----------------
 ``--projects FILE``, then the ``ALR_PROJECTS`` environment variable, then
-``alr-projects.csv`` in the state directory (``ALR_EMIT_HOME``, else
+``alr-projects.csv`` in the OpenALR home (``ALR_EMIT_HOME``, else
 ``~/.alr-emit``). A missing default file is not an error (there is no
 lookup); a missing file NAMED by the option or the variable is. A default
-path that is a symbolic link out of the state directory is followed, and
+path that is a symbolic link out of the OpenALR home is followed, and
 the problem list says so.
 
 What it may and may not decide
@@ -145,7 +145,7 @@ def discover_file(explicit: str | None, from_variable: str | None, env: Mapping[
                   option: str, variable: str, file_name: str) -> Discovery:
     """``discover``'s rules for any list file beside the project list (``tag_lists``):
     ``option``, then ``variable`` (its value, ``from_variable``, read by the caller),
-    then ``file_name`` in the state directory."""
+    then ``file_name`` in the OpenALR home."""
     if explicit is not None and not explicit.strip():
         raise ProjectsError(f"{option}: an empty file name; name a file or leave the option out")
     for source, raw in ((option, explicit), (variable, from_variable)):

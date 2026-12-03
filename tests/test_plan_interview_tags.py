@@ -125,7 +125,7 @@ def test_the_agent_interview_shows_list_problems_to_the_developer():
 
 
 def test_the_readme_tells_a_zero_byte_list_from_a_header_only_list():
-    text = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
     flat = " ".join(text.split())
     assert "A list file that holds its header row and no code is a list kept empty: no check." in flat
     assert ("A list file of zero bytes (not even a header) is a problem, below: it fails closed."

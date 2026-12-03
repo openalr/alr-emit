@@ -183,7 +183,7 @@ def test_the_turn_listing_shows_an_older_cost_usd_on_a_child_as_in_parent(tmp_pa
     line = next(ln for ln in out.getvalue().splitlines() if "in parent" in ln)
     assert "9.0" not in line and "share" not in line
     # ... and the README says so.
-    readme = " ".join((Path(__file__).resolve().parent.parent / "README.md")
+    readme = " ".join((Path(__file__).resolve().parent.parent / "MANUAL.md")
                       .read_text(encoding="utf-8").split())
     assert ("on a `cost_in_parent` record (this emitter never writes one) is shown in the "
             "`turns` listing as `in parent` (its figure is not printed)") in readme
