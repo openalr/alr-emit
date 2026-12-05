@@ -12,9 +12,11 @@ import os
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 from urllib.parse import urlunsplit
 
 import pytest
+from capture_support import CURRENT_NOTES, doc_path, release_notes
 
 from alr_emit import plan_workbook as wb
 
@@ -256,8 +258,8 @@ def test_the_json_a_record_writes_for_one_task_besides_its_text_is_the_named_con
     assert wb.MAX_TEXT_TOTAL_BYTES + (wb.MAX_ROWS - 1) * wb.RECORD_TASK_KEY_BYTES == 6259787
     # and the docs state that bound from these constants
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        with open(os.path.join(root, name), encoding="utf-8") as fh:
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        with open(doc_path(name, Path(root)), encoding="utf-8") as fh:
             words = " ".join(fh.read().split())
         assert f"{wb.RECORD_TASK_KEY_BYTES} bytes of JSON keys" in words, name
         assert "6,259,787 bytes at 19999 tasks" in words, name
@@ -295,8 +297,8 @@ def test_the_three_documents_state_the_same_measured_worst_case():
     # with the instruction targets counted, and all three the same ones.
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     texts = {"docstring": wb.__doc__}
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        with open(os.path.join(root, name), encoding="utf-8") as fh:
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        with open(doc_path(name, Path(root)), encoding="utf-8") as fh:
             texts[name] = fh.read()
     for name, text in texts.items():
         words = " ".join(text.split())
@@ -325,7 +327,7 @@ def test_the_three_documents_state_the_same_measured_worst_case():
 
 def test_the_release_notes_say_which_python_each_bracketed_figure_is_for():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    with open(os.path.join(root, "RELEASE-rc-0.1i.md"), encoding="utf-8") as fh:
+    with open(release_notes(root=Path(root)), encoding="utf-8") as fh:
         words = " ".join(fh.read().split())
     assert "Python 3.14, then 3.11 and 3.10 in brackets where measured" in words
     for figure in ("34 MB [34 MB, 31 MB]", "28 MB [29 MB, 25 MB]", "29 MB [29 MB, 26 MB]"):

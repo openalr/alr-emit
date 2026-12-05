@@ -8,6 +8,8 @@ kit/plan-template.xlsx -text
 # natively; the sdist excludes in pyproject.toml must list the same paths
 # (tests/test_export_definition.py pins the two together).
 RELEASE-rc-*.md export-ignore
+# The private repository's lock (the publish gate runs the suite from it); never published.
+uv.lock export-ignore
 docs/qa/ export-ignore
 # The repository's own hygiene scan, its allowlist and its test: internal tooling.
 tools/hygiene_scan.py export-ignore

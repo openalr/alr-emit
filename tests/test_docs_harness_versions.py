@@ -8,9 +8,10 @@ import re
 from pathlib import Path
 
 import pytest
+from capture_support import CURRENT_NOTES, doc_path, release_notes
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("MANUAL.md", "RELEASE-rc-0.1i.md", "kit/TRY.md")
+FILES = ("MANUAL.md", CURRENT_NOTES, "kit/TRY.md")
 CLAUDE = re.compile(r"\b2\.1\.(\d+)\b")
 GROK = re.compile(r"\b1\.0\.(\d+)\b")
 
@@ -25,7 +26,7 @@ def _paragraphs(text: str) -> list[str]:
 
 @pytest.mark.parametrize("name", FILES)
 def test_no_claude_code_version_below_the_minimum(name):
-    for para in _paragraphs((ROOT / name).read_text(encoding="utf-8")):
+    for para in _paragraphs(doc_path(name).read_text(encoding="utf-8")):
         for m in CLAUDE.finditer(para):
             if int(m.group(1)) >= 296:
                 continue
@@ -34,7 +35,7 @@ def test_no_claude_code_version_below_the_minimum(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_no_grok_build_version_below_the_minimum_it_is_cited_for(name):
-    for para in _paragraphs((ROOT / name).read_text(encoding="utf-8")):
+    for para in _paragraphs(doc_path(name).read_text(encoding="utf-8")):
         for m in GROK.finditer(para):
             if int(m.group(1)) >= 53:
                 continue
@@ -43,12 +44,12 @@ def test_no_grok_build_version_below_the_minimum_it_is_cited_for(name):
 
 
 def test_the_release_notes_point_only_to_what_they_hold():
-    notes = (ROOT / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8")
+    notes = release_notes().read_text(encoding="utf-8")
     assert "this README" not in notes
     assert '"Library use" above' not in notes
     assert "and is not among the documented library functions." in notes
     for name in ("README.md", "MANUAL.md"):
-        text = (ROOT / name).read_text(encoding="utf-8")
+        text = doc_path(name).read_text(encoding="utf-8")
         assert "in the README" not in " ".join(text.split())
 
 
@@ -103,7 +104,7 @@ def test_projects_check_help_names_the_openalr_home():
 
 
 def _flat(name: str) -> str:
-    return " ".join((ROOT / name).read_text(encoding="utf-8").split())
+    return " ".join(doc_path(name).read_text(encoding="utf-8").split())
 
 
 def test_the_network_paragraphs_count_the_commands_they_name():
@@ -124,7 +125,7 @@ def test_the_readme_has_no_relative_link():
     """README.md is the PyPI page, where a link to a path in the repository
     leads nowhere: every link is a web address or an anchor on the page."""
     for name in ("README.md", "MANUAL.md"):
-        text = (ROOT / name).read_text(encoding="utf-8")
+        text = doc_path(name).read_text(encoding="utf-8")
         targets = [*re.findall(r"\]\(([^)\s]+)", text),
                    *re.findall(r"^\[[^\]]+\]:\s*(\S+)", text, re.M),
                    *re.findall(r"(?:href|src)=\"([^\"]+)\"", text)]

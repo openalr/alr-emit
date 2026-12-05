@@ -26,6 +26,7 @@ import zlib
 from pathlib import Path
 
 import pytest
+from capture_support import CURRENT_NOTES, doc_path
 
 import older_price_book
 from alr_emit.viewer import cli, pricebook, prices_update, pricesig
@@ -588,8 +589,8 @@ def test_the_deadline_clock_starts_before_the_host_name_lookup(monkeypatch):
 
 def test_the_docs_say_the_deadline_includes_the_host_name_lookup():
     root = Path(__file__).resolve().parent.parent
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        text = " ".join((root / name).read_text(encoding="utf-8").split())
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        text = " ".join(doc_path(name, root).read_text(encoding="utf-8").split())
         assert "after the host name is resolved" not in text, name
         assert "after the system resolves the host name" not in text, name
         assert "connecting (the host name lookup included" in text, name

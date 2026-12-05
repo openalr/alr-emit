@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import pytest
+from capture_support import needs_real_captures
 from test_grok_tui_turn_close_and_subagents import (
     SID,
     _events,
@@ -65,6 +66,7 @@ def test_hermes_reads_a_ticks_cost_when_no_usd_figure_is_given():
     assert turn.cost_usd == pytest.approx(0.0368588)
 
 
+@needs_real_captures
 def test_grok_headless_output_holds_reasoning_and_the_reported_cost_is_unchanged():
     payload = json.loads((FIXTURES / "result-cost-reported.json").read_text(encoding="utf-8"))
     record = record_from_grok_json(payload, agent_id="t")

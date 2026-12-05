@@ -14,9 +14,11 @@ import struct
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 from urllib.parse import urlunsplit
 
 import pytest
+from capture_support import CURRENT_NOTES, doc_path
 
 from alr_emit import plan_workbook as wb
 
@@ -231,19 +233,19 @@ def test_a_bzip2_or_lzma_sheet_of_30_mib_is_refused_at_a_small_peak(tmp_path, mo
 def test_the_three_documents_name_the_two_methods_read():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     texts = {"docstring": wb.__doc__}
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        with open(os.path.join(root, name), encoding="utf-8") as fh:
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        with open(doc_path(name, Path(root)), encoding="utf-8") as fh:
             texts[name] = fh.read()
     for name, text in texts.items():
         words = " ".join(text.split())
-        for phrase in ("stored or deflated" if name != "RELEASE-rc-0.1i.md"
+        for phrase in ("stored or deflated" if name != CURRENT_NOTES
                        else "stored and deflated", "bzip2", "LZMA", "encrypted"):
             assert phrase in words, (name, phrase)
 
 
 def test_the_readme_and_the_notes_name_the_compressed_patch_data_refusal():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        with open(os.path.join(root, name), encoding="utf-8") as fh:
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        with open(doc_path(name, Path(root)), encoding="utf-8") as fh:
             words = " ".join(fh.read().split()).replace("`", "")
         assert "compressed patch data (flag 0x20)" in words, name

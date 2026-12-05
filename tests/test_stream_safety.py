@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from capture_support import release_notes
 from alr_emit import kit
 from alr_emit.viewer import cli
 from fake_hermes import hermes_home_of, profile_layout
@@ -110,10 +111,7 @@ def test_an_exception_after_the_disable_says_the_plugin_is_disabled(
 
 
 def test_the_notes_carry_the_stream_fix_under_fixed():
-    notes = (PACKAGE_ROOT / "RELEASE-rc-0.1i.md")
-    if not notes.exists():
-        pytest.skip("the published source carries no release notes")
-    text = notes.read_text(encoding="utf-8")
+    text = release_notes().read_text(encoding="utf-8")
     fixed = text.split("\n## If you installed a pre-release build\n", 1)[1].split("\n## ", 1)[0]
     assert "\n## Fixed\n" not in text
     assert "no longer crashes when its output is not a terminal" in fixed

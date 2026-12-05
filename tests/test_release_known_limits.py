@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from capture_support import PREVIOUS_NOTES, needs_release_notes, release_notes
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
@@ -199,12 +200,9 @@ def test_no_closed_limit_returns():
     assert back == []
 
 
-# This release's notes. The published source (git archive) leaves every RELEASE-rc-*.md out,
-# so a checkout of it skips these; in this repository a missing notes file fails.
-NOTES = ROOT / "RELEASE-rc-0.1i.md"
-EARLIER_NOTES = ROOT / "RELEASE-rc-0.1h.md"
-needs_notes = pytest.mark.skipif(not any(ROOT.glob("RELEASE-rc-*.md")),
-                                 reason="the published source carries no release notes")
+# This release's notes, read through capture_support.release_notes: the published source (git
+# archive) leaves every release-notes file out, so an export skips these.
+needs_notes = needs_release_notes
 
 
 def _section(text: str, heading: str) -> str:
@@ -223,7 +221,7 @@ def _bullets(section: str) -> list[str]:
 
 
 def _notes_limits() -> list[str]:
-    return _bullets(_section(NOTES.read_text(encoding="utf-8"), "Known limits"))
+    return _bullets(_section(release_notes().read_text(encoding="utf-8"), "Known limits"))
 
 
 @needs_notes
@@ -243,7 +241,7 @@ def test_the_notes_carry_every_carried_limit_and_no_retired_one():
 
 @needs_notes
 def test_the_notes_say_otel_start_and_stop_work_on_windows():
-    text = NOTES.read_text(encoding="utf-8")
+    text = release_notes().read_text(encoding="utf-8")
     new = " ".join(_bullets(_section(text, "Highlights")))
     assert "`alr otel start` runs `alr otel-sink`" in new
     assert "`alr otel start` (Linux and macOS)" not in new
@@ -256,14 +254,14 @@ def test_the_notes_say_otel_start_and_stop_work_on_windows():
 
 @needs_notes
 def test_the_notes_open_with_what_they_list_and_repeat_none_of_the_earlier_notes_lines():
-    text = NOTES.read_text(encoding="utf-8")
+    text = release_notes().read_text(encoding="utf-8")
     assert text.splitlines()[2].startswith(
         "These notes describe OpenALR alr-emit 0.1.0, the first release")
     assert "test build" not in text
     assert [h for h in ("Requirements", "Highlights", "Install", "If you installed a pre-release build",
                         "Known limits") if f"\n## {h}\n" not in text] == []
     assert [h for h in ("New", "Changed", "Fixed", "Upgrading") if f"\n## {h}\n" in text] == []
-    earlier = EARLIER_NOTES.read_text(encoding="utf-8")
+    earlier = release_notes(PREVIOUS_NOTES).read_text(encoding="utf-8")
     mine = " ".join(_bullets(_section(text, "Highlights")))
     old = _bullets(_section(earlier, "New")) + _bullets(_section(earlier, "Changed"))
     assert [b for b in old if b in mine] == []
@@ -300,7 +298,7 @@ def test_the_demo_readme_names_the_operating_systems_in_the_release_order():
 
 @needs_notes
 def test_the_notes_summary_names_this_releases_main_additions():
-    text = " ".join(NOTES.read_text(encoding="utf-8").split())
+    text = " ".join(release_notes().read_text(encoding="utf-8").split())
     summary = text.split("## Requirements", 1)[0]
     for phrase in ("`alr tag --move`", "`client`, `cost_center`, and `work_type`",
                    "client and cost-center lists", "plan against actual",
@@ -312,14 +310,14 @@ def test_the_notes_summary_names_this_releases_main_additions():
 
 @needs_notes
 def test_the_notes_say_a_same_origin_redirect_with_a_misframed_body_is_followed():
-    changed = " ".join(_bullets(_section(NOTES.read_text(encoding="utf-8"), "Highlights")))
+    changed = " ".join(_bullets(_section(release_notes().read_text(encoding="utf-8"), "Highlights")))
     assert ("follows a same-origin redirect whose body the HTTP layer cannot frame" in changed)
     assert "read to at most 4 KiB and never used, and the final response is fully checked" in changed
 
 
 @needs_notes
 def test_the_notes_say_every_form_that_adds_a_tag_checks_it():
-    changed = " ".join(_bullets(_section(NOTES.read_text(encoding="utf-8"), "Highlights")))
+    changed = " ".join(_bullets(_section(release_notes().read_text(encoding="utf-8"), "Highlights")))
     assert ("A tag move (`alr tag --move`, `/alr-tag move`) checks the new tag as `/alr-tag add` "
             "does, past turns and `from-now` alike") in changed
     assert "refused, with nothing written, under `\"refuse\"`" in changed

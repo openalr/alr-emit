@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from capture_support import CURRENT_NOTES, doc_path, release_notes
 
 from alr_emit.viewer import cli, pricebook
 
@@ -81,7 +82,7 @@ def test_readme_and_notes_name_the_fetch_deadline_the_code_has():
     from alr_emit.viewer import prices_update
     flat = " ".join(README.split())
     assert (f"deadline of {prices_update.FETCH_DEADLINE_S} seconds (`FETCH_DEADLINE_S`)") in flat
-    notes = " ".join((Path(__file__).resolve().parents[1] / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8").split())
+    notes = " ".join(release_notes().read_text(encoding="utf-8").split())
     assert (f"{prices_update.FETCH_DEADLINE_S}-second wall-clock deadline "
             "(`FETCH_DEADLINE_S`)") in notes
     # the deadline bounds the whole exchange, not only the reads of the body
@@ -182,7 +183,7 @@ def test_readme_and_the_release_notes_name_the_three_price_book_limits_and_the_g
     from alr_emit.viewer import pricesig
 
     flat = " ".join(README.split())
-    notes = " ".join((Path(__file__).resolve().parents[1] / "RELEASE-rc-0.1i.md")
+    notes = " ".join(release_notes()
                      .read_text(encoding="utf-8").split())
     for name in ("PRICE_BOOK_MAX_DOWNLOAD_BYTES", "PRICE_BOOK_MAX_BYTES", "PRICE_SIG_MAX_BYTES"):
         assert f"`{name}`" in flat and f"`{name}`" in notes, name
@@ -200,7 +201,7 @@ def test_known_limits_name_the_lookup_gap_and_not_a_multi_address_one_in_readme_
     """The deadline can be passed by the host-name lookup (no time limit) only: each connect
     attempt to a host with several addresses gets the time left as it starts; both say so, 1:1."""
     root = Path(__file__).resolve().parents[1]
-    notes = (root / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8")
+    notes = release_notes().read_text(encoding="utf-8")
     pieces = ("can be passed in one case: the host-name lookup has no time limit",
               "a slow lookup can run past `FETCH_DEADLINE_S`",
               "A host with several addresses does not pass it: each connect attempt gets the "
@@ -212,8 +213,8 @@ def test_known_limits_name_the_lookup_gap_and_not_a_multi_address_one_in_readme_
     for text in (readme_limits, notes_limits):
         for piece in pieces:
             assert piece in text, piece
-    for name in ("MANUAL.md", "RELEASE-rc-0.1i.md"):
-        whole = " ".join((root / name).read_text(encoding="utf-8").split())
+    for name in ("MANUAL.md", CURRENT_NOTES):
+        whole = " ".join(doc_path(name, root).read_text(encoding="utf-8").split())
         for piece in gone:
             assert piece not in whole, (name, piece)
 

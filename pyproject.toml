@@ -56,6 +56,7 @@ dev = ["pytest", "pytest-xdist", "jsonschema", "hatchling==1.33.0", "cryptograph
 [tool.hatch.build.targets.sdist]
 exclude = [
     "RELEASE-rc-*.md",
+    "/uv.lock",
     "/docs/qa",
     "/tools/hygiene_scan.py",
     "/tools/hygiene_allowlist.txt",

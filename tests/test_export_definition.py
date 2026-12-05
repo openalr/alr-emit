@@ -25,6 +25,7 @@ from checkout_support import (
 ROOT = Path(__file__).resolve().parent.parent
 INTERNAL_FILE_GLOB = "RELEASE-rc-*.md"
 INTERNAL_DIR = "docs/qa/"
+INTERNAL_LOCK = "uv.lock"  # the private lock: tracked here, never published
 # The repository's own hygiene scan, its allowlist and its test: internal tooling.
 INTERNAL_TOOLING = ("tools/hygiene_scan.py", "tools/hygiene_allowlist.txt", "tests/test_hygiene.py")
 
@@ -33,7 +34,7 @@ def _is_internal(name: str) -> bool:
     # every kind the export leaves out: the notes glob at any depth, the dir at the root,
     # the internal tooling by its exact paths, the real captures (capture_support)
     return (fnmatch.fnmatchcase(name.rsplit("/", 1)[-1], INTERNAL_FILE_GLOB) or name.startswith(INTERNAL_DIR)
-            or name in INTERNAL_TOOLING or is_real_capture(name))
+            or name in INTERNAL_TOOLING or name == INTERNAL_LOCK or is_real_capture(name))
 
 
 def _is_a_checkout_of_the_export(tracked: set[str]) -> bool:
@@ -62,7 +63,8 @@ def test_the_repo_declares_exactly_the_export_ignores():
     # the line-endings rules (tests/test_line_endings.py) are the non-export lines: the
     # default, and the one binary's -text (the generated planning workbook template)
     rules = [r for r in rules if r not in ("* text=auto eol=lf", "kit/plan-template.xlsx -text")]
-    assert sorted(rules) == sorted([f"{INTERNAL_FILE_GLOB} export-ignore", f"{INTERNAL_DIR} export-ignore",
+    assert sorted(rules) == sorted([f"{INTERNAL_FILE_GLOB} export-ignore", f"{INTERNAL_LOCK} export-ignore",
+                                    f"{INTERNAL_DIR} export-ignore",
                                     *(f"{path} export-ignore" for path in INTERNAL_TOOLING),
                                     *(f"{path} export-ignore" for path in REAL_CAPTURES)])
 
@@ -88,6 +90,7 @@ def test_git_archive_of_head_carries_no_release_notes_no_qa_dir_and_no_internal_
     assert [n for n in names if n.startswith("RELEASE-rc-")] == []
     assert [n for n in names if n.startswith(INTERNAL_DIR)] == []
     assert [n for n in names if n in INTERNAL_TOOLING] == []
+    assert INTERNAL_LOCK not in names
     assert [n for n in names if is_real_capture(n)] == []
     assert "fixtures/README.md" in names and "fixtures/claude-code/transcript-basic.jsonl" in names
     tracked = set(_tracked_names(ROOT))
@@ -108,6 +111,7 @@ def test_the_definition_excludes_both_kinds_and_keeps_github_in_a_scratch_repo(t
     (repo / "docs" / "qa" / "report.md").write_text("q\n")
     (repo / "RELEASE-rc-9.md").write_text("n\n")
     (repo / "RELEASE-notes.md").write_text("n\n")
+    (repo / "uv.lock").write_text("l\n")
     (repo / ".github" / "workflows" / "ci.yml").write_text("on: push\n")
     for path in INTERNAL_TOOLING:
         (repo / path).parent.mkdir(parents=True, exist_ok=True)

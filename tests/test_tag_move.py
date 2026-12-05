@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import urlunsplit
 
 import pytest
+from capture_support import release_notes
 from syslog_support import LOOPBACK
 
 from alr_emit import commands
@@ -863,7 +864,7 @@ def test_the_readme_and_release_notes_say_what_a_move_does():
                    "each turn's two lines arrive adjacent, sharing `x_move`",
                    "Contrast `/alr-tag add task:b` on a one-value key"):
         assert phrase in readme, phrase
-    notes = (ROOT / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8")
+    notes = release_notes().read_text(encoding="utf-8")
     new = notes.split("\n## Highlights\n", 1)[1].split("\n## ", 1)[0]
     assert "- `alr tag --move OLD NEW --reason TEXT` and `/alr-tag move" in new
     assert ("A move also moves the records of the subagents that the moved turns started, and "
@@ -884,7 +885,7 @@ def test_the_known_limits_name_a_moves_lines_dated_after_a_future_event():
               "`alr tag --move` then dates its own line for that tag just after that event.")
     narrower = "When the old tag came from a tag event dated later than now"
     readme = (ROOT / "MANUAL.md").read_text(encoding="utf-8")
-    notes = (ROOT / "RELEASE-rc-0.1i.md").read_text(encoding="utf-8")
+    notes = release_notes().read_text(encoding="utf-8")
     for section in (readme.split("\n## Known limitations\n", 1)[1].split("\n## ", 1)[0],
                     notes.split("\n## Known limits\n", 1)[1]):
         assert phrase in section and narrower not in section

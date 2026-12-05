@@ -231,7 +231,8 @@ EXPORT_TOPS = (*SCANNED, "spec", ".github")
 
 def _left_out(name: str) -> bool:
     return (fnmatch.fnmatchcase(name.rsplit("/", 1)[-1], "RELEASE-rc-*.md")
-            or name.startswith("docs/qa/") or name in INTERNAL_TOOLING or is_real_capture(name))
+            or name == "uv.lock" or name.startswith("docs/qa/") or name in INTERNAL_TOOLING
+            or is_real_capture(name))
 
 
 def _git_names(*args: str) -> list[str]:

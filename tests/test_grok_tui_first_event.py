@@ -707,6 +707,7 @@ def _real_numbers(home: Path, tmp_path: Path) -> tuple[list[int], str, list[dict
     return [r["x_grok_turn_number"] for r in own], sink.read_text(encoding="utf-8"), own
 
 
+@needs_real_captures
 def test_the_real_captures_hold_nothing():
     for sess in sorted(REAL.glob("**/sessions/*/*")):
         if (sess / "usage.json").is_file():

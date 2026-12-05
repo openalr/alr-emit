@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from capture_support import release_notes
+
 from alr_emit import kit
 
 README = (Path(__file__).resolve().parents[1] / "MANUAL.md").read_text(encoding="utf-8")
@@ -50,8 +52,7 @@ def test_every_other_mention_of_grok_turn_numbers_says_a_pre_release_build_wrote
     Known limitations item and the release notes' copy of it."""
     rest = re.sub(r"\n## If you installed a pre-release build\n.*?(?=\n## )", "\n", README,
                   count=1, flags=re.S)
-    release = (Path(__file__).resolve().parents[1] / "RELEASE-rc-0.1i.md").read_text(
-        encoding="utf-8")
+    release = release_notes().read_text(encoding="utf-8")
     found = [p for text in (rest, release) for p in _items(text) if "grok-turn-number" in p]
     assert len(found) >= 2
     assert [p for p in found if "comes only from a pre-release build" not in p] == []
