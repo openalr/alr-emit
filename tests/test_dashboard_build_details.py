@@ -187,7 +187,7 @@ def test_a_header_data_version_that_differs_from_the_documents_is_named(two_file
     doc = doc_of(site)
     doc["header"]["data_version"] = "1"
     save(site, doc)
-    assert facts(quality_page(site)["tree"])["Data Version"] == "8 (the header states 1)"
+    assert facts(quality_page(site)["tree"])["Data Version"] == "9 (the header states 1)"
 
 
 @pytest.mark.parametrize(("path", "value", "shown"), [
@@ -273,4 +273,4 @@ def test_there_is_no_about_screen_and_build_details_follows_the_header(tmp_path)
     order = [n["tag"] for n in walk(page["tree"]) if n.get("tag") in ("h1", "h2", "section", "details")]
     assert order[:3] == ["h1", "h2", "details"], order[:4]
     build_details_section(page["tree"])
-    assert called(site, "buildDetails")["facts"][0] == ["Data Version", "8"]
+    assert called(site, "buildDetails")["facts"][0] == ["Data Version", "9"]

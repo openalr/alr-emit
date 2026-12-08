@@ -1,6 +1,6 @@
 # Dashboard data contract
 
-`data_version: "8"`. Produced by `alr_emit.dashboard.build_data(paths, price_book=None,
+`data_version: "9"`. Produced by `alr_emit.dashboard.build_data(paths, price_book=None,
 tz="local", include_synthetic=False, redact=False, as_of=None, project_names=None)`. A front end filters and sums
 these rows; it resolves nothing (no supersession, correction, parent-inclusion, tag
 or estimate rule lives outside the viewer engine).
@@ -23,6 +23,14 @@ This contract and its tests name four rules:
 
 ## Changelog
 
+- **Version 9** (before first release): one column is added, `sh_over` (see Shares): 1 when
+  the shares taken off the row's cost exceed it by more than the tolerance
+  (`summary.SHARE_TOLERANCE_USD`, 1e-9 USD), decided once by the engine on the unrounded sums
+  (`ev.shares_over`, which `alr ev` flags with). The page reads it for its over-share note and
+  compares no amounts for that warning. No column is removed, renamed or re-typed, and every
+  other column and key holds what it held in version 8. The version changes because a column
+  was added; a reader of version 8 would decide the warning from the rounded share columns
+  and could show it where the engine does not.
 - **Version 8** (before first release): the header's `price_book` names the book in use:
   it gains `format`, `sha256`, `signing_key_kind`, `signing_key_id` and, for a book signed
   by an organization key, `signing_key_name` (see Header). A redacted document carries the
@@ -102,7 +110,7 @@ the tag index once, as `<key>:(ambiguous)`, and an empty value (`project:`) is t
 
 | key | type | meaning |
 |---|---|---|
-| `data_version` | string | `"8"` |
+| `data_version` | string | `"9"` |
 | `header` | object | see Header |
 | `rows` | int | N, the length of every column |
 | `dicts` | object | per string column (every dictionary column except `request`): array of distinct strings |
@@ -188,6 +196,7 @@ the column holds unchanged.
 | `sh_add_metered`, `sh_add_api_equivalent`, `sh_add_unstated` | int, nano-dollars | null unless the engine adds a share of that basis to this row's tag rows; `0` is a share of zero, which the engine still adds | `summary.tag_shares(summary.share_plan(...), record, summary.contribution(...)).added[<basis>]`: the share a `cost_in_parent` child states (`cost_share_usd`) when it counts, as whole nano-dollars (see Shares). Read by a tag row and a reserved key's row only |
 | `sh_take_metered`, `sh_take_api_equivalent`, `sh_take_unstated` | int, nano-dollars | null unless the engine takes shares of that basis off this row's tag rows | the same function's `.taken[<basis>]`: the shares of this row's counting children, each as whole nano-dollars, added up; the row is their parent's record that carries the cost (see Shares). Read by a tag row and a reserved key's row only |
 | `sh_alloc` | 0/1 | never null | 1 when the row adds a share (a non-null `sh_add_<basis>`) and that share is an allocation, not a measurement: `summary.share_allocation(record)` is not None (the record's `cost_allocation` is set, such as `token-weighted`, SPEC 2.2); else 0 |
+| `sh_over` | 0/1 | never null | 1 when the shares taken off this row's cost exceed it by more than `summary.SHARE_TOLERANCE_USD` (1e-9 USD) in any basis: `ev.shares_over(plan, record, contribution)`, which compares the exact decimal sum of the shares with the row's own cost through `summary.shares_exceed`; else 0. Read by a tag row and a reserved key's row only; the page decides nothing for the warning (see Shares) |
 | `sh_partial` | 0/1 | never null | 1 when the row adds a share (a non-null `sh_add_<basis>`) and the record is `cost_is_partial`, so the share is a lower bound (SPEC 2.1, 2.2); else 0. Read by a reserved key's row only (see Shares) |
 | `verdict` | int | never null | index into `VERDICT_KINDS` = `booked, included, in-parent, for-parent, own, empty, in-reported-session`; `summary.cost_verdict(...).kind` |
 | `included` | 0/1 | never null | `summary.contribution(...).included`: tokens and cost are the parent's |
@@ -297,10 +306,17 @@ reserved-key rows equal the engine's:
   `(incomplete)` on the page), as `alr ev` marks the same AC a lower bound; a tag row reads
   it as it always has (it changes no completeness there).
 
-A carrier whose shares taken exceed its own cost (`sh_take_<basis>` above the nano-dollars of
-`cost_<basis>` on the same row) leaves a negative remainder on its rows; the engine flags it
-(`remainder.<basis>.negative` in `alr summary --json`), and the page names the rows that hold
-one. Nothing clamps it.
+- `sh_over` on the carrier's row: 1 when its shares taken exceed its own cost by more than
+  1e-9 USD (`summary.SHARE_TOLERANCE_USD`). The engine decides it on the unrounded values, as
+  `alr ev` and `alr summary` do; the page does not compare `sh_take_<basis>` with
+  `cost_<basis>` (the rounded nano-dollar columns can differ by more than the tolerance across
+  many turns) and only counts the rows that carry the flag.
+
+A carrier whose shares taken exceed its own cost by more than 1e-9 USD leaves a negative
+remainder that the engine flags (`remainder.<basis>.negative` in `alr summary --json`), and the
+page names the rows that hold one (`sh_over`). A remainder within the tolerance (a harness's
+binary-float rounding of a cost) is shown as computed and not flagged. Nothing clamps or rounds
+a figure.
 
 **Source.** `summary.tag_shares(plan, record, contribution)` with `plan =
 summary.share_plan(corpus, current records)`, the plan `alr summary --by tag` and `--by <key>`

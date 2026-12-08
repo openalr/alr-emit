@@ -280,8 +280,20 @@ def _shares_moved(plan: summary.SharePlan, record: dict[str, Any], mine: summary
         figure = reported.setdefault(basis, _Figure())
         own = _sum(figure.costs)
         figure.costs.extend(-p for p in parts)
-        if _sum(parts) > own:
+        if summary.shares_exceed(_sum(parts), own):
             figure.over = True
+
+
+def shares_over(plan: summary.SharePlan, record: dict[str, Any],
+                mine: summary.Contribution) -> bool:
+    """Whether the turn shares taken off ``record`` exceed its own cost in any basis.
+
+    The decision ``alr ev`` makes for its ``over`` flag (``_shares_moved``), on the exact
+    decimal sums and with ``summary.shares_exceed``; the dashboard's builder asks it, so the
+    page reads the answer and decides nothing itself."""
+    reported = {basis: _Figure.of(figure) for basis, figure in mine.reported.items()}
+    _shares_moved(plan, record, mine, reported)
+    return any(figure.over for figure in reported.values())
 
 
 def _readings(corpus: Corpus, moment: datetime) -> list[_Reading]:

@@ -25,8 +25,8 @@ parent's tags (or the parent's value) report, per cost basis, so the parent
 keeps the REMAINDER (the parent's effective cost minus the shares). A share
 is in its parent's basis: it counts only when the parent holds a known cost
 in the basis the turn states. A non-zero remainder is reported on the row,
-and a negative one (shares above the parent's cost) is flagged, never
-clamped. A share whose ``cost_allocation`` is set (``price-weighted``, or
+and a negative one is flagged only when the shares exceed the parent's cost by more than
+``SHARE_TOLERANCE_USD`` (1e-9 USD), never clamped: the figure itself is never changed. A share whose ``cost_allocation`` is set (``price-weighted``, or
 ``token-weighted`` when a turn has no price) is an
 allocation, not a measurement: a reserved key's row that holds one says so
 (``share_allocation``). A numeric ``cost_usd`` on a ``cost_in_parent``
@@ -66,6 +66,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 
@@ -123,6 +124,7 @@ class Row:
     empty: int = 0              # unknown cost and no tokens: nothing to estimate
     share_records: int = 0      # cost_in_parent records whose share is reported here
     remainder: dict = field(default_factory=dict)       # basis -> parent cost minus shares
+    exact_remainder: dict = field(default_factory=dict)  # the same, as exact decimals: decides the flag
     # allocation method (``cost_allocation``) -> shares of that method reported here
     allocated: dict = field(default_factory=dict)
     # Estimated metered records a declared local rate prices: shown beside est., never in it.
@@ -143,7 +145,7 @@ class Row:
         if self.allocated:
             extra["share_allocation"] = dict(sorted(self.allocated.items()))
         remainder = {("unstated" if b is None else b): {"cost_usd": round(v, 10),
-                                                        "negative": v < 0}
+                                                        "negative": remainder_exceeds(self.exact_remainder[b])}
                      for b, v in sorted(self.remainder.items(), key=lambda i: BASES.index(i[0]))
                      if abs(v) > 1e-9}
         if remainder:
@@ -276,6 +278,27 @@ def parent_cost_known(corpus: Corpus, record: dict[str, Any]) -> bool:
 
 def _number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+# The slack under which a session's turn shares do not count as exceeding its cost: one
+# nano-dollar. A harness writes a session's cost as a binary float (1.9589796999999995)
+# while its turns' shares add up, as exact decimals, to the figure it meant (1.9589797);
+# the difference (6.7e-16) is rounding, not an overrun.
+SHARE_TOLERANCE_USD = Decimal("1e-9")
+
+
+def shares_exceed(taken: Decimal, own: Decimal) -> bool:
+    """True when the shares ``taken`` off a session exceed its ``own`` cost by more than
+    ``SHARE_TOLERANCE_USD``. It decides only the warning (the flag and the note): it never
+    changes, rounds or clamps a figure, and a negative remainder is shown as computed."""
+    return taken - own > SHARE_TOLERANCE_USD
+
+
+def remainder_exceeds(remainder: Decimal) -> bool:
+    """``shares_exceed`` for an exact remainder (own cost minus shares taken): negative past the
+    tolerance. The remainder is the row's ``exact_remainder``, summed as decimals from the
+    figures as written (as ``alr ev`` sums them), never the float shown beside it."""
+    return shares_exceed(Decimal(0), remainder)
 
 
 @dataclass
@@ -580,6 +603,9 @@ def _add_shares(row: Row, record: dict[str, Any], corpus: Corpus, plan: SharePla
             figure = row.reported.setdefault(basis, BasisFigure())
             figure.cost_usd -= amount
             row.remainder[basis] = row.remainder.get(basis, 0.0) + own.get(basis, 0.0) - amount
+            exact = Decimal(str(own.get(basis, 0.0))) - sum(
+                (Decimal(str(part)) for part in plan.parts[alr_id][basis]), Decimal(0))
+            row.exact_remainder[basis] = row.exact_remainder.get(basis, Decimal(0)) + exact
 
 
 def summarize(corpus: Corpus, by: str, book: PriceBook, tz: str = "local",

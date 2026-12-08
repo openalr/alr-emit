@@ -19,6 +19,7 @@ from alr_emit.viewer.summary import (
     Summary,
     allocation_words,
     cost_verdict,
+    remainder_exceeds,
 )
 
 BASIS_LABEL = {"metered": "metered", "api-equivalent": "api-equiv", None: "unstated"}
@@ -152,7 +153,7 @@ def summary_lines(summary: Summary, corpus: Corpus, synthetic_left_out: int,
         for row in summary.rows:
             for basis, value in sorted(row.remainder.items(), key=lambda i: BASES.index(i[0])):
                 if abs(value) > 1e-9:
-                    note = " (shares exceed the session's cost)" if value < 0 else ""
+                    note = " (shares exceed the session's cost)" if remainder_exceeds(row.exact_remainder[basis]) else ""
                     lines.append(f"{shown(row.key)}: {fmt_usd(value)} {BASIS_LABEL[basis]} "
                                  f"remains on the session after its turns' shares{note}.")
         for row in summary.rows:

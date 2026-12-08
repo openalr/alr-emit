@@ -1,5 +1,5 @@
 name: alr-emit
-version: "0.1.1"
+version: "0.1.2"
 description: >
   Emits one OpenALR alr/0.1 Agent Labor Record per completed Hermes
   gateway turn: per-API-call token deltas, tool call counts, and the

@@ -56,7 +56,7 @@ def records_file(tmp_path: Path) -> Path:
 def test_the_bundled_book_is_named_by_format_sha256_and_the_built_in_key(tmp_path):
     book = build_data([records_file(tmp_path)], tz="utc")["header"]["price_book"]
     raw = bundled_bytes()
-    assert DATA_VERSION == "8"
+    assert DATA_VERSION == "9"
     assert book["format"] == json.loads(raw)["alr_schema"]
     assert book["sha256"] == hashlib.sha256(raw).hexdigest()
     assert book["signing_key_kind"] == "built_in"
@@ -107,7 +107,7 @@ def _function(source: str, name: str) -> str:
 
 def test_the_script_puts_the_book_in_a_closed_build_details_below_the_header():
     source = SCRIPT.read_text(encoding="utf-8")
-    assert 'var KNOWN_VERSION = "8";' in source
+    assert 'var KNOWN_VERSION = "9";' in source
     body = _function(source, "buildDetails")
     assert 'el("details")' in body and 'el("summary", "Build Details")' in body
     assert "open" not in body                      # closed by default

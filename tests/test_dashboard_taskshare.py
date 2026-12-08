@@ -51,8 +51,8 @@ def _doc(tmp_path, docs):
 def test_the_document_is_version_5_and_carries_sh_alloc(tmp_path):
     path = write(tmp_path / "r.jsonl", two_tasks())
     doc = build_data([path], tz="utc", required_tags=[])
-    assert doc["data_version"] == DATA_VERSION == "8" == doc["header"]["data_version"]
-    assert 'var KNOWN_VERSION = "8";' in JS
+    assert doc["data_version"] == DATA_VERSION == "9" == doc["header"]["data_version"]
+    assert 'var KNOWN_VERSION = "9";' in JS
 
 
 def test_sh_alloc_marks_an_allocated_share_and_not_a_measured_one(tmp_path):
@@ -169,7 +169,7 @@ def test_the_labels_say_split_by_turn_shares_and_never_before_shares():
 def test_the_notes_name_rows_with_allocated_shares_and_a_negative_remainder():
     agg = _function("aggShares")
     assert "if (addedAny && c.sh_alloc[i] === 1) { agg.allocated += 1; }" in agg
-    assert "Math.round(cost * NANO_PER_USD) < taken) { over = true; }" in agg
+    assert "if (c.sh_over[i] === 1) { over = true; }" in agg
     summarize = _function("summarize")
     assert "out.allocated_shares = agg.allocated;" in summarize
     assert "out.over_share = agg.overShare;" in summarize

@@ -32,7 +32,7 @@ such.
 
 ```
 uv tool install alr-emit
-alr --version                    # OpenALR alr-emit 0.1.1
+alr --version                    # OpenALR alr-emit 0.1.2
 ```
 
 You need uv and Python 3.10 or later; the
@@ -85,6 +85,6 @@ and on [openalr.org](https://openalr.org/).
 - Source and issues: [github.com/openalr/alr-emit](https://github.com/openalr/alr-emit)
 
 If you tried a pre-release build, `uv` may still have it cached. Reinstall
-by version: `uv tool install --reinstall --no-cache alr-emit==0.1.1`.
+by version: `uv tool install --reinstall --no-cache alr-emit==0.1.2`.
 
 alr-emit is maintained by Kochab Agentics LLC. Licensed under Apache-2.0.

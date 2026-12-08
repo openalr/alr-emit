@@ -25,15 +25,15 @@ alr-emit is on PyPI:
 
 ```
 uv tool install alr-emit
-alr --version                    # OpenALR alr-emit 0.1.1
+alr --version                    # OpenALR alr-emit 0.1.2
 ```
 
-Or install a wheel file (`alr_emit-0.1.1-py3-none-any.whl`, from `uv build --wheel`
+Or install a wheel file (`alr_emit-0.1.2-py3-none-any.whl`, from `uv build --wheel`
 or one you were given):
 
 ```
-uv tool install ./alr_emit-0.1.1-py3-none-any.whl
-alr --version                    # OpenALR alr-emit 0.1.1
+uv tool install ./alr_emit-0.1.2-py3-none-any.whl
+alr --version                    # OpenALR alr-emit 0.1.2
 ```
 
 The per-OS walkthrough (uv, the hash check, PATH) is on the OpenALR site,
@@ -938,7 +938,7 @@ turn-start hook, however late its record is written.
 ### `/alr-ctl`
 
 - `status`: one line that starts with the installed version, e.g.
-  `alr-emit 0.1.1 · emitting · session <id> · harness claude-code · profile personal · last turn 7 emitted, 8 open · sink file <your home>/.alr-emit/records.jsonl`.
+  `alr-emit 0.1.2 · emitting · session <id> · harness claude-code · profile personal · last turn 7 emitted, 8 open · sink file <your home>/.alr-emit/records.jsonl`.
 - `stop [<reason>]` / `start`: on the personal profile, `stop` stops
   metering as a recorded gap: the stop is a record, and each turn opened
   while stopped is journaled as unmetered with the reason, and no turn
@@ -3000,8 +3000,8 @@ number), then run `alr install <harness>` again for each harness you use; the
 preview shows what it adds or refreshes, or says it is already installed:
 
 ```
-uv tool install --reinstall alr-emit     # or: uv tool install --reinstall ./alr_emit-0.1.1-py3-none-any.whl
-alr --version                            # OpenALR alr-emit 0.1.1
+uv tool install --reinstall alr-emit     # or: uv tool install --reinstall ./alr_emit-0.1.2-py3-none-any.whl
+alr --version                            # OpenALR alr-emit 0.1.2
 alr install <harness>
 alr install <harness> --yes
 ```

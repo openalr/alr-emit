@@ -332,8 +332,8 @@ def test_alr_version_names_openalr_and_the_release_exactly(capsys):
     with pytest.raises(SystemExit) as exit_:
         cli.main(["--version"])
     assert exit_.value.code == 0
-    assert capsys.readouterr().out == "OpenALR alr-emit 0.1.1\n"
-    assert alr_emit.__version__ == "0.1.1"
+    assert capsys.readouterr().out == "OpenALR alr-emit 0.1.2\n"
+    assert alr_emit.__version__ == "0.1.2"
 
 
 def test_every_version_line_reads_the_package_metadata(sink, monkeypatch, capsys):

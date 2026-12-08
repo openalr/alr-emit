@@ -1,6 +1,6 @@
 /* Agent labor dashboard, first page.
  *
- * Reads the one data document (window.ALR_DASHBOARD_DATA, data_version "8"),
+ * Reads the one data document (window.ALR_DASHBOARD_DATA, data_version "9"),
  * expands its columns and adds up rows the Python engine has already resolved.
  * It resolves nothing: no supersession, correction, tag or estimate rule lives
  * here. Every string from the records reaches the page through textContent or
@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var KNOWN_VERSION = "8";
+  var KNOWN_VERSION = "9";
   var BASES = [
     ["metered", "Metered"],
     ["api_equivalent", "API-Equivalent"],
@@ -788,6 +788,7 @@
     });
     cols.sh_alloc = column(table, "sh_alloc");
     cols.sh_partial = column(table, "sh_partial");
+    cols.sh_over = column(table, "sh_over");
     return cols;
   }
 
@@ -810,7 +811,7 @@
    * sh_take_<basis>). Only a group of a tag dimension or a reserved key reads them, exactly as
    * the engine's rows do; no other group and no total does, since a share is a breakdown of a
    * cost already counted. A row whose added share is an allocation (sh_alloc) is counted in
-   * allocated; a row whose shares taken exceed its own cost, in overShare. reserved: the group
+   * allocated; a row whose shares taken exceed its own cost (sh_over, decided by the engine), in overShare. reserved: the group
    * is a reserved key's, so a share that is a lower bound (sh_partial) makes its basis
    * incomplete there, as alr summary --by <key> marks it; a tag group reads it as before. */
   function aggShares(agg, c, i, reserved) {
@@ -830,11 +831,9 @@
       if (taken !== null) {
         if (!isExactNano(taken)) { notExact = true; }
         moneyAddNano(agg.money[key], -taken, false);
-        var cost = c["cost_" + key][i];
-        if (cost !== null && isExactCost(cost) && isExactNano(taken) &&
-            Math.round(cost * NANO_PER_USD) < taken) { over = true; }
       }
     }
+    if (c.sh_over[i] === 1) { over = true; }
     if (notExact && !rowNotExact(c, i)) { agg.notExactRecords += 1; }
     if (addedAny && c.sh_alloc[i] === 1) { agg.allocated += 1; }
     if (over) { agg.overShare += 1; }

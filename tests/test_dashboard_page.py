@@ -108,7 +108,7 @@ def test_a_record_derived_prototype_key_is_listed_and_counted_like_any_other(tmp
 def test_an_unknown_data_version_is_refused_on_the_page(tmp_path):
     site = build_site(tmp_path, plain_records())
     doc = doc_of(site)
-    doc["data_version"] = "9"
+    doc["data_version"] = "10"
     (site / "data.js").write_text(site_mod.data_js(doc))
     page = run_page(site)
     assert "data_version" in page["error"]

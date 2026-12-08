@@ -28,4 +28,4 @@ __all__ = [
     "validate_tag_event",
 ]
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"

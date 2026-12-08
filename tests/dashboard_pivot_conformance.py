@@ -103,14 +103,12 @@ def figures_of(doc, rows, shares=False, reserved=False) -> dict:
             taken = sum(c["sh_take_" + basis][i] for i in rows if c["sh_take_" + basis][i] is not None)
         out[basis] = str(sum(known) - taken) if known else None
     # the rows the page names in its share notes: an added share that is an allocation, and a
-    # carrier whose shares taken exceed its own cost (a negative remainder)
+    # carrier whose shares taken exceed its own cost past the tolerance (a negative remainder;
+    # the engine decides it, and the page reads the sh_over column)
     out["allocated_shares"] = sum(
         1 for i in rows if shares and c["sh_alloc"][i] == 1
         and any(c["sh_add_" + b][i] is not None for b in BASES))
-    out["over_share"] = sum(
-        1 for i in rows if shares and any(
-            c["sh_take_" + b][i] is not None and c["cost_" + b][i] is not None
-            and nano(c["cost_" + b][i]) < c["sh_take_" + b][i] for b in BASES))
+    out["over_share"] = sum(1 for i in rows if shares and c["sh_over"][i] == 1)
     est = [c["est_cost"][i] for i in rows if c["est_cost"][i] is not None]
     out["estimate"] = str(sum(nano(x) for x in est)) if est else None
     out["complete"] = {b: not any(c["inc_" + b][i] or (

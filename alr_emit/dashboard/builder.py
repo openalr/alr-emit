@@ -50,7 +50,7 @@ from alr_emit.viewer.summary import (
     reported_sessions,
 )
 
-DATA_VERSION = "8"
+DATA_VERSION = "9"
 
 # SPEC reserved keys: a tag "key:value" is a first-class dimension. The keys, the
 # split and the ambiguity rule are the engine's (``resolve.reserved_tags``).
@@ -347,6 +347,7 @@ def build_data(paths: Iterable[str | os.PathLike[str]],
         cols["sh_take_" + name] = []
     cols["sh_alloc"] = []
     cols["sh_partial"] = []
+    cols["sh_over"] = []
     cols["verdict"] = []
     for key in BUCKET_COLUMNS:
         cols[key] = []
@@ -442,6 +443,10 @@ def build_data(paths: Iterable[str | os.PathLike[str]],
         cols["sh_alloc"].append(
             1 if shares.added and summary_mod.share_allocation(record) is not None else 0)
         cols["sh_partial"].append(1 if shares.added and record.get("cost_is_partial") else 0)
+        # sh_over says the shares taken off this row's cost exceed it by more than the tolerance:
+        # the one decision (ev.shares_over, summary.shares_exceed on the unrounded sums), made
+        # here so the page decides nothing and compares no amounts for this warning.
+        cols["sh_over"].append(1 if shares.taken and ev_mod.shares_over(plan, record, mine) else 0)
         for basis, name in BASIS_COLUMNS:
             added = shares.added.get(basis)
             column = "sh_add_" + name

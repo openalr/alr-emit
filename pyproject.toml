@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "alr-emit"
-version = "0.1.1"
+version = "0.1.2"
 description = "An open record of what agent work costs: the OpenALR reference emitter for Claude Code, Grok Build, Hermes, and the Anthropic SDK."
 readme = "README.md"
 license = "Apache-2.0"

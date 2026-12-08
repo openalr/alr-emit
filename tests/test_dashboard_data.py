@@ -442,7 +442,7 @@ def test_header_and_shape(tmp_path, book_file):
     doc = build_data([path], price_book=book_file, tz="utc")
     h = doc["header"]
     import hashlib
-    assert doc["data_version"] == DATA_VERSION == "8" and h["data_version"] == "8"
+    assert doc["data_version"] == DATA_VERSION == "9" and h["data_version"] == "9"
     assert h["inputs"] == [{"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                             "bytes": path.stat().st_size}]
     assert h["price_book"]["version"] == "alr-prices/0.1 as of 2026-10-01"
@@ -775,7 +775,7 @@ def test_the_contract_records_that_spec_example_conformance_is_closed():
 
 def test_the_contract_document_names_every_column_and_count(tmp_path):
     text = (PACKAGE_ROOT / "alr_emit" / "dashboard" / "DATA_CONTRACT.md").read_text(encoding="utf-8")
-    assert 'data_version: "8"' in text
+    assert 'data_version: "9"' in text
     path = write_jsonl(tmp_path / "r.jsonl", [rec()])
     doc = build_data([path])
     for name in dense(doc):

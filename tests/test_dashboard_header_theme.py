@@ -437,7 +437,7 @@ def test_page_the_logo_is_64_px_even_when_the_data_is_refused_and_it_stays_out_o
     assert 'width="1004" height="1004"' in site.LOGO_SVG
     refused = build_site(tmp_path, plain_records())
     doc = site.read_data_js((refused / "data.js").read_text())
-    doc["data_version"] = "9"
+    doc["data_version"] = "10"
     (refused / "data.js").write_text(site.data_js(doc))
     page = run_page(refused)
     assert "data_version" in page["error"]
