@@ -141,6 +141,9 @@ JSON_PARSES = {
     "alr_emit/commands.py": (1, "a session's state.json"),
     "alr_emit/dashboard/site.py": (2, "a dashboard data.js literal"),
     "alr_emit/hookio.py": (1, "a hook's stdin"),
+    # Never the reader of a line: a record line jsonl.parse_line already read is parsed
+    # again, strictly, only to compare the copies of a repeated alr_id (viewer.corpus).
+    "alr_emit/jcs.py": (1, "canonical JSON: a record line's copies compared (RFC 8785)"),
     "alr_emit/jsonedit.py": (1, "one number token of a settings file being edited"),
     "alr_emit/kit.py": (5, "the kit state, settings files, probe answers, direct_url.json"),
     "alr_emit/otel.py": (4, "OTLP request bodies, the otel problem journal and the sink's pid file"),
@@ -148,7 +151,10 @@ JSON_PARSES = {
                                 "of the settings alr otel start set"),
     "alr_emit/plans.py": (1, "the plan FILE given to --from (exact: parse_float hook)"),
     "alr_emit/session.py": (1, "a session's state.json"),
-    "alr_emit/syslog_send.py": (1, "a syslog target's cursor file"),
+    # The one cursor reader (alr syslog send, alr send and alr export --state share it): a
+    # file this package wrote with json.dumps, whose dev and ino may exceed 2**53 and so
+    # cannot go through the strict reader. Not a sink line.
+    "alr_emit/offsets.py": (1, "a send, syslog or export cursor file"),
     "alr_emit/taghook.py": (2, "a session's state.json and transcript lines"),
     "alr_emit/viewer/pricebook.py": (1, "a price book file"),
     "alr_emit/viewer/local_rates.py": (1, "a local rates file"),

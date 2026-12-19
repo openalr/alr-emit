@@ -704,3 +704,27 @@ def test_the_ac_minimum_note_source_spaces_its_concatenation():
                / "dashboard.js").read_text(encoding="utf-8")
     assert '"AC is a minimum: " + (typeof straddle.count' in page_js
     assert '" +(' not in page_js
+
+
+def test_the_status_column_of_the_tasks_table_never_breaks_a_word(tmp_path):
+    """The stylesheet lets a cell break anywhere (overflow-wrap: anywhere), which split
+    "accepted" into "accepte" and "d" in a narrow column. The Status column carries the
+    class the stylesheet keeps on one line; no other column of the table does."""
+    out, doc = site_of(tmp_path, corpus())
+    page = run_page(out)
+    assert page["error"] is None
+    n = [p["cost_basis"] for p in doc["ev"]["plans"]].index("metered") + 1
+    block = blocks(ev_section(page["tree"]))[n - 1][1]
+    wanted = f"Earned value plan {n}: tasks"
+    wrap = next(node for node in walk(block) if node.get("tag") == "div"
+                and node["class"] == "tablewrap" and node["attrs"]["aria-label"] == wanted)
+    table = wrap["children"][0]
+    rows = [tr for tr in table["children"] if tr.get("class") != "detailrow"]
+    assert len(rows) > 1
+    for tr in rows:
+        classes = [c["class"] for c in tr["children"]]
+        assert "nowrap" in classes[1].split(), classes
+        assert not any("nowrap" in c.split() for i, c in enumerate(classes) if i != 1), classes
+    css = (Path(__file__).resolve().parent.parent / "alr_emit" / "dashboard" / "static"
+           / "dashboard.css").read_text(encoding="utf-8")
+    assert ".tablewrap td.nowrap" in css and "white-space: nowrap" in css

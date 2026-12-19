@@ -77,7 +77,13 @@ other turn. Do not record it yourself.
    instead (such as plan-2.json) and use the name the developer chooses.
    Never say a file is saved before you have written it.
 
-5. Ask whether to issue the plan. On a yes, for a new plan run
+5. Ask whether to issue the plan. First tell the developer who alr will
+   issue it as: the NAME after `--by` if you add one, else the value of
+   the ALR_PRINCIPAL environment variable (read it with
+   `printenv ALR_PRINCIPAL`; no output means it is not set, and alr then
+   refuses to issue without a `--by`). If the plan is meant for someone
+   other than that person, ask for their name and add `--by NAME`. On a
+   yes, for a new plan run
    `alr plan new --project P --basis B --from plan.json` (B is the cost
    basis; use the file name you saved). For a revision, ask the developer
    why this new version is issued and run

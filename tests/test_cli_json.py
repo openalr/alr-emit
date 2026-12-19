@@ -191,7 +191,8 @@ def test_check_json_shape_and_exit_status(files):
     doc = json.loads(text)
     assert code == 1 and doc["ok"] is False
     assert set(doc) == {"schema", "ok", "records", "current", "grades", "cost_corrections",
-                        "tag_events", "other_schemas", "problems", "ignored_supersedes",
+                        "tag_events", "other_schemas", "problems", "collapsed_repeats",
+                        "ignored_supersedes",
                         "ambiguous_cost_corrections", "ignored_cost_corrections",
                         "unmatched_tag_events", "notes", "required_tags_missing",
                         "ambiguous_reserved_tags", "nonconforming_work_type", "plan_tag_mismatches",
@@ -203,7 +204,8 @@ def test_check_json_shape_and_exit_status(files):
     assert doc["other_schemas"] == {"something-else/9": 1}
     assert doc["problems"] == [f"{path}:7: not JSON (a partly written line?)"]
     assert doc["hermes"] == {"checked": False, "lines": []}
-    for key in ("ignored_supersedes", "ambiguous_cost_corrections", "ignored_cost_corrections",
+    for key in ("collapsed_repeats", "ignored_supersedes", "ambiguous_cost_corrections",
+                "ignored_cost_corrections",
                 "unmatched_tag_events", "notes", "required_tags_missing",
                 "ambiguous_reserved_tags", "nonconforming_work_type"):
         assert doc[key] == [], key

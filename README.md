@@ -32,7 +32,7 @@ such.
 
 ```
 uv tool install alr-emit
-alr --version                    # OpenALR alr-emit 0.1.2
+alr --version                    # OpenALR alr-emit 0.2.0
 ```
 
 You need uv and Python 3.10 or later; the
@@ -75,6 +75,23 @@ and on [openalr.org](https://openalr.org/).
 - **Journal export:** turn a month of agent spend into accounting entries,
   with a QuickBooks Online profile.
 - **Syslog forwarding:** send records you already have to a syslog receiver.
+- **Record export:** write your records to one stream, filtered, redacted, or only what is new
+  since the last run.
+- **HTTPS sending:** `alr send` posts the records added since the last send to an ingest
+  endpoint you configure, only when you run it.
+
+## Tags
+
+Tag turns in the session (`/alr-tag add task:a`), retag turns already done
+(`alr tag --move`), or change a running session's tags from a shell, with
+nobody at the harness:
+`alr tag --session <session_id> --from-now sprint-9 -sprint-8 --reason "sprint moved"`.
+That form takes effect from the session's next turn, writes nothing to past
+records, and records cause `shell` with `--by` and `--reason`; `/alr-tag undo`
+reverts it. If a turn starts at the same moment, whichever takes the session's
+lock first decides: a turn that starts first keeps the old tags, and a turn
+that starts after the command carries the new ones, so a turn that starts at
+the same moment is never half changed.
 
 ## Links
 
@@ -85,6 +102,6 @@ and on [openalr.org](https://openalr.org/).
 - Source and issues: [github.com/openalr/alr-emit](https://github.com/openalr/alr-emit)
 
 If you tried a pre-release build, `uv` may still have it cached. Reinstall
-by version: `uv tool install --reinstall --no-cache alr-emit==0.1.2`.
+by version: `uv tool install --reinstall --no-cache alr-emit==0.2.0`.
 
 alr-emit is maintained by Kochab Agentics LLC. Licensed under Apache-2.0.

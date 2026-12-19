@@ -98,7 +98,9 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     # A safety cap, not a target: a hung leg ends here, not at GitHub's 6-hour limit.
-    timeout-minutes: 150
+    # The Windows 3.10 leg has run past 150 minutes on a slow runner
+    # (two tag runs were cancelled there at 95% and 91%, not failed), so it gets 240.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && matrix.python-version == '3.10' && 240 || 150 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -121,7 +123,9 @@ jobs:
         python-version: ["${{ inputs.python }}"]
     runs-on: ${{ matrix.os }}
     # A safety cap, not a target: a hung leg ends here, not at GitHub's 6-hour limit.
-    timeout-minutes: 150
+    # The Windows 3.10 leg has run past 150 minutes on a slow runner
+    # (two tag runs were cancelled there at 95% and 91%, not failed), so it gets 240.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && matrix.python-version == '3.10' && 240 || 150 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

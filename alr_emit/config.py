@@ -70,6 +70,7 @@ from typing import Any
 
 from .display import HIDDEN, clean, refusal_text
 from .paths import emit_home_override, home_dir
+from .tagmodel import check_tag
 from .validate import is_task_class
 
 try:
@@ -726,6 +727,10 @@ class Config:
     sources: dict[str, str]
     user_tags: list[str] = field(default_factory=list)
     project_tags: list[str] = field(default_factory=list)
+    # The 1-based entries of an applied project file's default_tags that a repository may
+    # not set (``project_default_tags``): dropped, and named by number in one stderr note.
+    project_tags_refused: list[int] = field(default_factory=list)
+    project_tags_invalid: list[int] = field(default_factory=list)
     user_path: Path | None = None
     project_path: Path | None = None
     # (key, attempted value as typed, source) a lower layer tried to set and was
@@ -1660,12 +1665,11 @@ def load_config(cwd: str | os.PathLike[str] | None = None,
             # A name that is no key (a differently cased key, a table, a dotted
             # key) is listed too: a repository's attempt is never silent.
             refused.append((name, value, "project"))
-    project_tags: list[str] = []
-    for tag in take("default_tags", proj.get("default_tags", []), "project"):
-        if project_scoped_tag(tag):
-            project_tags.append(tag)
-        else:
-            refused.append(("default_tags", tag, "project"))
+    project_tags, outside, invalid = project_default_tags(
+        take("default_tags", proj.get("default_tags", []), "project"))
+    refused += [("default_tags", tag, "project") for _n, tag in outside]
+    project_tags_refused = [n for n, _tag in outside]
+    project_tags_invalid = [n for n, _tag in invalid]
     alias = profile_alias(user.get("profile")) if sources["profile"] == "user" else None
     if values["profile"] == PROFILE_MANAGED:
         for key in MANAGED_PROVISIONED_ONLY:
@@ -1700,7 +1704,8 @@ def load_config(cwd: str | os.PathLike[str] | None = None,
         notes += [("user", line) for line in orgkeys.parse(values[PRICE_BOOK_KEYS]).refusals]
     return Config(values, sources,
                   user_tags=take("default_tags", user.get("default_tags", []), "user"),
-                  project_tags=project_tags,
+                  project_tags=project_tags, project_tags_refused=project_tags_refused,
+                  project_tags_invalid=project_tags_invalid,
                   user_path=user_path, project_path=proj_path, refused=refused,
                   profile_alias=alias, repo_root=root, notes=notes,
                   routing_modes=modes, routing_allowed=routing_allowed,
@@ -1734,6 +1739,26 @@ def project_scoped_tag(tag: str) -> bool:
     keyed ``project:``, ``task:``, ``client:`` or ``cost_center:`` (exact
     spelling; a differently cased key is another key, so it is refused)."""
     return ":" not in tag or tag.split(":", 1)[0] in PROJECT_TAG_KEYS
+
+
+def project_default_tags(
+        tags: list[str]) -> tuple[list[str], list[tuple[int, str]], list[tuple[int, str]]]:
+    """A project file's ``default_tags`` (as read: a list of strings) split the one way the
+    load, the emitters and the ``alr trust`` preview read it: the tags it keeps (project
+    scoped, ``project_scoped_tag``, and valid, ``check_tag``), the project-scoped-out tags
+    it refuses, and the tags that fail the tag pattern, each with its 1-based place in
+    the file's list."""
+    kept: list[str] = []
+    outside: list[tuple[int, str]] = []
+    invalid: list[tuple[int, str]] = []
+    for n, tag in enumerate(tags, 1):
+        if not project_scoped_tag(tag):
+            outside.append((n, tag))
+        elif check_tag(tag) is not None:
+            invalid.append((n, tag))
+        else:
+            kept.append(tag)
+    return kept, outside, invalid
 
 
 def record_file(cfg: Config, env: Mapping[str, str] | None = None) -> Path:

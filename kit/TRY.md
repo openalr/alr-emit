@@ -40,26 +40,26 @@ The package, alr-emit, is on PyPI:
 ```
 uv tool install alr-emit
 alr --help
-alr --version                                              # OpenALR alr-emit 0.1.2
+alr --version                                              # OpenALR alr-emit 0.2.0
 ```
 
-You can also install from a wheel file, `alr_emit-0.1.2-py3-none-any.whl`: one you downloaded from
+You can also install from a wheel file, `alr_emit-0.2.0-py3-none-any.whl`: one you downloaded from
 PyPI, or one you build from a checkout with `uv build --wheel -o dist` (it lands in `dist/`).
 
 **Check a downloaded file first.** PyPI lists the SHA-256 hash of each file it serves (under
 "Download files"); the command must print exactly that hash.
 
 ```
-Get-FileHash -Algorithm SHA256 .\alr_emit-0.1.2-py3-none-any.whl   # Windows (prints capitals)
-shasum -a 256 alr_emit-0.1.2-py3-none-any.whl                      # macOS
-sha256sum alr_emit-0.1.2-py3-none-any.whl                          # Linux
+Get-FileHash -Algorithm SHA256 .\alr_emit-0.2.0-py3-none-any.whl   # Windows (prints capitals)
+shasum -a 256 alr_emit-0.2.0-py3-none-any.whl                      # macOS
+sha256sum alr_emit-0.2.0-py3-none-any.whl                          # Linux
 ```
 
 **Install it:**
 
 ```
-uv tool install .\alr_emit-0.1.2-py3-none-any.whl       # Windows
-uv tool install ./alr_emit-0.1.2-py3-none-any.whl       # macOS, Linux
+uv tool install .\alr_emit-0.2.0-py3-none-any.whl       # Windows
+uv tool install ./alr_emit-0.2.0-py3-none-any.whl       # macOS, Linux
 ```
 
 `alr --help` lists `summary, journal, turns, tail, report, dashboard, grade, tag, install, uninstall, hook, otel-sink, otel-env, otel, syslog, prices, projects, plan, accept, trust, ev, check`.
@@ -130,9 +130,9 @@ install, with nothing left for you to do by hand (the preview prints these five 
 5. Proves the load: `hermes --run-module alr_emit.kit` must import alr-emit under Hermes's own Python, load the installed plugin and run its `register`, and Hermes's `logs/errors.log` must name no failed load.
 
 With a wheel at hand (the one you installed alr-emit from in section 2, the copy a former install
-kept, or one you name with `--wheel alr_emit-0.1.2-py3-none-any.whl`), the install keeps it and
+kept, or one you name with `--wheel alr_emit-0.2.0-py3-none-any.whl`), the install keeps it and
 alr-emit comes from that wheel, not from PyPI. With none (you installed
-with `uv tool install alr-emit`), Hermes's package manager installs `alr-emit==0.1.2` from PyPI, and
+with `uv tool install alr-emit`), Hermes's package manager installs `alr-emit==0.2.0` from PyPI, and
 the preview says so. Either way, Hermes's package manager may fetch packages Hermes itself needs
 while it prepares the new environment. Then open a new `hermes chat`: `/alr-ctl` must answer, not `Unknown command`.
 
@@ -292,8 +292,9 @@ the uninstall also runs `hermes plugins disable alr-emit` and restarts a running
 ## Network use
 
 Nothing in this package sends anything about your work anywhere on its own, and there is no
-telemetry. Three commands can open a network connection, and only when you run them:
+telemetry. Four commands can open a network connection, and only when you run them:
 `alr prices update` fetches a newer price book, `alr syslog send` sends records to a syslog
-receiver you name, and `alr install hermes --yes` runs Hermes's own package manager, which may
-fetch packages (from PyPI when no wheel is at hand). `alr otel-sink` only listens on the loopback interface, and `alr check`, `alr otel start`,
-and `alr otel status` only probe that sink there.
+receiver you name, `alr send` posts records to the ingest endpoint you configure, and
+`alr install hermes --yes` runs Hermes's own package manager, which may fetch packages (from PyPI
+when no wheel is at hand). `alr otel-sink` only listens on the loopback interface, and
+`alr check`, `alr otel start`, and `alr otel status` only probe that sink there.

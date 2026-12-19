@@ -26,8 +26,13 @@ Resolution follows the spec:
   (``Corpus.counts_tokens``). Absent, or ``separate``, counts both.
 
 A record set that repeats an ``alr_id`` is invalid (SPEC §2) and no copy
-may be picked silently, so every copy of a repeated ``alr_id`` is left
-out and named as a problem.
+may be picked silently. When every copy is the same record (the same text
+once each is written in RFC 8785 canonical form, ``alr_emit.jcs``: key
+order, number spelling and whitespace aside), the copies are read as ONE
+record and the id is kept in ``Corpus.collapsed`` with every copy's place,
+which ``alr check`` names as a warning. Otherwise (two different records
+under one id, or a copy that has no canonical form) every copy is left out
+and named as a problem.
 """
 
 from __future__ import annotations
@@ -38,7 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from alr_emit import jsonl, plans
+from alr_emit import jcs, jsonl, plans
 from alr_emit.display import exception_detail
 from alr_emit.jsonl import (
     NOT_FINITE,
@@ -49,7 +54,7 @@ from alr_emit.jsonl import (
     TOO_DEEP,
     escaped,
     escaped_id,
-    read_lines,
+    raw_lines,
 )
 from alr_emit.validate import readable_record, validate_cost_correction, validate_grade
 from alr_emit.viewer.resolve import (
@@ -143,6 +148,9 @@ class Corpus:
     plans: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     acceptances: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     plan_problems: list[Problem] = field(default_factory=list)
+    # alr_id -> the ``file:line`` of every copy, for an id repeated as exact
+    # copies (the same canonical form) and read as one record; a warning only.
+    collapsed: dict[str, list[str]] = field(default_factory=dict)
 
     def missing_required(self, include_synthetic: bool = False) -> dict[str, list[str]]:
         """Per required key, the alr_ids of current records that carry no tag with it.
@@ -228,15 +236,25 @@ def sink_lines(path: Path) -> Iterator[tuple[int, Any, str | None]]:
     """Each non-blank line of a JSONL file: ``(line number, object, None)`` or
     ``(line number, None, why it is not a JSON object)``.
 
-    The one reader of sink lines, ``jsonl.read_lines`` with ``parse_line``'s
-    number mode: the viewer's loader (``read_documents``) and the writers of
-    plans and acceptances (``viewer.plan_cli``) both read through it, so they
-    never disagree about what a line is, nor about a plan's or an
-    acceptance's numbers. A damaged line (not valid UTF-8, among the rest) is
-    named by its fixed reason, and the lines after it are still read.
-    Opening or reading the file raises ``OSError``; the caller says what it means.
+    The one reader of sink lines, ``jsonl.read_lines``'s split and
+    ``parse_line``'s number mode: the viewer's loader (``read_documents``) and
+    the writers of plans and acceptances (``viewer.plan_cli``) both read
+    through it, so they never disagree about what a line is, nor about a
+    plan's or an acceptance's numbers. A damaged line (not valid UTF-8, among
+    the rest) is named by its fixed reason, and the lines after it are still
+    read. Opening or reading the file raises ``OSError``; the caller says what
+    it means.
     """
-    return read_lines(path, exact=_exact)
+    return ((number, doc, reason) for number, doc, reason, _raw in _sink_lines(path))
+
+
+def _sink_lines(path: Path) -> Iterator[tuple[int, Any, str | None, bytes]]:
+    """``sink_lines``, each with the line's bytes as read."""
+    for number, raw in raw_lines(path):
+        doc, reason = parse_line(raw)
+        if doc is None and reason is None:
+            continue                          # a blank line
+        yield number, doc, reason, raw
 
 
 def read_documents(paths: Iterable[Path]) -> tuple[list[tuple[str, dict[str, Any]]], list[Problem]]:
@@ -245,63 +263,132 @@ def read_documents(paths: Iterable[Path]) -> tuple[list[tuple[str, dict[str, Any
     A damaged line is reported by position and a fixed reason, never by its
     text; the lines around it are still read (``alr_emit.jsonl``).
     """
+    docs, problems, _texts = _read(paths)
+    return docs, problems
+
+
+def _read(paths: Iterable[Path]) -> tuple[list[tuple[str, dict[str, Any]]], list[Problem],
+                                          dict[str, bytes]]:
+    """``read_documents``, and the line of each record (``alr/0.1``) by its
+    ``file:line``: the text a repeated ``alr_id``'s copies are compared on."""
     docs: list[tuple[str, dict[str, Any]]] = []
     problems: list[Problem] = []
+    texts: dict[str, bytes] = {}
     for path in paths:
         try:
-            for number, doc, reason in sink_lines(path):
+            for number, doc, reason, raw in _sink_lines(path):
                 where = f"{path}:{number}"
                 if doc is None:
                     problems.append(Problem(where, reason or NOT_JSON))
                 else:
                     docs.append((where, doc))
+                    if doc.get("alr_schema") == RECORD_SCHEMA:
+                        texts[where] = raw
         except OSError as exc:
             problems.append(Problem(str(path), f"cannot read: {exc.strerror or exception_detail(exc)}"))
-    return docs, problems
+    return docs, problems, texts
 
 
-def build(docs: Iterable[tuple[str, dict[str, Any]]], problems: list[Problem] | None = None) -> Corpus:
-    """Sort, validate and resolve documents into a ``Corpus``."""
+def canonical_form(doc: dict[str, Any], raw: bytes | None = None) -> str | None:
+    """The RFC 8785 canonical text of a record (``alr_emit.jcs``), or None when
+    it has none (a number outside the I-JSON range, among the rest).
+
+    With ``raw`` (the record's line as read) the line itself is parsed by
+    ``jcs.parse_strict``, so every number is judged on its exact literal;
+    without it (documents built in memory) the parsed values are written."""
+    try:
+        if raw is not None:
+            text = (raw[:-1] if raw.endswith(b"\r") else raw).decode("utf-8")
+            return jcs.canonical_text(text)
+        return jcs.canonicalize(doc)
+    except (UnicodeDecodeError, jcs.ParseError, jcs.CanonicalizationError):
+        return None
+
+
+def _exact_copies(copies: list[tuple[str, dict[str, Any]]], texts: dict[str, bytes]) -> bool:
+    """True when every copy has a canonical form and they are all the same."""
+    forms = {canonical_form(doc, texts.get(where)) for where, doc in copies}
+    return len(forms) == 1 and None not in forms
+
+
+# What ``judge`` says a document is: a problem, an invalid plan or acceptance, a
+# document of another schema, or one of the usable kinds of the 0.1 family.
+PROBLEM = "problem"
+PLAN_PROBLEM = "plan_problem"
+OTHER = "other"
+RECORD = "record"
+GRADE = "grade"
+TAG = "tag"
+COST = "cost"
+PLAN = "plan"
+ACCEPTANCE = "acceptance"
+USABLE_KINDS = (RECORD, GRADE, TAG, COST, PLAN, ACCEPTANCE)
+
+
+def judge(doc: dict[str, Any]) -> tuple[str, str]:
+    """What one parsed document is to the viewer: ``(kind, reason)``.
+
+    ``kind`` is one of the usable kinds (``USABLE_KINDS``, ``reason`` empty), or
+    PROBLEM (``reason`` is the text ``Corpus.problems`` carries), PLAN_PROBLEM
+    (an invalid plan or acceptance, in ``Corpus.plan_problems``) or OTHER (a
+    document of another schema; ``reason`` is its schema in a safe form). The
+    one judgement ``build`` and ``alr export`` share: a repeated ``alr_id`` is
+    decided after it, over the records.
+    """
+    schema = doc.get("alr_schema")
+    if schema is None:
+        return PROBLEM, "no alr_schema"
+    if not isinstance(schema, str):
+        return PROBLEM, "alr_schema is not text"
+    if plans.schema_of(doc) is not None:
+        # Plans and acceptances (SPEC §9) sit beside the records and change no
+        # total: they are kept apart, never counted as records, problems or
+        # documents of another schema (``alr check`` validates them).
+        ok, reason = plans.validate(doc)
+        if not ok:
+            return PLAN_PROBLEM, f"invalid {schema}: {reason}"
+        return (PLAN if schema == plans.PLAN_SCHEMA else ACCEPTANCE), ""
+    validator = _VALIDATORS.get(schema)
+    if validator is None:
+        # Counted under a safe form of the name: it is echoed in messages.
+        return OTHER, escaped(schema)
+    ok, reason = validator(doc)
+    if ok and schema == RECORD_SCHEMA and doc.get("parent_inclusion") is not None and (
+        doc["parent_inclusion"] not in PARENT_INCLUSIONS
+    ):
+        ok, reason = False, f"parent_inclusion must be one of {PARENT_INCLUSIONS} or null"
+    if not ok:
+        return PROBLEM, f"invalid {schema}: {reason}"
+    return {RECORD_SCHEMA: RECORD, GRADE_SCHEMA: GRADE, TAG_SCHEMA: TAG}.get(schema, COST), ""
+
+
+def build(docs: Iterable[tuple[str, dict[str, Any]]], problems: list[Problem] | None = None,
+          texts: dict[str, bytes] | None = None) -> Corpus:
+    """Sort, validate and resolve documents into a ``Corpus``.
+
+    ``texts`` holds each record's line by its ``file:line`` (``load`` passes
+    them): copies of a repeated ``alr_id`` are compared on their lines' canonical
+    form. A record without its line is compared on its parsed values."""
+    texts = texts or {}
     corpus = Corpus(problems=list(problems or []))
     seen: dict[str, list[tuple[str, dict[str, Any]]]] = {}
     for where, doc in docs:
-        schema = doc.get("alr_schema")
-        if schema is None:
-            corpus.problems.append(Problem(where, "no alr_schema"))
-            continue
-        if not isinstance(schema, str):
-            corpus.problems.append(Problem(where, "alr_schema is not text"))
-            continue
-        if plans.schema_of(doc) is not None:
-            # Plans and acceptances (SPEC §9) sit beside the records and change no
-            # total: they are kept apart, never counted as records, problems or
-            # documents of another schema (``alr check`` validates them).
-            ok, reason = plans.validate(doc)
-            if not ok:
-                corpus.plan_problems.append(Problem(where, f"invalid {schema}: {reason}"))
-            elif schema == plans.PLAN_SCHEMA:
-                corpus.plans.append((where, doc))
-            else:
-                corpus.acceptances.append((where, doc))
-            continue
-        validator = _VALIDATORS.get(schema)
-        if validator is None:
-            # Counted under a safe form of the name: it is echoed in messages.
-            corpus.other[escaped(schema)] += 1
-            continue
-        ok, reason = validator(doc)
-        if ok and schema == RECORD_SCHEMA and doc.get("parent_inclusion") is not None and (
-            doc["parent_inclusion"] not in PARENT_INCLUSIONS
-        ):
-            ok, reason = False, f"parent_inclusion must be one of {PARENT_INCLUSIONS} or null"
-        if not ok:
-            corpus.problems.append(Problem(where, f"invalid {schema}: {reason}"))
-            continue
-        if schema == RECORD_SCHEMA:
+        kind, reason = judge(doc)
+        if kind == PROBLEM:
+            corpus.problems.append(Problem(where, reason))
+        elif kind == PLAN_PROBLEM:
+            corpus.plan_problems.append(Problem(where, reason))
+        elif kind == PLAN:
+            corpus.plans.append((where, doc))
+        elif kind == ACCEPTANCE:
+            corpus.acceptances.append((where, doc))
+        elif kind == OTHER:
+            corpus.other[reason] += 1
+        elif kind == RECORD:
             seen.setdefault(doc["alr_id"], []).append((where, doc))
-        elif schema == GRADE_SCHEMA:
+        elif kind == GRADE:
             corpus.grades.append(doc)
-        elif schema == TAG_SCHEMA:
+        elif kind == TAG:
             corpus.tag_events.append(doc)
         else:
             corpus.corrections.append(doc)
@@ -309,6 +396,10 @@ def build(docs: Iterable[tuple[str, dict[str, Any]]], problems: list[Problem] | 
     for alr_id, copies in seen.items():
         if len(copies) == 1:
             corpus.records[alr_id] = copies[0][1]
+        elif _exact_copies(copies, texts):
+            # Exact copies are one record (a warning, never a problem): the first is kept.
+            corpus.records[alr_id] = copies[0][1]
+            corpus.collapsed[alr_id] = [w for w, _ in copies]
         else:
             places = ", ".join(w for w, _ in copies)
             corpus.problems.append(Problem(
@@ -372,5 +463,5 @@ def build(docs: Iterable[tuple[str, dict[str, Any]]], problems: list[Problem] | 
 
 def load(paths: Iterable[str | os.PathLike[str]]) -> Corpus:
     """Read and resolve the given files (directories contribute ``*.jsonl``)."""
-    docs, problems = read_documents(expand_paths(paths))
-    return build(docs, problems)
+    docs, problems, texts = _read(expand_paths(paths))
+    return build(docs, problems, texts)

@@ -4,6 +4,7 @@ under its own tmp dir: no real home, state directory or managed-settings file.""
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import socket
@@ -207,6 +208,13 @@ def _record(env) -> dict:
     return json.loads(_ctl().owned_path(env).read_text(encoding="utf-8"))
 
 
+EMPTY = {"version": 2, "homes": {}}         # the record once every home is detached
+
+
+def _entry(owned, prior=None, created=False) -> dict:
+    return {"owned": dict(owned), "prior": dict(prior or {}), "created": created}
+
+
 def test_claim_records_what_alr_wrote_0600_and_release_removes_it(home):
     ctl, env = _ctl(), _env(home)
     path = home / ".claude" / "settings.json"
@@ -216,13 +224,13 @@ def test_claim_records_what_alr_wrote_0600_and_release_removes_it(home):
     assert ctl.claim_settings(env, path, want) == (list(KEYS), [])
     assert _under(ctl.owned_path(env), home) == (
         home / "emit" / "state" / "otel" / "settings-owned.json")
-    assert _record(env) == {str(path): want}
+    assert _record(env) == {"version": 2, "homes": {str(path): _entry(want)}}
     if POSIX:
         assert stat.S_IMODE(ctl.owned_path(env).stat().st_mode) == 0o600
     assert ctl.claim_settings(env, path, want) == ([], [])          # again: nothing changes
     assert ctl.release_settings(env, path) == (list(KEYS), [])
     assert path.read_text(encoding="utf-8") == _dump({"model": "opus", "env": {"FOO": "bar"}})
-    assert _record(env) == {}
+    assert _record(env) == EMPTY
 
 
 def test_a_key_the_user_changed_is_left_and_named(home):
@@ -244,7 +252,7 @@ def test_a_key_the_user_already_had_with_alrs_value_is_not_alrs_and_stays(home):
     path.write_text(_dump({"env": {"OTEL_LOGS_EXPORTER": "otlp", "FOO": "1"}}), encoding="utf-8")
     changed, _ = ctl.claim_settings(env, path, want)
     assert "OTEL_LOGS_EXPORTER" not in changed
-    assert "OTEL_LOGS_EXPORTER" not in _record(env)[str(path)]
+    assert "OTEL_LOGS_EXPORTER" not in _record(env)["homes"][str(path)]["owned"]
     assert ctl.release_settings(env, path) == ([k for k in KEYS if k != "OTEL_LOGS_EXPORTER"], [])
     assert json.loads(path.read_text(encoding="utf-8")) == {
         "env": {"OTEL_LOGS_EXPORTER": "otlp", "FOO": "1"}}
@@ -258,14 +266,13 @@ def test_a_users_prior_value_is_recorded_and_put_back_byte_for_byte(home):
                                              "CLAUDE_CODE_ENABLE_TELEMETRY": 0}})
     path.write_text(before, encoding="utf-8")
     assert ctl.claim_settings(env, path, want) == (list(KEYS), [KEYS[0], KEYS[1]])
-    assert _record(env) == {str(path): want, "prior": {str(path): {
-        "OTEL_LOGS_EXPORTER": "console", "CLAUDE_CODE_ENABLE_TELEMETRY": 0}}}
+    prior = {"OTEL_LOGS_EXPORTER": "console", "CLAUDE_CODE_ENABLE_TELEMETRY": 0}
+    assert _record(env) == {"version": 2, "homes": {str(path): _entry(want, prior)}}
     assert ctl.claim_settings(env, path, want) == ([], [])          # again: the prior value stays
-    assert _record(env)["prior"] == {str(path): {
-        "OTEL_LOGS_EXPORTER": "console", "CLAUDE_CODE_ENABLE_TELEMETRY": 0}}
+    assert _record(env)["homes"][str(path)]["prior"] == prior
     assert ctl.restore_settings(env, path) == ([KEYS[2], KEYS[3]], [], [KEYS[0], KEYS[1]])
     assert path.read_text(encoding="utf-8") == before
-    assert _record(env) == {}
+    assert _record(env) == EMPTY
 
 
 def test_env_is_dropped_only_when_alrs_removal_empties_it(home):
@@ -293,7 +300,16 @@ def test_release_with_nothing_to_remove_does_not_rewrite_the_file(home):
 
 @pytest.mark.parametrize("text", ["{not json", "[]", '{"p": {"OTHER_KEY": "x"}}', '{"p": {"K": 1}}',
                                   '{"prior": {"p": {"OTHER_KEY": "x"}}}', '{"prior": []}',
-                                  '{"created": {"p": 1}}', '{"created": [1]}'])
+                                  '{"created": {"p": 1}}', '{"created": [1]}',
+                                  # version 2 shapes alr does not write
+                                  '{"version": 3, "homes": {}}', '{"version": 2}',
+                                  '{"version": 2, "homes": []}',
+                                  '{"version": 2, "homes": {}, "extra": 1}',
+                                  '{"version": 2, "homes": {"p": {"owned": {}}}}',
+                                  '{"version": 2, "homes": {"p": {"owned": {"K": "x"}, '
+                                  '"prior": {}, "created": false}}}',
+                                  '{"version": 2, "homes": {"p": {"owned": {}, "prior": {}, '
+                                  '"created": 1}}}'])
 def test_an_unreadable_record_claims_nothing_and_removes_nothing(home, text):
     ctl, env = _ctl(), _env(home)
     path = home / "settings.json"
@@ -513,10 +529,10 @@ def test_stop_removes_a_settings_file_start_created_once_it_is_empty(sink, home)
     ctl = _ctl()
     path = home / ".claude" / "settings.json"
     ctl.claim_settings(env, path, ctl.wanted(4318, TOKEN))
-    assert _record(env)["created"] == [str(path)]
+    assert _record(env)["homes"][str(path)]["created"] is True
     said = _stop(env, home)
     assert f"removed {path}: alr otel start created it and it is now empty" in said
-    assert not os.path.lexists(path) and _record(env) == {}
+    assert not os.path.lexists(path) and _record(env) == EMPTY
 
 
 @posix_only
@@ -528,7 +544,7 @@ def test_stop_never_removes_a_settings_file_that_was_there_before_start(sink, ho
     path.parent.mkdir()
     path.write_text(before, encoding="utf-8")
     ctl.claim_settings(env, path, ctl.wanted(4318, TOKEN))
-    assert "created" not in _record(env)
+    assert _record(env)["homes"][str(path)]["created"] is False
     said = _stop(env, home)
     assert "created it" not in said
     assert json.loads(path.read_text(encoding="utf-8")) == {}
@@ -543,7 +559,7 @@ def test_a_created_file_the_user_added_to_since_is_kept(home):
     path.write_text(_dump(value), encoding="utf-8")
     assert ctl.release_settings(env, path) == (list(KEYS), [])
     assert path.read_text(encoding="utf-8") == _dump({"model": "opus"})
-    assert _record(env) == {}
+    assert _record(env) == EMPTY
 
 
 @posix_only
@@ -564,7 +580,7 @@ def test_stop_puts_back_a_prior_value_and_leaves_and_names_a_key_changed_since(s
     assert f"left OTEL_EXPORTER_OTLP_LOGS_PROTOCOL in {path}: changed since alr set it" in said
     assert path.read_text(encoding="utf-8") == _dump({"env": {
         "OTEL_LOGS_EXPORTER": "console", "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL": "http/protobuf"}})
-    assert _record(env) == {}
+    assert _record(env) == EMPTY
 
 
 # --------------------------------------------------------------------------
@@ -597,9 +613,9 @@ def test_status_names_the_file_each_key_and_the_sink_and_never_the_token(home, m
     del value["env"]["OTEL_EXPORTER_OTLP_LOGS_PROTOCOL"]
     value["env"]["CLAUDE_CODE_ENABLE_TELEMETRY"] = "1"
     path.write_text(_dump(value), encoding="utf-8")
-    record = _record(env)
-    del record[str(path)]["CLAUDE_CODE_ENABLE_TELEMETRY"]          # as if the user had set it
-    ctl.save_owned(env, record)
+    homes = ctl.load_owned(env)
+    del homes[str(path)]["owned"]["CLAUDE_CODE_ENABLE_TELEMETRY"]   # as if the user had set it
+    ctl.save_owned(env, homes)
     code, lines = _status(env, home)
     assert code == 0
     assert lines[0] == f"alr otel status: settings file {path}"
@@ -883,9 +899,56 @@ def test_a_new_pid_file_whose_lock_is_not_taken_is_never_put_in_place(home, monk
 CTRL_BREAK = 1             # signal.CTRL_BREAK_EVENT's Windows value (Windows only)
 
 
+class FakeKernel32:
+    """kernel32's five process calls, stubbed (no kernel call is made): OpenProcess
+    hands out a handle per call, GetProcessTimes answers each pid's creation time
+    from ``creation``, TerminateProcess records (pid, SIGTERM) in ``kills``."""
+
+    def __init__(self, kills: list, creation: dict | None = None):
+        import signal
+
+        self.kills = kills
+        self.creation = creation if creation is not None else {}
+        self.handles: dict[int, int] = {}
+        self.calls: list[tuple] = []
+        self.closed: list[int] = []
+        self.open_ok = True
+        self.sigterm = signal.SIGTERM
+
+    def OpenProcess(self, access, inherit, pid):
+        self.calls.append(("OpenProcess", access, inherit, pid))
+        if not self.open_ok:
+            return None
+        handle = 0x100 + len(self.handles)
+        self.handles[handle] = pid
+        return handle
+
+    def GetProcessTimes(self, handle, created, exited, kernel, user):
+        self.calls.append(("GetProcessTimes", self.handles[handle]))
+        value = self.creation.get(self.handles[handle])
+        if value is None:
+            return 0
+        created.contents.low, created.contents.high = value & 0xFFFFFFFF, value >> 32
+        return 1
+
+    def TerminateProcess(self, handle, code):
+        self.calls.append(("TerminateProcess", self.handles[handle], code))
+        self.kills.append((self.handles[handle], self.sigterm))
+        return 1
+
+    def WaitForSingleObject(self, handle, ms):
+        self.calls.append(("WaitForSingleObject", self.handles[handle], ms))
+        return 0
+
+    def CloseHandle(self, handle):
+        self.closed.append(handle)
+        return 1
+
+
 @pytest.fixture
 def winstop(home, monkeypatch):
-    """stop_sink's Windows branch through the is_posix seam: os.kill recorded, the
+    """stop_sink's Windows branch through the is_posix seam: kernel32 a fake
+    (TerminateProcess recorded), os.kill recorded too (it must stay unused), the
     pid file LOCKED by pid 4242 until that pid is terminated (``dies``), when the
     lock drops and the file is left behind (stale)."""
     import signal
@@ -898,9 +961,11 @@ def winstop(home, monkeypatch):
     kills: list[tuple[int, int]] = []
     removed: list[Path] = []
     sink = {"dies": True}
+    kernel = FakeKernel32(kills)
+    monkeypatch.setattr(ctl, "_kernel32", lambda: kernel)
 
     def kill(pid, sig):
-        kills.append((pid, sig))
+        kills.append(("os.kill", pid, sig))
 
     def state(path):
         if sink["dies"] and (4242, signal.SIGTERM) in kills:
@@ -910,6 +975,7 @@ def winstop(home, monkeypatch):
     monkeypatch.setattr(os, "kill", kill)
     monkeypatch.setattr(otel, "pid_file_state", state)
     monkeypatch.setattr(otel, "remove_stale", lambda p: removed.append(p) or otel.STALE_REMOVED)
+    sink["kernel"] = kernel
     return _env(home), sink, kills, removed
 
 
@@ -941,6 +1007,9 @@ def test_stop_of_a_pid_file_swapped_to_another_sink_says_so_and_leaves_it(winsto
 
     env, sink, kills, removed = winstop
     monkeypatch.setattr(_ctl(), "is_posix", lambda: posix)
+    if posix:                           # the no-pidfd branch: os.kill after the re-check
+        monkeypatch.delattr(os, "pidfd_open", raising=False)
+        monkeypatch.setattr(os, "kill", lambda pid, sig: kills.append((pid, sig)))
 
     def state(path):                    # 4242 until signalled, then another sink holds it
         if (4242, signal.SIGTERM) in kills:
@@ -1354,9 +1423,17 @@ def test_the_otel_help_summary_names_no_operating_system(capsys):
     with pytest.raises(SystemExit):
         cli.build_parser().parse_args(["--help"])
     flat = " ".join(capsys.readouterr().out.split())
-    assert ("otel start, stop or check alr otel-sink and Claude Code's telemetry settings "
-            "for it syslog") in flat
-    assert "telemetry settings for it (Linux and macOS)" not in flat
+    # The otel line in `alr -h` is the command name plus this literal help string (written
+    # here, not read back from the parser), then the next command's name.
+    sub = next(a for a in cli.build_parser()._actions
+               if isinstance(a, argparse._SubParsersAction))
+    helptext = "start, stop or check alr otel-sink and Claude Code's telemetry settings for it"
+    line = "otel " + helptext
+    assert line in flat
+    rest = flat.split(line, 1)[1].split()
+    assert not rest or rest[0] in sub.choices or rest[0] == "options:", rest[:3]
+    for name in ("Linux", "macOS", "Windows", "POSIX", "Darwin"):
+        assert name not in helptext
 
 
 def test_the_windows_refusal_is_gone():
@@ -1397,6 +1474,9 @@ def test_windows_round_trip_start_status_second_start_stop(sink, home, managed):
         said = _start(env, home, port)
         state, info = otel.pid_file_state(otel.pid_path(env))
         assert state == "alive" and info["port"] == port and info["pid"] != os.getpid()
+        # the stamp is the creation time GetProcessTimes gives: a broken binding fails here
+        assert isinstance(info.get("start"), int)
+        assert _ctl().process_start(info["pid"]) == info["start"]
         # the pid the sink wrote in its pid file (a venv's pythonw.exe is a redirector)
         assert (f"started the sink at http://{LB}:{port}/<token>/v1/logs "
                 f"(pid {info['pid']}; log ") in said
@@ -1447,6 +1527,8 @@ def test_windows_round_trip_a_stale_pid_file_is_replaced_and_never_signalled(sin
         _start(env, home, port)
         state, info = otel.pid_file_state(path)
         assert state == "alive" and info["pid"] != os.getpid()
+        assert isinstance(info.get("start"), int)
+        assert _ctl().process_start(info["pid"]) == info["start"]
         stopped = _stop_no_break(env, home)
         assert f"stopped the sink (pid {info['pid']})" in stopped
         assert f"removed {', '.join(KEYS)} from" in stopped and "restart claude" in stopped

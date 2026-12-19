@@ -161,6 +161,10 @@ MAX_PID_FILE = 4096
 CHECK_SUFFIX = ".check"
 CHECK_WAIT_S = 5.0
 CHECK_POLL_S = 0.01
+# The pid file's key for the sink's own start stamp (``otel_ctl.process_start``
+# of itself, when this OS gives one): ``alr otel stop`` compares it with the
+# process it is about to end, so a pid reused by another process is never ended.
+START_KEY = "start"
 
 
 class SinkAlreadyRunning(ValueError):
@@ -374,7 +378,13 @@ def _pid_file_state(path: Path) -> tuple[str, dict[str, int] | None]:
             isinstance(value.get(k), int) and not isinstance(value.get(k), bool)
             for k in ("pid", "port")) or value["pid"] <= 1 or not 0 < value["port"] < 65536:
         return "alive", None
-    return "alive", {"pid": value["pid"], "port": value["port"]}
+    info = {"pid": value["pid"], "port": value["port"]}
+    if START_KEY in value:          # the sink's own start stamp (absent before 0.2.0)
+        start = value[START_KEY]
+        if not isinstance(start, int) or isinstance(start, bool) or start < 0:
+            return "alive", None
+        info[START_KEY] = start
+    return "alive", info
 
 
 def remove_stale_pid_file(path: Path) -> bool:
@@ -434,9 +444,10 @@ def _remove_stale(path: Path) -> str:
         os.close(fd)
 
 
-def hold_pid_file(path: Path, port: int) -> int:
+def hold_pid_file(path: Path, port: int, start: int | None = None) -> int:
     """Create ``path`` for this process, exclusively and already locked, and
-    return its descriptor (keep it open while the sink runs). A fresh 0600 temp
+    return its descriptor (keep it open while the sink runs); ``start``, this
+    process's start stamp, is written beside the pid when given. A fresh 0600 temp
     file (``O_EXCL``) is locked and filled, then linked to ``path``, which fails
     if a file is there: so the pid file never exists unlocked. A stale one is
     replaced once (removed under the check lock, let go before the new file is
@@ -449,7 +460,10 @@ def hold_pid_file(path: Path, port: int) -> int:
     name a sink that was terminated left behind is removed here (one still open
     cannot be)."""
     private_dir(path.parent)
-    body = json.dumps({"pid": os.getpid(), "port": port}).encode() + b"\n"
+    fields: dict[str, int] = {"pid": os.getpid(), "port": port}
+    if start is not None:
+        fields[START_KEY] = start
+    body = json.dumps(fields).encode() + b"\n"
     windows = _windows_lock()
     if windows:
         _sweep_temp_names(path)

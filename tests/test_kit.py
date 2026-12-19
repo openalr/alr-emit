@@ -175,6 +175,8 @@ def test_only_uninstalls_home_help_names_purge(capsys):
     assert "the home to install into" in install_home and "--purge" not in shown["install"]
     uninstall_home = shown["uninstall"].split("--home DIR", 2)[2].split("--hermes-home", 1)[0]
     assert "--purge also looks there for the record file" in uninstall_home
+    # uninstall removes from a home; it does not install into one
+    assert "the home to remove from" in uninstall_home and "install into" not in uninstall_home
 
 
 def test_hook_hands_the_event_on(demo):

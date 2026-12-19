@@ -63,7 +63,7 @@ def docs_and_files(tmp_path):
     ]
     one = write_jsonl(private / "qzx-team-notes.jsonl", [first, hostile, cross, *extras])
     two = write_jsonl(private / SECOND_FILE,
-                      [duplicate, duplicate, bad_tag, "{not json qzx", "[]"])
+                      [duplicate, dict(duplicate, x_second_copy=True), bad_tag, "{not json qzx", "[]"])
     gone = private / "gone-qzx.jsonl"
     return [one, two, gone]
 

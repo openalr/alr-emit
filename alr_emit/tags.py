@@ -23,7 +23,9 @@ The union is deduplicated byte-wise (case-sensitive), and a reserved key
 SPEC 2.3) keeps one value: the higher layer's tag (within a layer, the
 later one) replaces the other, with a note. Every tag must match
 the spec pattern ``^[A-Za-z0-9:_.-]{1,128}$``; an invalid tag is dropped with
-one stderr note and never fails emission. Tags are free text and travel with
+one stderr note and never fails emission. A session file's added tag, and a tag the
+command below adds, also pass the journaled path's check (``tagmodel.check_tag``:
+a well-formed ``effort:``, no ``task_class:``). Tags are free text and travel with
 the record, so redact before publishing.
 
 Resolution happens at emission: a tag added mid-session lands on every LATER
@@ -71,6 +73,10 @@ _SPLIT = re.compile(r"[,\s]+")
 _SLASH_FORM = re.compile(r"/alr-tag(?:[ \t]+(.*))?")
 _PLAIN_FORM = re.compile(r"alr-tag:[ \t]*(.*)")
 CLEAR = "clear"
+# What the journaled path's check (``tagmodel.check_tag``) refuses beyond the pattern, in
+# alr's own words: the refusal names it, never the typed text.
+CHECK_WORDS = ("an effort: tag is effort:<PREFIX>-YY-C-NNNN, effort:<PREFIX>-YY-H-NNNN or "
+               "effort:overhead:<class>; task_class is a record field, not a tag")
 # Windows refuses to replace, delete or (briefly) open a file another handle
 # holds open without delete sharing; a reader holds a tag file for
 # microseconds, so such a PermissionError is retried this long.
@@ -170,13 +176,18 @@ def project_scoped_lines(numbered: list[tuple[int, str]], name: str) -> list[tup
     from .config import project_scoped_tag   # deferred: config imports the tag model
 
     kept = [(n, t) for n, t in numbered if project_scoped_tag(t)]
-    dropped = [n for n, t in numbered if not project_scoped_tag(t)]
-    if dropped:
-        _note_once(f"refusing {len(dropped)} tag{'s' if len(dropped) != 1 else ''} from "
-                   f"{name} (lines {', '.join(str(n) for n in dropped)}): a repository may "
-                   "set only project:, task:, client:, cost_center: and free tags",
-                   f"scoped:{name}:{dropped}")
+    note_out_of_scope([n for n, t in numbered if not project_scoped_tag(t)], name, "lines")
     return kept
+
+
+def note_out_of_scope(numbers: list[int], name: str, units: str) -> None:
+    """The one stderr note for a repository's tags it may not set (an ``effort:`` tag, say):
+    their count and ``units`` numbers in ``name``, never their text, once per process."""
+    if numbers:
+        _note_once(f"refusing {len(numbers)} tag{'s' if len(numbers) != 1 else ''} from "
+                   f"{name} ({units} {', '.join(str(n) for n in numbers)}): a repository may "
+                   "set only project:, task:, client:, cost_center: and free tags",
+                   f"scoped:{name}:{numbers}")
 
 
 def _sharing_retry(op: Callable[[], _T]) -> _T:
@@ -319,12 +330,16 @@ def project_file(cwd: str | os.PathLike[str] | None, env: Mapping[str, str]) -> 
 
 
 def _session_state(
-    path: Path | None, *, strict: bool = False
+    path: Path | None, *, strict: bool = False, checked: bool = False
 ) -> tuple[list[str], list[str]]:
     """(adds, removals) from a session file, later lines winning.
 
     ``strict`` (a read-modify-write) raises on a read error rather than
-    reading the file as empty and then overwriting it."""
+    reading the file as empty and then overwriting it. ``checked`` (a record's
+    tags) also drops an add the journaled path's check refuses
+    (``tagmodel.check_tag``: a malformed ``effort:``, a ``task_class:``), as an
+    invalid line is dropped; the session layer's migration reads it unchecked and
+    keeps its own list of what it drops."""
     adds: list[str] = []
     removals: list[str] = []
     if path is None:
@@ -340,7 +355,7 @@ def _session_state(
             if tag not in removals:
                 removals.append(tag)
         else:
-            if not valid_tag(line):
+            if not valid_tag(line) or (checked and tagmodel.check_tag(line) is not None):
                 bad.append(number)
                 continue
             removals = [t for t in removals if t != line]
@@ -382,7 +397,7 @@ def resolve_tags(
         path = session_file(harness, session_id, env)
         if path is None:
             _note(f"unsafe session id {session_id!r}; session tags ignored")
-    adds, removals = _session_state(path)
+    adds, removals = _session_state(path, checked=True)
     removed = set(removals)
     # The session file's adds go over the lower tags by the journaled path's
     # rule (``tagmodel.session_over``), so ``effort:`` holds one value here too.
@@ -463,6 +478,17 @@ def apply_command(
         return current, (
             f"refused: {refused_tokens(bad)} (allowed: A-Z a-z 0-9 : _ . - , "
             "1 to 128 characters; 'clear' is the clear command); tags unchanged"
+        )
+    # An added tag passes the journaled path's own check (``tagmodel.check_tag``, which
+    # ``/alr-tag add`` applies): a malformed effort: tag and a task_class: tag are refused.
+    # A removal is checked for its pattern only, as ``/alr-tag rm`` checks it.
+    held = [(i, tagmodel.check_tag(t)) for i, t in enumerate(tokens, 1) if not t.startswith("-")]
+    held = [(i, why) for i, why in held if why is not None]
+    if held:     # the codes, count and positions, never the typed text
+        codes = ", ".join(dict.fromkeys(why[0] for _, why in held))
+        return current, (
+            f"refused ({codes}): {refused_tokens([i for i, _ in held])} ({CHECK_WORDS}); "
+            "tags unchanged"
         )
     with _locked(path):
         adds, removals = _session_state(path, strict=True)

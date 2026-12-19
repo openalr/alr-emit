@@ -93,7 +93,8 @@ CARRIED_LIMITS = (
     "A local rate is a read-time figure only",
     "One organization price-book key at a time",
     "a multi-line `price_book_keys` array is not read",
-    "Nothing in this release transmits by `transmit` and `destination`",
+    "A routed `transmit` or `destination` is recorded and shown only: nothing sends by "
+    "`transmit`, and a project file's `destination` is never where `alr send` goes.",
     "The Hermes plugin resolves its record file once, when it loads",
     "`allow_log_dirs` is matched case-sensitively against the resolved path",
     "A comment that is exactly `t <N>` or `-t <N>` (one whole number) cannot be written "
@@ -117,6 +118,12 @@ CARRIED_LIMITS = (
     "If the event names the new tag (an add or a remove of it, on any key), the move's add of "
     "the new tag is so dated.",
 )
+
+# The one limit the manual rewrote when `alr send` shipped. The pre-release notes these tests
+# read still print the old wording (they are history), so they are exempt from it here; the
+# manual's own line is pinned above and by the guard below.
+REWRITTEN_SINCE_NOTES = "A routed `transmit` or `destination` is recorded and shown only"
+OLD_SEND_LIMIT = "- Nothing in this release transmits by `transmit` and `destination`"
 
 # Limits an earlier release listed that this release closed; none may come back.
 RETIRED_LIMITS = (
@@ -194,6 +201,16 @@ def test_the_retired_os_limit_is_the_text_a_release_printed():
     assert not any("macOS and Linux only" in line for line in RETIRED_LIMITS)
 
 
+def test_the_manual_does_not_say_nothing_transmits_by_destination():
+    """`alr send` posts to a destination, so "recorded and shown only" holds only for a routed
+    `transmit` or `destination`, and no line may say nothing in the release transmits by it."""
+    flat = _flat(README)
+    assert "transmits by" not in flat
+    assert "by these keys" not in flat
+    for at in [i for i in range(len(flat)) if flat.startswith("recorded and shown only", i)]:
+        assert "routed" in flat[max(0, at - 60):at], flat[max(0, at - 60):at + 40]
+
+
 def test_no_closed_limit_returns():
     section = _known_limitations()
     back = [line for line in RETIRED_LIMITS if line in section]
@@ -228,14 +245,16 @@ def _notes_limits() -> list[str]:
 def test_the_notes_known_limits_are_exactly_the_readme_known_limitations():
     readme = _bullets(README.split("\n## Known limitations\n", 1)[1].split("\n## ", 1)[0])
     notes = _notes_limits()
-    assert [b for b in readme if b not in notes] == []
-    assert [b for b in notes if b not in readme] == []
+    assert [b for b in readme
+            if b not in notes and not b.startswith("- " + REWRITTEN_SINCE_NOTES)] == []
+    assert [b for b in notes if b not in readme and not b.startswith(OLD_SEND_LIMIT)] == []
 
 
 @needs_notes
 def test_the_notes_carry_every_carried_limit_and_no_retired_one():
     notes = " ".join(_notes_limits())
-    assert [line for line in (*LIMITS, *CARRIED_LIMITS) if line not in notes] == []
+    assert [line for line in (*LIMITS, *CARRIED_LIMITS)
+            if line not in notes and not line.startswith(REWRITTEN_SINCE_NOTES)] == []
     assert [line for line in RETIRED_LIMITS if line in notes] == []
 
 

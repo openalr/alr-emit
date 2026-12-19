@@ -163,7 +163,7 @@ def test_problems_are_kept_with_their_counts_and_say_nothing_of_the_input(tmp_pa
     bad_tag = rec(tags=["project:secret zq731"], agent_id="agent-zq731", model="model-zq731")
     first = rec(alr_id="00000000-0000-4000-8000-00000000zq73", agent_id="agent-zq731",
                 model="model-zq731", tags=["project:proj-zq731"])
-    fixture = [bad_tag, first, first, "{not json", "[]"]
+    fixture = [bad_tag, first, dict(first, x_second_copy=True), "{not json", "[]"]
     path = write_jsonl(tmp_path / "bad-zq731.jsonl", fixture)
     raw = _raw_values(fixture)
     assert {"project:secret zq731", "secret zq731", "agent-zq731", "model-zq731",

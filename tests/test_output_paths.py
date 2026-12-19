@@ -84,6 +84,18 @@ KEPT = {
     ("viewer/cli.py", "cmd_check",
      ("{'schema': CHECK_SCHEMA, 'ok': not bad, **doc, 'hermes': hermes_doc, "
       "'config': config_doc}")): _CHECK_JSON,
+    # The four below are named like a path to the scan (a word of the name says "lines" or
+    # "where" or "shown") and are not one: each is a count, or text cleaned where it was made.
+    ("send.py", "_deliver", "tally.lines"):
+        "Tally.lines is the int count of lines sent (tally.lines += len(lines) in _send_batch)",
+    ("send.py", "_send_batch", "where"):
+        "set on the lines above from clean(lines[line - 1].where), or from the fixed text "
+        "'line N of the batch, outside it' with N an int: never a raw path",
+    ("send_plan.py", "dry_run", "lines"):
+        "the int count of lines the dry run would send (lines += len(sent) in the loop above)",
+    ("viewer/export.py", "report", "', '.join(shown)"):
+        "each item of shown is f'{n} {text}' with n an int count and text one of four fixed "
+        "phrases of the parts list just above: no path, no input text",
 }
 
 

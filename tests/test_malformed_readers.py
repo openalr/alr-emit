@@ -507,7 +507,8 @@ def test_a_valid_record_id_is_echoed_escaped_on_every_check_line(tmp_path, monke
                    "request_id": _FORGED + str(n)} for n in (3, 4)]
     path = tmp_path / "records.jsonl"
     path.write_bytes(b"".join(mc.dumps(doc) + b"\n"
-                              for doc in (flagged, twice, twice, *by_session)))
+                              for doc in (flagged, twice, {**twice, "x_second_copy": True},
+                                          *by_session)))
 
     code, out, err = run(["check", str(path)])
     _no_forged_line(out + err, "check")

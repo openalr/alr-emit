@@ -242,11 +242,19 @@ def read_lines(path: str | os.PathLike[str], *,
     the file cannot be opened or read; the caller decides what that means.
     ``exact`` is passed to ``parse_line``.
     """
+    for number, raw in raw_lines(path):
+        doc, reason = parse_line(raw, exact=exact)
+        if doc is None and reason is None:
+            continue
+        yield number, doc, reason
+
+
+def raw_lines(path: str | os.PathLike[str]) -> Iterator[tuple[int, bytes]]:
+    """``(line number, bytes)`` for each line of ``path``, split as ``read_lines``
+    splits it: on ``\\n`` only, the byte order mark at the very start skipped.
+    A trailing ``\\r`` is left for ``parse_line`` to drop. Raises ``OSError``."""
     with open(path, "rb") as fh:
         for number, raw in enumerate(fh, start=1):
             if number == 1 and raw.startswith(BOM):
                 raw = raw[len(BOM):]
-            doc, reason = parse_line(raw.rstrip(b"\n"), exact=exact)
-            if doc is None and reason is None:
-                continue
-            yield number, doc, reason
+            yield number, raw.rstrip(b"\n")

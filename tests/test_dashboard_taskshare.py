@@ -51,8 +51,8 @@ def _doc(tmp_path, docs):
 def test_the_document_is_version_5_and_carries_sh_alloc(tmp_path):
     path = write(tmp_path / "r.jsonl", two_tasks())
     doc = build_data([path], tz="utc", required_tags=[])
-    assert doc["data_version"] == DATA_VERSION == "9" == doc["header"]["data_version"]
-    assert 'var KNOWN_VERSION = "9";' in JS
+    assert doc["data_version"] == DATA_VERSION == "10" == doc["header"]["data_version"]
+    assert 'var KNOWN_VERSION = "10";' in JS
 
 
 def test_sh_alloc_marks_an_allocated_share_and_not_a_measured_one(tmp_path):

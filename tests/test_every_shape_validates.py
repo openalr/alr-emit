@@ -146,8 +146,10 @@ INVENTORY: tuple[Path_, ...] = (
           ("tests/test_alr_emit.py",)),
     # --------------------------------------------------- alr-session/0.1 events
     Path_("session.event", (SESSION,),
-          ("alr_emit/commands.py:_commit", "alr_emit/session.py:SessionStore.append_change"),
-          "/alr-tag set|add|rm|clear, /alr-ctl stop|start, /alr-ctl config task_class: the outbox",
+          ("alr_emit/commands.py:_commit", "alr_emit/session.py:SessionStore.append_change",
+           "alr_emit/commands.py:shell_tag", f"{_CLI}:_cmd_live_session"),
+          "/alr-tag set|add|rm|clear, /alr-ctl stop|start, /alr-ctl config task_class, and "
+          "alr tag --session <id> --from-now (cause shell): the outbox",
           ("tests/test_session_commands.py", "tests/test_grok_session_events.py")),
     Path_("session.flush", (SESSION,), ("alr_emit/commands.py:flush",),
           "the outbox events sent on to the record file",
@@ -172,6 +174,13 @@ INVENTORY: tuple[Path_, ...] = (
           ("alr_emit/syslog_send.py:run", "alr_emit/syslog_frame.py:build_message"),
           "alr syslog send: each line of a record file, byte for byte, as one RFC 5424 message",
           ("tests/test_syslog_send.py", "tests/test_syslog_delivery.py")),
+    # ---------------------------------------------------- the redacted export
+    Path_("export.redact", (RECORD, GRADE, COST, TAG, PLAN, ACCEPTANCE),
+          ("alr_emit/viewer/export_redact.py:_handler_tables",
+           "alr_emit/viewer/export_redact.py:redact_line"),
+          "alr export --redact: each usable line rewritten with its names as tokens, in "
+          "canonical form; the tables hold the document-shaped member handlers",
+          ("tests/test_alr_export_redact.py",)),
     # --------------------------------------------------------- purge rewrites
     Path_("purge.rewrite", (RECORD, GRADE, COST, TAG),
           ("alr_emit/purge.py:carry_out", "alr_emit/purge.py:_rewrite"),
@@ -655,6 +664,21 @@ def _case_session_commands(tmp_path, monkeypatch):
     return Written(tmp_path).add(ctx.store().changes_path, sink)
 
 
+@case("session.shell", covers=("session.event", "session.flush", "sink.write"), kinds=("alr-session/0.1",))
+def _case_session_shell(tmp_path, monkeypatch):
+    """A live session's tags changed from a shell: a session event with cause shell."""
+    monkeypatch.chdir(tmp_path)          # the shell's working directory: the session's own
+    ctx = _ctx(tmp_path)
+    assert commands.run("/alr-tag add team:web", ctx).records
+    _cli("tag", "--session", "s-1", "--from-now", "sprint-3", "-team:web", "--reason", "moved",
+         "--by", "ops")
+    shell = ctx.store().changes()[-1]
+    assert shell["cause"] == "shell" and shell["changed_by"] == "ops"
+    sink = _sink_path(tmp_path)
+    assert commands.flush(ctx, JsonlSink(sink)) == 2
+    return Written(tmp_path).add(ctx.store().changes_path, sink)
+
+
 @case("session.entry_points", covers=("session.entry_points", "session.event"), kinds=("alr-session/0.1",))
 def _case_session_entry_points(tmp_path, monkeypatch):
     written = Written(tmp_path)
@@ -771,6 +795,25 @@ def _case_syslog_send(tmp_path, monkeypatch):
     messages = _sink_path(tmp_path, "syslog-msg")
     messages.write_bytes(received)
     return Written(tmp_path).add(messages)
+
+
+# ----------------------------------------------------------- the redacted export
+
+@case("export.redact_all_kinds", covers=("export.redact",),
+      kinds=("alr/0.1", "alr-grade/0.1", "alr-tag/0.1", "alr-plan/0.1", "alr-acceptance/0.1"))
+def _case_export_redact(tmp_path, monkeypatch):
+    """alr export --redact over a mixed file: every redacted line is judged as the kind it was."""
+    sink = _mixed_sink(tmp_path, monkeypatch)
+    first = _read(sink)[0]["request_id"]
+    _cli("grade", first, "4", "--grader", "reviewer", "--file", str(sink))
+    _cli("tag", first, "project:alpha", "--by", "me", "--file", str(sink))
+    _plans_and_acceptances(tmp_path, sink)
+    key = tmp_path / "redact.key"
+    key.write_bytes(bytes(range(1, 33)))
+    redacted = _sink_path(tmp_path, "redacted")
+    _cli("export", "--redact", "--redact-key-file", str(key), "--out", str(redacted), str(sink))
+    assert len(_read(redacted)) == len(_read(sink))
+    return Written(tmp_path).add(redacted)
 
 
 # ------------------------------------------------------------ real captures
@@ -895,12 +938,13 @@ SINK_CALLS = frozenset({"sink", "record_sink", "append_line", "append_lines"})
 KNOWN_SCHEMAS = frozenset({RECORD, SESSION, GRADE, COST, TAG, PLAN, ACCEPTANCE,
                            "alr-tag-change/0.1"})
 # Local files the package keeps for itself: the price book, the reply journal, the session
-# state, the /alr-tag picker's last listing and the syslog send cursor. They are not records,
-# events or amendments, they are never sent to the record file and the spec freezes no schema
-# for them (the next test holds that).
+# state, the /alr-tag picker's last listing, the syslog send cursor, the `alr send` cursor and
+# the `alr export --state` offsets. They are not records, events or amendments, they are never
+# sent to the record file and the spec freezes no schema for them (the next test holds that).
 # Each is named as the code writes it (the session files carry the "openalr-" prefix).
 LOCAL_ONLY = frozenset({"alr-prices/0.1", "alr-replies/0.1", "openalr-session-state/0.1",
-                        "openalr-picks/0.1", "alr-syslog-cursor/0.1"})
+                        "openalr-picks/0.1", "alr-syslog-cursor/0.1", "alr-send-cursor/0.1",
+                        "alr-export-state/0.1"})
 # A schema name in the package's source: the whole word, so "openalr-picks/0.1" is that
 # name and never also the "alr-picks/0.1" inside it.
 _SCHEMA_NAME = re.compile(r"(?<![A-Za-z0-9-])(?:open)?alr(?:-[a-z]+)*/0\.1")

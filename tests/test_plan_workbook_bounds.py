@@ -28,7 +28,7 @@ HEADER = (f'<row r="1"><c r="{A}1" t="inlineStr"><is><t>task</t></is></c>'
           '<c r="B1" t="inlineStr"><is><t>budget_usd</t></is></c></row>')
 TASK = (f'<row r="2"><c r="{A}2" t="inlineStr"><is><t>P-1:a</t></is></c>'
         '<c r="B2" t="inlineStr"><is><t>5</t></is></c></row>')
-M = 30 * 1024 * 1024        # the second review's probe size: a 30 MiB part, a 31 KB zip
+M = 30 * 1024 * 1024        # the review probe size: a 30 MiB part, the zip a small fraction of it (deflate-build dependent)
 # The stated bound: every probe below peaks under this (it measured 552 MB to 1816 MB).
 PEAK_BOUND = 16 * 1024 * 1024
 
@@ -99,9 +99,11 @@ def test_many_elements_in_the_relationships_part_stay_small():
 
 
 def test_deep_nesting_in_the_sheet_stays_small():
-    raw = book(sh=f'<worksheet xmlns="{MAIN}"><sheetData>' + deep(M // 7)
-               + "</sheetData></worksheet>")
-    assert len(raw) < 64 * 1024
+    sheet_xml = (f'<worksheet xmlns="{MAIN}"><sheetData>' + deep(M // 7)
+                 + "</sheetData></worksheet>")
+    raw = book(sh=sheet_xml)
+    part_len = len(sheet_xml.encode())
+    assert len(raw) * 100 < part_len, (len(raw), part_len)
     got, peak = peak_of(raw)
     assert got == (f"the workbook part xl/worksheets/sheet1.xml nests its elements more "
                    f"than {wb.MAX_DEPTH} deep; it is not read")

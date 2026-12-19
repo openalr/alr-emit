@@ -111,7 +111,9 @@ def test_the_network_paragraphs_count_the_commands_they_name():
     for name in ("MANUAL.md", "kit/TRY.md"):
         text = _flat(name)
         assert "Two commands open a network connection" not in text, name
-        assert "Three commands can open a network connection" in text, name
+        assert "Three commands can open a network connection" not in text, name
+        assert "Four commands can open a network connection" in text, name
+        assert "`alr send` posts records to the ingest endpoint you configure" in text, name
         assert "`alr install hermes --yes` runs Hermes's own package manager" in text, name
 
 

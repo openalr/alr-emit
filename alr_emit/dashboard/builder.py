@@ -30,6 +30,7 @@ from alr_emit.paths import home_dir
 from alr_emit.record import TOKEN_KEYS
 from alr_emit.viewer import corpus as corpus_mod
 from alr_emit.viewer import ev as ev_mod
+from alr_emit.viewer import render as render_mod
 from alr_emit.viewer import summary as summary_mod
 from alr_emit.viewer import orgkeys
 from alr_emit.viewer.pricebook import (
@@ -50,7 +51,7 @@ from alr_emit.viewer.summary import (
     reported_sessions,
 )
 
-DATA_VERSION = "9"
+DATA_VERSION = "10"
 
 # SPEC reserved keys: a tag "key:value" is a first-class dimension. The keys, the
 # split and the ambiguity rule are the engine's (``resolve.reserved_tags``).
@@ -334,7 +335,8 @@ def build_data(paths: Iterable[str | os.PathLike[str]],
     parent_ids: list[Any] = []
     for key in RESERVED_KEYS:
         cols[RESERVED_PREFIX + key] = []
-    for key in ("finished_s", "turn_index", "turns", "wall_ms", "grade", "partial", "synthetic"):
+    for key in ("finished_s", "turn_index", "turns", "wall_ms", "grade", "partial", "synthetic",
+                "sub"):
         cols[key] = []
     for key in TOKEN_KEYS:
         cols["tok_" + key] = []
@@ -383,6 +385,8 @@ def build_data(paths: Iterable[str | os.PathLike[str]],
             cols[key].append(_guarded(unsafe, record, key, record.get(key), len(cols[key])))
         cols["partial"].append(1 if record.get("cost_is_partial") else 0)
         cols["synthetic"].append(1 if record.get("synthetic") else 0)
+        # alr turns' own verdict (render.is_sub): the page counts no turns of a sub row
+        cols["sub"].append(1 if render_mod.is_sub(corpus, record) else 0)
         grade = corpus.latest_grade.get(record["request_id"])
         cols["grade"].append(grade["grade"] if grade else None)
 

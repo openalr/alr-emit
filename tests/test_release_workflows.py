@@ -280,8 +280,36 @@ def test_every_action_in_the_pypi_workflow_is_pinned_as_in_the_dry_run():
     assert sorted(real) == sorted(dry)
 
 
-# the dry run as it stands at the release that added publish-pypi.yml; it does not move
-PUBLISH_SHA256 = "e9625df774fa65ae1120db9f492c10ab0dc169dcd2590771177c85a1c4a15cec"
+# the dry run as it stands at the release that dated its build from the commit; it does not move
+PUBLISH_SHA256 = "30c3cf81d3097f2eefe7ac39e449381b9cc3c35d1dcb4beb8e06117ed6935e91"
+
+# the step that dates a build: before `uv build`, SOURCE_DATE_EPOCH is the committer time of the
+# commit (for the release, the commit the tag names, never the annotated tag's own date), so the
+# same commit builds the same files whenever it is built
+EPOCH_STEP_PYPI = [
+    "      - name: Set the build date from the tag's commit time",
+    "        env:",
+    "          TAG: ${{ inputs.tag }}",
+    '        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct "refs/tags/$TAG^{commit}")" >> "$GITHUB_ENV"',
+]
+EPOCH_STEP_TESTPYPI = [
+    "      - name: Set the build date from the commit time",
+    '        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD)" >> "$GITHUB_ENV"',
+]
+
+
+def test_both_publish_workflows_date_the_build_from_the_commit_time_before_uv_build():
+    for name, step in ((PUBLISH_PYPI, EPOCH_STEP_PYPI), (PUBLISH, EPOCH_STEP_TESTPYPI)):
+        steps = _steps(name, "build")
+        at = [i for i, s in enumerate(steps) if s == step]
+        assert len(at) == 1, name
+        build = next(i for i, s in enumerate(steps) if s[0] == "      - name: Build the sdist and the wheel")
+        assert at[0] == build - 1, name
+        text = "\n".join(_lines(name))
+        assert text.count("SOURCE_DATE_EPOCH") == 1, name
+        assert "%ct" in text and "%at" not in text and "%cd" not in text, name
+    # the tag's own date is never the source: the commit it names is
+    assert "^{commit}" in EPOCH_STEP_PYPI[-1] and "refs/tags/$TAG" in EPOCH_STEP_PYPI[-1]
 
 
 def test_the_testpypi_workflow_is_unchanged():
@@ -312,10 +340,10 @@ def test_the_tag_input_never_reaches_a_shell_line():
     shell = _shell_lines(text)
     assert len(shell) > 20
     assert [ln for ln in shell if "${{" in ln or "inputs." in ln] == []
-    # the input is read in exactly these places: three env values and the checkout ref
+    # the input is read in exactly these places: four env values and the checkout ref
     assert [ln.strip() for ln in text.splitlines() if "inputs." in ln] == [
         "TAG: ${{ inputs.tag }}", "ref: refs/tags/${{ inputs.tag }}",
-        "TAG: ${{ inputs.tag }}", "TAG: ${{ inputs.tag }}"]
+        "TAG: ${{ inputs.tag }}", "TAG: ${{ inputs.tag }}", "TAG: ${{ inputs.tag }}"]
     # and the reader sees an interpolation planted on a run line or inside a block
     for planted in ("      - run: echo ${{ inputs.tag }}\n",
                     "      - run: |\n          true\n          echo \"${{ inputs.tag }}\"\n"):
@@ -391,7 +419,9 @@ def test_the_pypi_build_steps_are_the_dry_runs_plus_the_named_checks():
         steps = _steps(name, "build")
         start = next(i for i, s in enumerate(steps) if s[0].startswith("      - uses: actions/checkout@"))
         assert steps[-1][0] == "      - name: Upload the distributions for the publish job", name
-        return [ln for s in steps[start:] for ln in s]
+        # the date step differs by design (the tag's commit, the checked-out commit): pinned above
+        return [ln for s in steps[start:] if s[0] != EPOCH_STEP_PYPI[0] and s[0] != EPOCH_STEP_TESTPYPI[0]
+                for ln in s]
 
     dry, real = from_checkout(PUBLISH), from_checkout(PUBLISH_PYPI)
     ops = difflib.SequenceMatcher(None, dry, real, autojunk=False).get_opcodes()
@@ -568,6 +598,24 @@ def test_a_manual_run_runs_only_the_named_leg_with_the_full_legs_steps():
         if name not in ("full", "leg"):
             assert "workflow_dispatch'" not in job.get("if", "") or job["if"].startswith("!("), name
             assert "inputs." not in texts[name], name
+
+
+def test_the_windows_python_310_leg_alone_gets_240_minutes_and_the_rest_150():
+    jobs = _tree("ci.yml")["jobs"]
+    for name in ("full", "leg"):
+        expr = jobs[name]["timeout-minutes"]
+        m = re.fullmatch(r"\$\{\{ (.*) \}\}", expr)
+        assert m, (name, expr)
+        # the same and/or the workflow language reads, evaluated for every leg
+        py = m.group(1).replace("&&", " and ").replace("||", " or ")
+        got = {}
+        for system in SYSTEMS:
+            for python in PYTHONS:
+                got[system, python] = eval(  # noqa: S307  (the repository's own workflow text)
+                    py.replace("matrix.python-version", "pv").replace("matrix.os", "os"),
+                    {"__builtins__": {}}, {"os": system, "pv": python})
+        assert got == {(s, p): 240 if (s, p) == ("windows-latest", "3.10") else 150
+                       for s in SYSTEMS for p in PYTHONS}, name
 
 
 def test_branch_pull_request_and_main_behaviour_is_unchanged():

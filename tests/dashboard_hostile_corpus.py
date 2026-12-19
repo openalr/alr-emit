@@ -117,7 +117,7 @@ def refused_docs() -> list:
     docs.append("{not json " + ATTACKS["script_close"] + ATTACKS["img"])
     docs.append({"alr_schema": "x-hq<script>/1.0", "note": ATTACKS["img"]})
     twice = rec(request_id="hq-req-twice", alr_id="hq-alr-twice" + ATTACKS["script"])
-    docs += [twice, twice]
+    docs += [twice, dict(twice, x_second_copy=True)]   # two different records, one id
     return docs
 
 

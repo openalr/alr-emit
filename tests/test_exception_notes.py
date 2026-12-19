@@ -671,6 +671,11 @@ OWN_SENTENCES = frozenset({
     # "sink lock busy" sentence): plan_cli hands each on in a UsageError or a
     # Refusal, shown by refusal_text.
     "PlanInputUnsupported", "SinkLockTimeout",
+    # otel.SettingsRefused (its CheckBusy too) and otel_ctl._NotSignalled: alr otel's own sentences
+    # (fixed text, paths, pids; never the token or a settings value). The start
+    # timeout and stop hand each on in a SettingsRefused or the line they return,
+    # which cmd_otel prints cleaned or hands on in a Refusal.
+    "SettingsRefused", "_NotSignalled", "CheckBusy",
     # viewer/pricesig.SignatureError: a price book's signature refusal, handed on in
     # an UpdateRefused, which the prices commands hand on in a Refusal.
     "SignatureError",
@@ -683,6 +688,10 @@ OWN_SENTENCES = frozenset({
     # viewer/local_rates.LocalRatesError: the local rates reader's and writer's own
     # sentences, handed on in a Refusal by alr prices local.
     "LocalRatesError",
+    # viewer/export_redact.RedactionFailed: alr export --redact's own fixed phrase for
+    # a line it cannot write redacted (with the reader's own reason), handed on in a
+    # Refused, shown by refusal_text.
+    "RedactionFailed",
 })
 
 # The KEPT sites, (file, function, the classes caught): each says why it is not
@@ -746,6 +755,11 @@ KEPT = {
         "the tag the user typed on that same command line, already checked by check_move); "
         "exception_detail would show only the class, so the user would not learn why; "
         "shown by refusal_text",
+    ("viewer/cli.py", "_cmd_live_session", ("MoveRefused",)):
+        "commands.MoveRefused is alr's own refusal of the shell's live-session tag change "
+        "(its stable code and a sentence of fixed text and the harness and session ids: "
+        "unsafe_session, no_session_state); exception_detail would show only the class, so "
+        "the user would not learn why; shown by refusal_text",
     ("viewer/cli.py", "_config_refusal", ()):
         "the shell tag's config_error: the file through exception_detail, then ConfigError's "
         "own sentence (the reason, as the harness refusal gives it; alr composes it, "

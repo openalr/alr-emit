@@ -258,7 +258,7 @@ def test_problems_are_named(tmp_path):
     dup = rec()
     bad = dict(rec(), finished_at="yesterday")
     path = write_jsonl(tmp_path / "r.jsonl", [
-        good, "{not json", "[1, 2]", {"hello": 1}, bad, dup, dup,
+        good, "{not json", "[1, 2]", {"hello": 1}, bad, dup, dict(dup, outcome="error"),
         {"alr_schema": "something-else/9"},
     ])
     corpus = load([path])
@@ -605,8 +605,24 @@ FORBIDDEN_CALLS = {"import_module", "__import__", "system", "popen", "spawnl", "
                    "execv", "execl", "startfile"}
 
 
-# The ONE module allowed to use the network: ``alr prices update``.
-NETWORK_EXEMPT = "alr_emit/viewer/prices_update.py"
+# The modules allowed to use the network, each with the network modules it may
+# import: ``alr prices update`` (the fetch), ``alr send`` (posts records to the
+# ingest endpoint the user configures; ssl for its verifying context), and the
+# clock that bounds every socket operation of an HTTPS exchange (``https_clock``,
+# lifted out of the fetch). ``alr send`` imports its module only when it sends
+# (test_send_guard).
+# http.client is urllib.request's own HTTP layer: the clock subclasses its HTTPS
+# connection to bound every socket operation by the deadline, and the fetch
+# refuses its HTTPException. socket is there only for that connection's address
+# walk (the stdlib connect's, each attempt timed by the clock).
+NETWORK_EXEMPT = {
+    "alr_emit/viewer/prices_update.py": {"urllib.request", "http.client"},
+    "alr_emit/https_clock.py": {"urllib.request", "http.client", "socket"},
+    "alr_emit/send.py": {"urllib.request", "http.client", "ssl"},
+}
+# The one module that names anything of ``socket``, and the only names it uses:
+# the lookup, the stream type and the socket constructor.
+SOCKET_NAMES = {"alr_emit/https_clock.py": {"getaddrinfo", "SOCK_STREAM", "socket"}}
 
 # The ONE module allowed to start a process: ``alr install hermes`` and
 # ``alr check`` run Hermes's own CLI (``hermes plugins enable``, the gateway
@@ -638,29 +654,42 @@ SOCKET_EXEMPT = {("alr_emit/syslog_transport.py", "socket"),
                  ("alr_emit/syslog_transport.py", "ssl")}
 
 
-def test_only_the_price_update_module_may_use_the_network():
-    exempt = PACKAGE_ROOT / NETWORK_EXEMPT
-    tree = ast.parse(exempt.read_text(encoding="utf-8"))
+def _imported(tree) -> set[str]:
     imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    imported |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    return imported | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+
+
+@pytest.mark.parametrize("module", sorted(NETWORK_EXEMPT))
+def test_each_network_module_uses_only_its_own_network_imports(module):
+    tree = ast.parse((PACKAGE_ROOT / module).read_text(encoding="utf-8"))
+    imported = _imported(tree)
     assert {"urllib.request"} <= imported
-    # even there: no processes, no dynamic imports, and no sockets beyond the fetch's
-    # own connect. http.client is urllib.request's own HTTP layer: the module subclasses
-    # its HTTPS connection to bound every socket operation by the fetch deadline, and
-    # refuses its HTTPException. socket is there only for that connection's address
-    # walk (the stdlib connect's, each attempt timed by the clock): the module names
-    # nothing of it but the lookup, the stream type and the socket constructor.
-    assert not {m for m in imported if _is_network(m) and m not in ("urllib.request",
-                                                                     "http.client",
-                                                                     "socket")}
+    # no processes, no dynamic imports, and no network module beyond its own list
+    assert {m for m in imported if _is_network(m)} <= NETWORK_EXEMPT[module]
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
                 and n.module == "socket"]
     socket_names = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
                     and isinstance(n.value, ast.Name) and n.value.id == "socket"}
-    assert socket_names == {"getaddrinfo", "SOCK_STREAM", "socket"}
+    assert socket_names == SOCKET_NAMES.get(module, set())
+    # the pin above sees only ``socket.<name>``; these two close the other ways to
+    # reach the module: an alias (``import socket as x``) and a bare use of the name
+    # (``_sk = socket``, ``getattr(socket, ...)``)
+    assert not [a for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names
+                if a.name == "socket" and a.asname is not None]
+    bases = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute)
+             and isinstance(n.value, ast.Name) and n.value.id == "socket"
+             and n.attr in socket_names}
+    assert not [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "socket"
+                and id(n) not in bases]
     calls = {getattr(n.func, "id", None) or getattr(n.func, "attr", None)
              for n in ast.walk(tree) if isinstance(n, ast.Call)}
     assert not calls & FORBIDDEN_CALLS
+
+
+def test_the_price_update_fetch_reaches_sockets_only_through_the_clock():
+    tree = ast.parse((PACKAGE_ROOT / "alr_emit/viewer/prices_update.py").read_text(encoding="utf-8"))
+    assert "alr_emit.https_clock" in _imported(tree)
+    assert "socket" not in _imported(tree)
 
 
 def test_the_syslog_transport_uses_only_sockets_and_tls():
@@ -683,7 +712,7 @@ def test_url_parsing_is_not_networking():
 def test_no_module_in_the_package_imports_networking():
     offenders = []
     for path in sorted((PACKAGE_ROOT / "alr_emit").rglob("*.py")):
-        if path.relative_to(PACKAGE_ROOT).as_posix() == NETWORK_EXEMPT:
+        if path.relative_to(PACKAGE_ROOT).as_posix() in NETWORK_EXEMPT:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):

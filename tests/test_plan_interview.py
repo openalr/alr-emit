@@ -108,6 +108,18 @@ def test_the_only_alr_commands_are_the_template_show_new_and_revise(harness):
         assert writer not in flat
 
 
+@pytest.mark.parametrize("harness", HARNESSES)
+def test_the_interview_says_who_the_plan_is_issued_as_before_it_asks_to_issue(harness):
+    flat = " ".join(pi.body(harness).split())
+    says = flat.index("First tell the developer who alr will issue it as")
+    asks = flat.index("On a yes, for a new plan run")
+    assert says < asks
+    between = flat[says:asks]
+    # the two sources alr reads, in its order, and the way to name someone else
+    assert between.index("`--by`") < between.index("ALR_PRINCIPAL")
+    assert "ask for their name and add `--by NAME`" in between
+
+
 def test_the_menu_tool_is_named_per_harness_and_grok_asks_numbered_questions():
     claude = " ".join(pi.body("claude-code").split())
     hermes = " ".join(pi.body("hermes").split())

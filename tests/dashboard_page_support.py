@@ -394,7 +394,7 @@ SAFE_TAGS = {"main", "h1", "h2", "h3", "dl", "dt", "dd", "p", "table", "tr", "th
              "nav", "ol",
              # the header's top line, and the light/dark button's sun and moon icons
              "header", "circle", "path"}
-SAFE_CLASSES = {"", "meta", "note", "num", "bad", "fatal", "panel", "panels", "overview", "periodbar",
+SAFE_CLASSES = {"", "meta", "note", "num", "nowrap", "bad", "fatal", "panel", "panels", "overview", "periodbar",
                 "controls", "field", "filters", "picker", "pickerbody",
                 "tz", "trust", "chart", "axis", "label", "bar-metered", "bar-api", "tablewrap", "title-prefix",
                 # the contents' nav

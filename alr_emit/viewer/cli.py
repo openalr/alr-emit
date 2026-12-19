@@ -16,6 +16,8 @@ Subcommands:
     alr tag REQUEST|last TAG [--remove] [--session [--turns N[-M]]] [--reason TEXT] [--by NAME]
     alr tag REQUEST|last --move OLD NEW --reason TEXT [--session [--turns N[-M]] [--from-now]]
                                     (past turns only, unless --from-now)
+    alr tag --session SESSION --from-now TAG... [-TAG...] --reason TEXT [--by NAME]
+                                    (a live session's tags from its next turn; no past record)
     alr check [FILES...] [--home DIR] [--hermes-home DIR] [--json]
     alr projects check [--projects FILE] [--json] [FILES...]
     alr plan new|revise --project P --basis B --from FILE.json|FILE.csv|FILE.toml|FILE.xlsx
@@ -30,7 +32,18 @@ Subcommands:
     alr install HARNESS [--yes] [--home DIR] [--hermes-home DIR] [--wheel FILE]
     alr uninstall HARNESS [--yes] [--purge] [--home DIR] [--hermes-home DIR]
     alr hook HARNESS [ARGS...]      (what an installed hook runs)
+    alr export [FILES...] [--out FILE] [--since T] [--until T] [--project P]
+               [--redact [--redact-key-file FILE]]
+    alr export --state FILE [FILES...]
+                                    (the usable documents as their own lines; --state
+                                    prints every complete line added since the last run,
+                                    unchanged; exit 3 when a file no longer fits the state)
     alr syslog send --to tcp://HOST:PORT|tls://HOST:PORT [--dry-run] [FILES...]
+    alr send [FILES...] [--destination URL] [--ca-file FILE] [--no-gzip] [--dry-run]
+                                    (posts the new lines to the ingest endpoint you
+                                    configure, over https; the token comes from
+                                    $ALR_SEND_TOKEN or <alr home>/send.token, never
+                                    from the command line)
     alr prices show [--price-book FILE]
                                     (the book in use, its source: bundled, stored or
                                     --price-book, and its signing key's id)
@@ -50,8 +63,10 @@ contributes its ``*.jsonl`` files.
 
 Nothing here opens a network connection, except ``alr prices update``,
 which fetches a newer price book when you ask it to (``viewer.prices_update``),
-and ``alr syslog send``, which sends records already on disk to the receiver
-you name (``syslog_send``). ``alr check`` probes a running ``alr otel-sink`` on
+``alr syslog send``, which sends records already on disk to the receiver
+you name (``syslog_send``), and ``alr send``, which posts them to the ingest
+endpoint you configure, only when you run it (``send``; ``send_plan`` alone
+for ``--dry-run``). ``alr check`` probes a running ``alr otel-sink`` on
 the loopback interface only, when ``alr otel-env`` wrote its settings file
 (``otel_probe``).
 """
@@ -1165,12 +1180,68 @@ def move_lines(move: Move, old: str, new: str) -> list[str]:
     return lines
 
 
+def is_live_session_form(args: argparse.Namespace) -> bool:
+    """``alr tag --session <id> --from-now <tag>... [-<tag>...]``: the form that changes a
+    live session's tags in force (``--session`` and ``--from-now``, no ``--move``). Every
+    other ``alr tag`` writes tag lines on past records, as before."""
+    return (getattr(args, "command", None) == "tag" and bool(args.session)
+            and bool(args.from_now) and args.move is None)
+
+
+def live_session_words(words: Sequence[str], arity: dict[str, int]) -> list[str]:
+    """The words after ``alr tag`` that are not its options, IN THE ORDER TYPED: the
+    session id, then each ``<tag>`` and ``-<tag>`` (argparse would hand a ``-<tag>`` back
+    out of order). ``arity`` maps each option of ``alr tag`` to how many values it takes;
+    a long option may be abbreviated as argparse allows, or carry ``=value``. After
+    ``--`` every word is a tag. A word that starts with ``--`` and is no option of the
+    command is refused (a mistyped option is never read as a tag to remove)."""
+    out: list[str] = []
+    i = 0
+    while i < len(words):
+        word = words[i]
+        if word == "--":
+            out += words[i + 1:]
+            break
+        if word.startswith("--"):
+            name = word.split("=", 1)[0]
+            found = [o for o in arity if o == name] or \
+                [o for o in arity if o.startswith("--") and o.startswith(name)]
+            if len(found) != 1:
+                raise Refusal(f"unknown option {word.split('=', 1)[0]!r} (a tag to remove "
+                              "is -TAG, or put it after --); nothing was written")
+            i += 1 + (arity[found[0]] if "=" not in word else 0)
+            continue
+        out.append(word)
+        i += 1
+    return out
+
+
+def _tag_parser(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
+    """The ``alr tag`` subcommand's parser inside ``alr``'s."""
+    sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
+    return sub.choices["tag"]
+
+
+def _option_arity(parser: argparse.ArgumentParser) -> dict[str, int]:
+    """Each option string of ``parser`` and how many values it takes."""
+    arity = {}
+    for action in parser._actions:
+        n = action.nargs
+        count = 1 if n is None else n if isinstance(n, int) else 1
+        for name in action.option_strings:
+            arity[name] = count
+    return arity
+
+
 @_sink_busy()
 def cmd_tag(args: argparse.Namespace, out: TextIO) -> int:
     if args.turns is not None and not args.session:
         raise Refusal("--turns names turns of a session: add --session; nothing was written")
+    if is_live_session_form(args):
+        return _cmd_live_session(args, out)
     if args.from_now and args.move is None:
-        raise Refusal("--from-now goes with --move; nothing was written")
+        raise Refusal("--from-now goes with --move (or with --session alone, to change a "
+                      "live session's tags in force); nothing was written")
     who = _tagger(args.by)
     if args.move is not None:
         return _cmd_move(args, who, out)
@@ -1182,10 +1253,12 @@ def cmd_tag(args: argparse.Namespace, out: TextIO) -> int:
     _require_records(sink)
     action = "remove" if args.remove else "add"
     turns = parse_turns(args.turns) if args.turns is not None else None
-    warnings = [] if args.remove else _value_warnings(args, args.tag, turns)
     with _record_file_lock(sink):
+        # ONE read of the record file, under its lock: the checks judge the lines the tag
+        # lines are written after, so a plan or a tag another writer appends first is seen.
         corpus = load([sink.path])
         targets, _key = tag_targets(corpus, args.request, session=args.session, turns=turns)
+        warnings = [] if args.remove else _value_warnings(corpus, targets, args.tag)
         if args.remove:
             missing = [t.label for t in targets if not _carries(corpus, t, args.tag)]
             if missing:
@@ -1240,12 +1313,13 @@ def _checked_config_values() -> dict[str, Any]:
         raise _config_refusal(exc) from None
 
 
-def _value_warnings(args: argparse.Namespace, new: str,
-                    turns: tuple[int, int] | None, old: str | None = None) -> list[str]:
+def _value_warnings(corpus: Corpus, targets: Sequence[TagTarget], new: str,
+                    old: str | None = None) -> list[str]:
     """The ``tag_checks`` of ``new`` for a tag the shell adds (a plain ``alr tag``, a move
     that does not touch a session's tags in force), as ``/alr-tag add`` checks it: a
     ``(warning: ...; accepted)`` line each, or a refusal (nothing written) where the
-    provisioned config sets ``tag_checks = "refuse"``.
+    provisioned config sets ``tag_checks = "refuse"``. ``corpus`` is the caller's one read
+    of the record file (its plans included) and ``targets`` what the tag goes on.
     A ``task:`` is judged against the one ``project:`` every targeted turn carries; with none
     or several nothing is judged. A new ``project:`` re-judges the ``task:`` each targeted turn
     already carries against the new project's issued plan (a project with no issued plan is
@@ -1254,10 +1328,6 @@ def _value_warnings(args: argparse.Namespace, new: str,
     from alr_emit.config import TAG_CHECKS_REFUSE
     from alr_emit.viewer import plan_cli
 
-    sink = JsonlSink(args.file)
-    _require_records(sink)
-    corpus = load([sink.path])
-    targets, _key = tag_targets(corpus, args.request, session=args.session, turns=turns)
     projects = set()
     turn_tags: set[tuple[str, ...]] = set()
     for t in targets:
@@ -1270,10 +1340,8 @@ def _value_warnings(args: argparse.Namespace, new: str,
         projects.add(frozenset(tag for tag in every if tag.startswith("project:")))
     carried = sorted(projects.pop()) if len(projects) == 1 else []
     values = _checked_config_values()
-    try:
-        held = plan_cli.Held(plan_cli.read_plan_documents([sink.path], refuse_unreadable=False))
-    except Exception:  # noqa: BLE001 - an unreadable record file: no plan is used
-        held = None
+    # The plans the same read holds (the corpus keeps the valid ones, as plan show reads them).
+    held = plan_cli.Held(list(corpus.plans))
 
     def tasks_of(project: str) -> set[str] | None:
         found = commands._plan_tasks(held, project)
@@ -1297,6 +1365,77 @@ def _value_warnings(args: argparse.Namespace, new: str,
     return [f"(warning: {what}; accepted)" for _code, what in found]
 
 
+def _live_tagger(given: str | None) -> str:
+    """Who changes a live session's tags: ``--by``, else ``$ALR_TAGGER``, else the user
+    name, as every ``alr tag`` resolves it; refused, never a traceback, when none is."""
+    try:
+        who = _tagger(given)
+    except (KeyError, OSError, ImportError):     # no user database (a container)
+        who = ""
+    if not (who or "").strip():
+        raise Refusal("--from-now needs --by NAME (who changes the tags; or set "
+                      "$ALR_TAGGER); nothing was written")
+    return who
+
+
+def _cmd_live_session(args: argparse.Namespace, out: TextIO) -> int:
+    """``alr tag --session <id> --from-now <tag>... [-<tag>...] --reason TEXT [--by NAME]``:
+    the session's tags in force change from its next turn (``commands.shell_tag``); no
+    past record is written. The session is found in the session store, which names its
+    harness."""
+    from alr_emit import commands
+    from alr_emit.config import ConfigError
+
+    if args.remove:
+        raise Refusal("--from-now removes a tag written as -TAG: give no --remove; "
+                      "nothing was written")
+    if args.turns is not None:
+        raise Refusal("--from-now changes the tags from the session's next turn: give no "
+                      "--turns (to retag past turns, use --move without --from-now); "
+                      "nothing was written")
+    tags = list(getattr(args, "live_tags", None) or ([args.tag] if args.tag is not None else []))
+    if not tags:
+        raise Refusal("--from-now needs the tags to change: TAG to add, -TAG to remove; "
+                      "nothing was written")
+    if not (args.reason or "").strip():
+        raise Refusal("--from-now needs --reason TEXT (why the tags change); nothing was "
+                      "written")
+    who = _live_tagger(args.by)
+    try:
+        found = commands.session_harnesses(args.request)
+    except commands.MoveRefused as exc:
+        raise Refusal(f"{exc.code}: {exc.detail}; nothing was written") from None
+    if not found:
+        raise Refusal(f"unknown_session: no session {_echo_id(args.request)} in this "
+                      "machine's session state; nothing was written")
+    if len(found) > 1:
+        raise Refusal(f"ambiguous_session: session {_echo_id(args.request)} is a session of "
+                      f"{', '.join(found)}; nothing was written")
+    try:
+        cwd: str | None = os.getcwd()
+    except OSError:
+        cwd = None
+    ctx = commands.Context(harness=found[0], session_id=args.request, who=who, cwd=cwd)
+    try:
+        result = commands.shell_tag(ctx, tags, reason=args.reason, file=args.file)
+    except commands.MoveRefused as exc:
+        raise Refusal(f"{exc.code}: {exc.detail}; nothing was written") from None
+    except ConfigError as exc:
+        raise _config_refusal(exc) from None
+    except ValueError as exc:      # an unreadable session state file names itself
+        raise Refusal(f"session state unreadable ({exception_detail(exc)}); nothing was "
+                      "written") from None
+    if result.refused is not None:
+        # /alr-tag's own refusal (its code and sentence), worded as the shell's refusals end.
+        detail = result.text.split("): ", 1)[-1].removesuffix("; nothing changed")
+        raise Refusal(f"{result.refused}: {detail}; nothing was written")
+    said = result.text.removeprefix("alr tags: ").split("\n")
+    out.write(clean(f"{found[0]} session {args.request}: {said[0]}") + "\n")
+    for line in said[1:]:                 # the (warning: ...; accepted) lines
+        out.write(clean(line) + "\n")
+    return 0
+
+
 def _cmd_move(args: argparse.Namespace, who: str, out: TextIO) -> int:
     old, new = args.move
     if args.tag is not None:
@@ -1306,7 +1445,11 @@ def _cmd_move(args: argparse.Namespace, who: str, out: TextIO) -> int:
     check_move(old, new, args.reason)
     turns = parse_turns(args.turns) if args.turns is not None else None
     if not args.from_now:
-        warnings = _value_warnings(args, new, turns, old)
+        sink = JsonlSink(args.file)
+        _require_records(sink)
+        corpus = load([sink.path])
+        targets, _key = tag_targets(corpus, args.request, session=args.session, turns=turns)
+        warnings = _value_warnings(corpus, targets, new, old)
         move = write_move(args.file, args.request, old, new, reason=args.reason, by=who,
                           session=args.session, turns=turns)
         for line in move_lines(move, old, new):
@@ -1787,6 +1930,9 @@ def check_doc(corpus: Corpus) -> dict[str, Any]:
         "tag_events": len(corpus.tag_events),
         "other_schemas": dict(sorted(corpus.other.items())),
         "problems": [str(p) for p in corpus.problems],
+        # An alr_id repeated as exact copies, read as one record: a warning, never a problem.
+        "collapsed_repeats": [{"alr_id": a, "places": list(places)}
+                              for a, places in sorted(corpus.collapsed.items())],
         "ignored_supersedes": [{"alr_id": a, "reason": r}
                                for a, r in sorted(corpus.ignored_links.items())],
         "ambiguous_cost_corrections": [{"correction_id": c, "reason": r}
@@ -1828,6 +1974,9 @@ def _check_lines(doc: dict[str, Any]) -> list[str]:
     out += [f"{count} documents of another schema: {schema}"
             for schema, count in sorted(doc["other_schemas"].items())]
     out += [f"problem: {p}" for p in doc["problems"]]
+    out += [f"warning: alr_id {_echo_id(c['alr_id'])} repeated {len(c['places'])} times as exact "
+            f"copies ({', '.join(c['places'])}); read as one record"
+            for c in doc["collapsed_repeats"]]
     # Every value taken from a file is echoed in its safe form (an id by
     # jsonl.escaped_id, any other value by jsonl.escaped).
     out += [f"ignored supersedes link on {_echo_id(i['alr_id'])}: {i['reason']}"
@@ -2145,6 +2294,45 @@ def cmd_syslog_send(args: argparse.Namespace, out: TextIO) -> int:
         raise Refusal(refusal_message(exc)) from exc
 
 
+def cmd_send(args: argparse.Namespace, out: TextIO) -> int:
+    # Imported here, never at module level: no hook or emit path reaches either,
+    # and the network half (``send``) only when the command sends.
+    from alr_emit import send_plan
+
+    try:
+        plan = send_plan.prepare(args)
+        if args.dry_run:
+            return send_plan.dry_run(plan, out)
+        from alr_emit import send
+
+        return send.run(plan, out)
+    except send_plan.Refused as exc:
+        raise Refusal(refusal_message(exc)) from exc
+
+
+def _quiet_error(parser: argparse.ArgumentParser):
+    """``parser.error`` that never repeats what was typed (``alr send``: an argument
+    may be a secret typed in the wrong place)."""
+    def error(message: str):
+        from alr_emit.send_plan import UNKNOWN_ARGUMENT
+
+        parser.print_usage(sys.stderr)
+        print(UNKNOWN_ARGUMENT, file=sys.stderr)
+        raise SystemExit(2)
+    return error
+
+
+def cmd_export(args: argparse.Namespace, out: TextIO) -> int:
+    from alr_emit.viewer import export
+
+    if args.redact_key_file and not args.redact:
+        raise Refusal("--redact-key-file needs --redact; nothing was written")
+    try:
+        return export.run(args, out)
+    except export.Refused as exc:
+        raise Refusal(refusal_message(exc)) from exc
+
+
 def cmd_hook(args: argparse.Namespace, out: TextIO) -> int:
     from alr_emit import kit
 
@@ -2173,8 +2361,12 @@ def cmd_otel_sink(args: argparse.Namespace, out: TextIO) -> int:
     if getattr(args, "pid_file", False):    # started by alr otel start: own the pid file
         import signal
 
+        from alr_emit import otel_ctl
+
         try:
-            held = otel.hold_pid_file(otel.pid_path(), port)
+            # its own start stamp beside its pid: alr otel stop ends only this process
+            held = otel.hold_pid_file(otel.pid_path(), port,
+                                      start=otel_ctl.process_start(os.getpid()))
         except (ValueError, OSError) as exc:
             server.server_close()
             raise Refusal(f"the sink cannot start ({exception_detail(exc)})") from exc
@@ -2298,6 +2490,19 @@ class ArgumentParser(argparse.ArgumentParser):
         super().__init__(*args, **kwargs)
 
 
+# ``alr otel stop --help``: what stop does when several settings files use one sink.
+OTEL_DESCRIPTIONS = {
+    "stop": ("Removes the settings alr otel start set in one settings file, where you have not "
+             "changed them, and detaches that file from the sink: the --home one, or "
+             "$CLAUDE_CONFIG_DIR/settings.json when that is set. With no other settings file "
+             "attached, it also stops the sink, as before. When alr otel start also set up "
+             "other settings files for this sink (each under its own CLAUDE_CONFIG_DIR), the "
+             "sink keeps running for them, and stop names them; run alr otel stop with each "
+             "one's CLAUDE_CONFIG_DIR to detach it, and the last one stops the sink. "
+             "alr otel status lists the attached files."),
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = ArgumentParser(
         prog="alr", description="Read OpenALR record files on this machine.")
@@ -2392,10 +2597,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--file", metavar="FILE", help="record file (default: the emitters' file)")
     p.set_defaults(func=cmd_grade)
 
-    p = sub.add_parser("tag", help="add (or --remove, --move) a tag on a request after the fact")
+    p = sub.add_parser("tag", help="add (or --remove, --move) a tag on a request after the fact; "
+                                   "with --session and --from-now, change a live session's "
+                                   "tags from its next turn")
     p.add_argument("request", help="request id, record id, a unique prefix, or 'last'; "
-                                   "with --session, a session id or 'last'")
-    p.add_argument("tag", nargs="?", help=f"one tag, matching {TAG_PATTERN} (not with --move)")
+                                   "with --session, a session id or 'last'; with --session "
+                                   "--from-now, a session id this machine's session state holds")
+    p.add_argument("tag", nargs="?", help=(f"one tag, matching {TAG_PATTERN} (not with --move); "
+                                           "with --session --from-now (no --move): one or "
+                                           "more, TAG to add and -TAG to remove, applied in "
+                                           "order as /alr-tag add and rm apply them"))
     p.add_argument("--remove", action="store_true", help="remove the tag instead")
     p.add_argument("--move", nargs=2, metavar=("OLD", "NEW"),
                    help=("move a tag on turns already done: for each target a remove of OLD "
@@ -2415,8 +2626,11 @@ def build_parser() -> argparse.ArgumentParser:
                          "(each is that turn's record)"))
     p.add_argument("--from-now", action="store_true",
                    help=("with --move and --session: also change the session's tags in force "
-                         "from its next turn (a session event); without it they stay"))
-    p.add_argument("--reason", help="why (required with --move)")
+                         "from its next turn (a session event); without it they stay. With "
+                         "--session and no --move: change a live session's tags in force "
+                         "from its next turn and write no past record (one session event, "
+                         "cause shell; /alr-tag undo reverts it); needs --reason"))
+    p.add_argument("--reason", help="why (required with --move, and with --session --from-now)")
     p.add_argument("--by", help="who tags (default: $ALR_TAGGER, else your user name)")
     p.add_argument("--file", metavar="FILE", help="record file (default: the emitters' file)")
     p.set_defaults(func=cmd_tag)
@@ -2429,7 +2643,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("harness", help=("claude-code, grok (Grok Build), hermes, or claude-sdk "
                                         "(the Anthropic SDK)"))
         p.add_argument("--yes", action="store_true", help="apply these changes")
-        home_help = ("the home to install into: where the harness reads its settings "
+        home_help = (f"the home to {'remove from' if name == 'uninstall' else 'install into'}: "
+                     "where the harness reads its settings "
                      "(default: the OS user home, %%USERPROFILE%% on Windows)")
         if name == "uninstall":
             # --purge is an uninstall flag only: install's help does not name it
@@ -2478,15 +2693,45 @@ def build_parser() -> argparse.ArgumentParser:
     for name, helptext in (
             ("start", "run the sink in the background and set Claude Code's telemetry "
                       "settings for it in your user settings file"),
-            ("stop", "stop that sink and remove the settings alr set, where unchanged"),
-            ("status", "the sink, each setting and what overrides it; read-only")):
-        q = otel_sub.add_parser(name, help=helptext)
+            ("stop", "remove the settings alr set in your user settings file, where "
+                     "unchanged, and stop that sink once no other settings file uses it"),
+            ("status", "the sink, the settings files it serves, each setting and what "
+                       "overrides it; read-only")):
+        q = otel_sub.add_parser(name, help=helptext, description=OTEL_DESCRIPTIONS.get(name))
         q.add_argument("--home", metavar="DIR",
                        help=("the home whose Claude Code settings to use, as alr install's "
-                             "(default: the OS user home)"))
+                             "(default: the OS user home); it also switches to that home's "
+                             "own state directory (its own sink, token and record), so homes "
+                             "on different state directories never share a sink"))
         if name == "start":
             q.add_argument("--port", type=int, default=4318, help="the sink's port (default: 4318)")
         q.set_defaults(func=cmd_otel)
+
+    p = sub.add_parser("export", help="write the usable record documents to one stream, "
+                                      "optionally filtered or redacted")
+    p.add_argument("files", nargs="*", metavar="FILE",
+                   help="record files or directories (default: the emitters' file)")
+    p.add_argument("--out", metavar="FILE",
+                   help="file to write, mode 0600 (default: standard output)")
+    p.add_argument("--since", metavar="TIME",
+                   help="only records finished at or after this RFC 3339 time (with an offset)")
+    p.add_argument("--until", metavar="TIME",
+                   help="only records finished before this RFC 3339 time (with an offset)")
+    p.add_argument("--project", metavar="P",
+                   help="only records whose project: tag, as resolved, is P (and the plans "
+                        "and acceptances of P)")
+    p.add_argument("--redact", action="store_true",
+                   help="replace tag values, ids, names and free text with keyed hashes, "
+                        "write each line in RFC 8785 form (a random key per run)")
+    p.add_argument("--redact-key-file", metavar="FILE",
+                   help="with --redact: derive the hashes from this file's content, so the "
+                        "same inputs redact the same way in every run (at least 16 random "
+                        "bytes; keep it private)")
+    p.add_argument("--state", metavar="FILE",
+                   help="print every complete line after the offset FILE holds, byte for "
+                        "byte (usable or not), then move the offset (no --out, filter or "
+                        "--redact)")
+    p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("syslog", help="forward records already on disk to a syslog receiver")
     syslog = p.add_subparsers(dest="syslog_command", required=True)
@@ -2504,6 +2749,34 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--dry-run", action="store_true",
                    help="print the frames to stdout; no network, no cursor")
     q.set_defaults(func=cmd_syslog_send)
+
+    p = sub.add_parser(
+        "send", help="post the new record lines to the ingest endpoint you configure, over "
+                     "https (uses the network)",
+        description=(
+            "Post every complete line added since the last send, byte for byte, to "
+            "DESTINATION/v1/records over https, in batches of at most 1,000 lines and "
+            "1 MiB. The destination is --destination, else the destination key from "
+            "ALR_DESTINATION or your user config (never a project file). The token is "
+            "ALR_SEND_TOKEN, else <alr home>/send.token (yours, mode 0600); there is no "
+            "option for it. TLS always verifies. Exit status: 0 sent or nothing new; 1 "
+            "refused here; 2 usage; 4 the token was refused (401, 403); 5 a reply that "
+            "breaks the protocol; 6 the service refused a batch; 7 gave up after retries."))
+    p.add_argument("files", nargs="*", metavar="FILE",
+                   help="record files or directories (default: the emitters' file)")
+    p.add_argument("--destination", metavar="URL",
+                   help="the ingest service's https URL, such as https://ingest.example.com "
+                        "(default: the destination config key)")
+    p.add_argument("--ca-file", metavar="FILE",
+                   help="trust this CA bundle instead of the system store")
+    p.add_argument("--no-gzip", action="store_true",
+                   help="send the batches uncompressed")
+    p.add_argument("--dry-run", action="store_true",
+                   help="print the batches a send would make now, from where this "
+                        "destination's cursor stopped (read only); no network, no token, "
+                        "nothing written")
+    p.error = _quiet_error(p)
+    p.set_defaults(func=cmd_send)
 
     p = sub.add_parser(
         "prices", help="the price book used for estimates, and your local rates",
@@ -2656,6 +2929,19 @@ def main(argv: Sequence[str] | None = None, out: TextIO | None = None) -> int:
         # ``alr tag REQUEST --session -- TAG``: before Python 3.12 the separator is left
         # over with the TAG; it ends the options, as it does on 3.12 and later.
         leftover = extra[1:] if args.command == "tag" and extra[:1] == ["--"] else extra
+        if is_live_session_form(args):
+            # ``alr tag --session <id> --from-now <tag>... [-<tag>...]``: the session and
+            # its tags, read again from the words typed so the tags keep their order.
+            words = list(sys.argv[1:] if argv is None else argv)
+            try:
+                found = live_session_words(words[words.index("tag") + 1:],
+                                           _option_arity(_tag_parser(parser)))
+                if not found:
+                    raise Refusal("name the SESSION whose tags change; nothing was written")
+            except Refusal as exc:
+                print(f"alr: {refusal_text(exc)}", file=sys.stderr)
+                return 1
+            args.request, args.live_tags, extra = found[0], found[1:], []
         if extra:
             if args.command == "tag" and getattr(args, "tag", "") is None \
                     and len(leftover) == 1 \
@@ -2665,6 +2951,9 @@ def main(argv: Sequence[str] | None = None, out: TextIO | None = None) -> int:
                 args.tag = leftover[0]
             elif hasattr(args, "files") and not any(e.startswith("-") for e in extra):
                 args.files = list(args.files or []) + extra
+            elif args.command == "send":
+                # never repeated: a token typed as an option must not reach the screen
+                _quiet_error(parser)("")
             else:
                 parser.error(f"unrecognized arguments: {' '.join(extra)}")
         try:

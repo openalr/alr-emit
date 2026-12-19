@@ -282,7 +282,17 @@ def lower_layers(cfg: Config, ctx: Context) -> tm.Layers:
     A repository's tags keep only project-scoped ones (``project_scoped_tag``),
     from ``.alr-tags`` as from its config file."""
     env = os.environ if ctx.env is None else ctx.env
-    project = _valid_lower(cfg.project_tags, "project config")
+    # The project config's default_tags that fail the tag pattern were dropped at load:
+    # named by their place in the file's list, as the refused ones below are.
+    project = list(cfg.project_tags)
+    if cfg.project_tags_invalid:
+        message = rc01a.rejected_note(cfg.project_tags_invalid, "project config", "entry")
+        rc01a._note_once(message, message)
+    # The project config's default_tags a repository may not set were dropped at load (an
+    # effort: tag, say): named by entry number in one note, as .alr-tags lines are.
+    refused = cfg.project_tags_refused
+    rc01a.note_out_of_scope(refused, "project config default_tags",
+                            "entry" if len(refused) == 1 else "entries")
     proj = rc01a.project_file(ctx.cwd, env)
     if proj is not None and cfg.values.get("repo_settings") != "off":
         kept = rc01a.project_scoped_lines(rc01a.project_lines(proj), proj.name)
@@ -765,23 +775,48 @@ def _tag(live: _Live, ctx: Context, rest: str) -> Result:
             new = {"set": tm.set_, "add": tm.add, "rm": tm.rm}[verb](layer, live.lower, args)
         else:
             # rc-0.1a alias, one release: 'a b' = add, '-a' = rm.
-            new = layer
-            for tok in tokens:
-                if tok.startswith("-") and len(tok) > 1:
-                    new = tm.rm(new, live.lower, [tok[1:]])
-                else:
-                    new = tm.add(new, live.lower, [tok])
+            new = mixed_layer(layer, live.lower, tokens)
             alias_command = "; ".join(f"rm {t[1:]}" if t.startswith("-") and len(t) > 1
                                       else f"add {t}" for t in tokens)
             note = ("\n(note: '/alr-tag <tags>' is deprecated; use "
                     "'/alr-tag add <tags>' or '/alr-tag rm <tag>')")
     except tm.TagRefused as exc:
-        if exc.code == "invalid_tag":     # the count and positions, never the typed text
-            typed = args if verb in ("set", "add", "rm") else tokens
-            return _refuse("alr tags", exc.code,
-                           f"{rc01a.refused_tokens(_invalid_positions(typed, verb))} "
-                           "(allowed: A-Z a-z 0-9 : _ . -, 1 to 128 characters)", constant=True)
-        return _refuse("alr tags", exc.code, exc.detail)
+        return _tag_refused(exc, args if verb in ("set", "add", "rm") else tokens, verb)
+    return _apply_change(live, ctx, new, command=alias_command or " ".join(tokens),
+                         checked=verb != "undo", extra=extra, note=note)
+
+
+def mixed_layer(layer: tm.SessionLayer, lower: tm.Layers,
+                tokens: Sequence[str]) -> tm.SessionLayer:
+    """The session layer after ``tokens`` in the order typed: ``-<tag>`` (or ``-<key>:``)
+    is ``/alr-tag rm`` of it, any other token ``/alr-tag add``. The one reading of a mixed
+    list: the deprecated bare ``/alr-tag a -b`` and the shell's ``alr tag --session <id>
+    --from-now a -b``. Raises ``tm.TagRefused`` as ``add`` and ``rm`` do."""
+    new = layer
+    for tok in tokens:
+        if tok.startswith("-") and len(tok) > 1:
+            new = tm.rm(new, lower, [tok[1:]])
+        else:
+            new = tm.add(new, lower, [tok])
+    return new
+
+
+def _tag_refused(exc: tm.TagRefused, typed: list[str], verb: str) -> Result:
+    """A tag operation's refusal; an invalid tag by count and position, never its text."""
+    if exc.code == "invalid_tag":
+        return _refuse("alr tags", exc.code,
+                       f"{rc01a.refused_tokens(_invalid_positions(typed, verb))} "
+                       "(allowed: A-Z a-z 0-9 : _ . -, 1 to 128 characters)", constant=True)
+    return _refuse("alr tags", exc.code, exc.detail)
+
+
+def _apply_change(live: _Live, ctx: Context, new: tm.SessionLayer, *, command: str,
+                  checked: bool = True, extra: dict[str, Any] | None = None, note: str = "",
+                  cause: str = "command", reason: str | None = None) -> Result:
+    """Commit the session layer ``new`` (computed by ``/alr-tag`` or the shell's
+    ``--from-now`` form): unchanged when the tags in force stay the same, the
+    reserved-key value checks (``checked``) as ``tag_checks`` says, then ONE session
+    event with ``cause`` and ``reason``. The caller holds the session lock."""
     before, after = live.tags(), live.tags(new)
     if _same(before, after):
         return Result(f"alr tags: unchanged ({_shown(before, clean)}){note}",
@@ -793,14 +828,14 @@ def _tag(live: _Live, ctx: Context, rest: str) -> Result:
     # provisioned config sets tag_checks = "refuse". An undo is not checked: it
     # restores tags the session already held, so it is never refused for them.
     refuse = live.cfg.values.get("tag_checks") == TAG_CHECKS_REFUSE
-    checks = [] if verb == "undo" else _reserved_value_checks(live, ctx, before, after)
+    checks = _reserved_value_checks(live, ctx, before, after) if checked else []
     for code, what in checks:
         if refuse:
             return _refuse("alr tags", code, what, constant=True)
         warn += f"\n(warning: {what}; accepted)"
         jwarn += f"\n(warning: {what}; accepted)"
-    command = alias_command or " ".join(tokens)
-    record = _commit(live, ctx, command=command, new_layer=new, extra=extra)
+    record = _commit(live, ctx, command=command, cause=cause, reason=reason, new_layer=new,
+                     extra=extra)
     # The tags in force before the change and the tags in force after it
     # (not the difference: a diff said "(none)" while another tag was set).
     return Result(f"alr tags: {_shown(before, clean)} → {_shown(after, clean)} "
@@ -1599,6 +1634,92 @@ def move_session(ctx: Context, old: str, new: str, *, reason: str, by: str,
         record = _commit(live, ctx, command=command or f"move {old} {new}", reason=reason,
                          new_layer=layer, extra={MOVE_FIELD: move.move_id})
     return move, record, before, live.tags(), warnings
+
+
+SHELL_CAUSE = "shell"   # a session event a shell wrote (``alr tag --session --from-now``)
+
+
+def _unsafe_session_reason(session_id: str) -> str:
+    """Why ``rc01a.safe_session_id`` refuses ``session_id``, as a plain clause. The id
+    itself is never echoed (it may hold control characters)."""
+    if session_id == "":
+        return "it is empty"
+    if any(c < " " or c == "\x7f" or "\x80" <= c <= "\x9f" for c in session_id):
+        return "it holds a control character"
+    if any(c.isspace() for c in session_id):
+        return "it holds whitespace"
+    if len(session_id) > 128:
+        return "it is longer than 128 characters"
+    if "/" in session_id or "\\" in session_id or ".." in session_id:
+        return "it holds a path separator or '..'"
+    if rc01a.SESSION_ID_PATTERN.fullmatch(session_id) is None:
+        return "it holds a character other than letters, digits, '.', '_' and '-'"
+    if session_id.endswith("."):
+        return "it ends in a dot"
+    if session_id.split(".", 1)[0].upper() in rc01a.WINDOWS_DEVICE_NAMES:
+        return "it is a reserved device name, such as CON or NUL"
+    return "it is not a usable file name"
+
+
+def _has_entry(parent: Path, name: str) -> bool:
+    """``parent`` holds an entry named exactly ``name``: the names as listed, compared as
+    strings, so a case-insensitive file system never matches an id typed in another case."""
+    try:
+        return name in os.listdir(parent)
+    except OSError:
+        return False
+
+
+def session_harnesses(session_id: str, env: Mapping[str, str] | None = None) -> list[str]:
+    """The harnesses whose session state here holds ``session_id`` (its ``state.json``),
+    sorted: read from the session store, never the record file, so a session that has
+    written no record yet is found. The session directory must be named exactly
+    ``session_id`` (an id differing only in case is not that session). An id that cannot
+    name a directory raises ``MoveRefused`` (``unsafe_session``), naming why."""
+    from .paths import state_root
+
+    if not rc01a.safe_session_id(session_id):
+        raise MoveRefused("unsafe_session", "the session id cannot name a session ("
+                          f"{_unsafe_session_reason(session_id)})")
+    root = state_root(os.environ if env is None else env) / "sessions"
+    try:
+        names = sorted(p.name for p in root.iterdir() if p.is_dir())
+    except OSError:              # no session store at all: no session is known
+        return []
+    return [h for h in names if rc01a.safe_session_id(h)
+            and _has_entry(root / h, session_id)
+            and (root / h / session_id / "state.json").is_file()]
+
+
+def shell_tag(ctx: Context, tokens: Sequence[str], *, reason: str,
+              file: str | os.PathLike[str] | None) -> Result:
+    """``alr tag --session <id> --from-now <tag>... [-<tag>...]``: change a live session's
+    tags in force from its next turn, from a shell. ``tokens`` read as ``mixed_layer``
+    reads them; the checks are ``/alr-tag``'s (``_apply_change``), and the change is ONE
+    session event with ``cause`` ``shell``, ``reason`` and ``changed_by`` (``ctx.who``).
+    No past record is written. The locks are a ``--move --from-now``'s, in its order: the
+    record file's (when the file exists), then the session's, so a turn that starts at
+    the same moment carries the change only when it takes the session lock after it.
+    Raises ``MoveRefused`` (``no_session_state``) when the session has no state here."""
+    store = ctx.store()
+    if not store.state_path.exists():
+        raise MoveRefused("no_session_state",
+                          f"{ctx.harness} session {ctx.session_id} has no state here, so "
+                          "its tags in force cannot change")
+    from .sink import JsonlSink
+    from .viewer.cli import _record_file_lock
+
+    sink = JsonlSink(file)
+    # No record file yet (a session that has written none): no lock file is made for it.
+    outer = _record_file_lock(sink) if sink.path.exists() else contextlib.nullcontext()
+    with outer, store.locked():
+        live = _open(ctx)
+        try:
+            new = mixed_layer(live.layer, live.lower, tokens)
+        except tm.TagRefused as exc:
+            return _tag_refused(exc, list(tokens), "")
+        return _apply_change(live, ctx, new, command=" ".join(tokens), cause=SHELL_CAUSE,
+                             reason=reason)
 
 
 def _move(live: _Live, ctx: Context, rest: str) -> Result:

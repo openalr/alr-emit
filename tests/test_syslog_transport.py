@@ -495,7 +495,7 @@ def test_the_load_open_itself_refuses_a_link_where_os_has_no_o_nofollow(tmp_path
     has no O_NOFOLLOW the open refuses the link (paths.no_follow), as the flag does on
     POSIX, and what it points at is never opened."""
     cursor, _victim, opened = _linked_cursor(tmp_path, monkeypatch)
-    monkeypatch.setattr(ss.Cursor, "_prepare", lambda self: None)
+    monkeypatch.setattr(ss.Cursor, "_prepare", lambda self, make=True: None)
     with pytest.raises(ss.Refused, match="cannot be opened"):
         cursor.load()
     assert str(cursor.path) not in opened

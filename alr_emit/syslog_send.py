@@ -16,10 +16,8 @@ content of a record.
 from __future__ import annotations
 
 import argparse
-import contextlib
 import hashlib
 import ipaddress
-import json
 import os
 import sys
 from collections.abc import Callable, Iterator
@@ -28,27 +26,22 @@ from pathlib import Path
 from typing import Any, TextIO
 from urllib.parse import urlsplit
 
+from alr_emit import offsets
 from alr_emit import syslog_frame as frame
 from alr_emit.display import clean, exception_detail, refusal_text
-from alr_emit.paths import no_follow
-from alr_emit.sink import SinkLockTimeout, exclusive_lock
+from alr_emit.offsets import HEAD_BYTES, TAIL_BYTES, Refused
+from alr_emit.offsets import entry as _entry
 from alr_emit.tags import _emit_home
 
 SCHEMES = ("tcp", "tls")
 MAX_REPORTED_LINES = 20          # file:line notes printed per run; the count is exact
 CURSOR_SCHEMA = "alr-syslog-cursor/0.1"
-HEAD_BYTES = 256                 # how much of a file's start identifies it, with its inode
-TAIL_BYTES = 4096                # how much just before the cursor must still be the same
 BATCH_FRAMES = 256               # a checkpoint after at most this many frames ...
 BATCH_BYTES = 1 << 20            # ... or this many bytes, whichever comes first
 
 
 TLS_MIN_PYTHON = (3, 11)         # a send over tls:// needs this Python or later
 OPENSSL_WARN_BELOW = (3, 0)      # alr check warns when the linked OpenSSL is older
-
-
-class Refused(Exception):
-    """A request the command will not carry out (printed, exit status 1)."""
 
 
 def _python_version() -> tuple[int, int]:
@@ -275,178 +268,32 @@ def _dry_run(paths: list[Path], facility: int, hostname: str | None,
     return 1 if tally.bad else 0
 
 
-class Cursor:
+class Cursor(offsets.Cursor):
     """Where a send to one target stopped, per file.
 
     One small JSON file under ``<OpenALR home>/syslog/``, named by a
-    hash of the target. Per file it keeps the identity (device, inode and a
-    hash of the file's first bytes) and the byte offset just after the last
-    line passed at a confirmed checkpoint. It is replaced atomically (temp
-    file and rename), and no step follows a symbolic link.
+    hash of the target (the file and its rules are ``offsets.Cursor``).
     """
 
     def __init__(self, target: Target) -> None:
         self.target = target
-        self.dir = _emit_home(os.environ) / "syslog"
+        directory = _emit_home(os.environ) / "syslog"
         name = hashlib.sha256(target.url.encode("utf-8")).hexdigest()[:32]
-        self.path = self.dir / f"{name}.json"
-        self.lock_path = self.dir / f"{name}.lock"
-        self.files: dict[str, dict[str, Any]] = {}
-
-    def _prepare(self) -> None:
-        if self.dir.is_symlink():
-            raise Refused(f"{self.dir} is a symbolic link; refusing to keep a cursor there")
-        self.dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for path in (self.path, self.lock_path):
-            if path.is_symlink():
-                raise Refused(f"{path} is a symbolic link; refusing to follow it")
-
-    @contextlib.contextmanager
-    def exclusive(self) -> Iterator[None]:
-        """Hold the target's lock: one send to a target at a time."""
-        self._prepare()
-        try:
-            with exclusive_lock(self.lock_path, timeout=0):
-                yield
-        except SinkLockTimeout:
-            raise Refused(f"another alr syslog send to {self.target.url} is already running") \
-                from None
-
-    def load(self) -> None:
-        """Read the saved cursor (none yet is fine), else Refused."""
-        self._prepare()
-        try:
-            fd = os.open(self.path, os.O_RDONLY | no_follow(self.path))
-        except FileNotFoundError:
-            self.files = {}
-            return
-        except OSError as exc:
-            raise Refused(f"cursor {self.path} cannot be opened: {exc.strerror or exception_detail(exc)}") from None
-        try:
-            with os.fdopen(fd, "rb") as fh:
-                doc = json.loads(fh.read().decode("utf-8"))
-            if doc.get("schema") != CURSOR_SCHEMA or doc.get("target") != self.target.url:
-                raise ValueError("not this target's cursor")
-            files = doc["files"]
-            for entry in files.values():
-                if not all(isinstance(entry.get(k), v) for k, v in (
-                        ("dev", int), ("ino", int), ("offset", int), ("head_len", int),
-                        ("head_sha256", str))) or entry["offset"] < 0:
-                    raise ValueError("bad entry")
-                # an entry written before the tail check existed has no tail: it is
-                # resent from the start (see _resume_point), never resumed unchecked
-                if "tail_len" in entry and not (
-                        isinstance(entry["tail_len"], int)
-                        and isinstance(entry.get("tail_sha256"), str)
-                        and 0 <= entry["tail_len"] <= min(entry["offset"], TAIL_BYTES)):
-                    raise ValueError("bad entry")
-        except (ValueError, AttributeError, TypeError, OSError):
-            raise Refused(f"cursor {self.path} is unreadable; remove it to send from the "
-                          "start again") from None
-        self.files = files
-
-    def save(self, files: dict[str, dict[str, Any]], durable: bool = False) -> None:
-        """Write ``files`` as the cursor, atomically; OSError or Refused on failure."""
-        self._prepare()
-        doc = {"schema": CURSOR_SCHEMA, "target": self.target.url, "files": files}
-        data = (json.dumps(doc, sort_keys=True, indent=1) + "\n").encode("utf-8")
-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-        fd, tmp = -1, ""
-        for attempt in range(100):
-            tmp = f"{self.path}.{os.getpid()}.{attempt}.tmp"
-            try:
-                fd = os.open(tmp, flags, 0o600)
-                break
-            except FileExistsError:
-                continue
-        if fd < 0:
-            raise OSError("cannot create a temporary cursor file")
-        try:
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(data)
-                fh.flush()
-                if durable:
-                    os.fsync(fh.fileno())
-            os.replace(tmp, self.path)
-        except BaseException:
-            with contextlib.suppress(OSError):
-                os.unlink(tmp)
-            raise
-        self.files = files
-
-    def sync(self) -> None:
-        """Make what was saved durable (called once, when the run ends)."""
-        if not self.files:
-            return
-        with contextlib.suppress(OSError):
-            fd = os.open(self.path, os.O_RDONLY | no_follow(self.path))
-            try:
-                os.fsync(fd)
-            finally:
-                os.close(fd)
+        super().__init__(directory / f"{name}.json", directory / f"{name}.lock",
+                         CURSOR_SCHEMA, target.url, own_dir=True,
+                         busy_text=f"another alr syslog send to {target.url} is already running",
+                         reset_hint="remove it to send from the start again")
 
 
-def _entry(st: os.stat_result, head: bytes, item: Item) -> dict[str, Any]:
-    """The cursor entry for a file read up to just after ``item``.
-
-    Besides the file's identity it keeps a hash of the bytes just before the
-    offset (up to TAIL_BYTES, ending in the line terminator), so a file
-    rewritten in place, even one that keeps its start, is not resumed from
-    the middle of a line.
-    """
-    kept = head[:min(len(head), item.end)]
-    return {"dev": st.st_dev, "ino": st.st_ino, "offset": item.end, "head_len": len(kept),
-            "head_sha256": hashlib.sha256(kept).hexdigest(), "tail_len": len(item.tail),
-            "tail_sha256": hashlib.sha256(item.tail).hexdigest()}
-
-
-def _line_number_at(fh, offset: int) -> int:
-    """The number of the line that starts at byte ``offset``."""
-    fh.seek(0)
-    count, left = 1, offset
-    while left > 0:
-        chunk = fh.read(min(1 << 20, left))
-        if not chunk:
-            break
-        count += chunk.count(b"\n")
-        left -= len(chunk)
-    return count
-
-
-def _tail_matches(fh, entry: dict[str, Any]) -> bool:
-    """Whether the bytes just before the cursor's offset are still the ones sent.
-
-    They must end in a line terminator (the offset is a line's end) and hash
-    to the saved value. An entry without a tail cannot be checked: no match.
-    """
-    offset, size = entry["offset"], entry.get("tail_len")
-    if size is None:
-        return False
-    if offset == 0:
-        return size == 0
-    fh.seek(offset - size)
-    tail = fh.read(size)
-    return (len(tail) == size and tail.endswith(b"\n")
-            and hashlib.sha256(tail).hexdigest() == entry["tail_sha256"])
-
-
-def _resume_point(fh, st: os.stat_result, entry: dict[str, Any] | None,
+def _resume_point(fh, st: os.stat_result, saved: dict[str, Any] | None,
                   path: Path, err: TextIO) -> tuple[int, int]:
     """(byte offset, line number) to read from: the cursor's, or 0 with a warning."""
-    if entry is None:
-        return 0, 1
-    fh.seek(0)
-    head = fh.read(entry["head_len"])
-    same = (entry["dev"] == st.st_dev and entry["ino"] == st.st_ino
-            and st.st_size >= entry["offset"] and len(head) == entry["head_len"]
-            and hashlib.sha256(head).hexdigest() == entry["head_sha256"]
-            and _tail_matches(fh, entry))
-    if not same:
+    verdict = offsets.resume_point(fh, st, saved)
+    if verdict.kind == offsets.MISMATCH:
         print(f"alr: {clean(path)}: file replaced or shorter than when last sent, or rewritten "
               "before where the last send stopped; sending it again from the start",
               file=err)
-        return 0, 1
-    return entry["offset"], _line_number_at(fh, entry["offset"])
+    return verdict.offset, verdict.line_no
 
 
 def _warn_if_clear_text_leaves_the_host(target: Target, conn: Any, err: TextIO) -> None:

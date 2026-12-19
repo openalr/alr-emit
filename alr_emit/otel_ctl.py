@@ -18,6 +18,8 @@ starts the sink as a child process and probes it (``otel_probe``).
 
 from __future__ import annotations
 
+import contextlib
+import ctypes
 import json
 import os
 import stat
@@ -212,18 +214,56 @@ def unmerge(value: Mapping[str, Any], owned: Mapping[str, str],
     return new, removed, left, restored
 
 
-# The ownership record: {settings file path: {key: the value alr wrote}}, and
-# under PRIOR {settings file path: {key: the user's own value alr replaced}}
-# (no settings path is named PRIOR: each ends in SETTINGS_FILE), and under
-# CREATED the settings files alr made (stop removes one its removal empties).
+# The ownership record, one entry per settings file (a "home") attached to this
+# state directory's sink: {"version": 2, "homes": {settings file path: {OWNED:
+# {key: the value alr wrote}, PRIOR: {key: the user's own value alr replaced},
+# CREATED: whether alr made the file}}}. An entry exists from the settings
+# file's ``start`` to its ``stop``, even when alr set no key there (the user
+# already had all four values): the sink stops only when the last entry goes.
+#
+# Version 1 (0.1.x) was keyed by settings path too: {path: {key: value}, "prior":
+# {path: {key: value}}, "created": [path, ...]}. It is read as one entry per path
+# it names (in practice one), and written back as version 2 at the next change.
 OWNED_FILE = "settings-owned.json"
+RECORD_VERSION = 2
+VERSION = "version"
+HOMES = "homes"
+OWNED = "owned"
 PRIOR = "prior"
 CREATED = "created"
+# The lock every change of the record (and the sink start or stop it goes with)
+# is made under: the record's read, change and atomic write are one step, so two
+# alr otel commands never lose each other's entry. A command waits up to
+# RECORD_WAIT_S for it.
+RECORD_LOCK = "settings-owned.lock"
+RECORD_WAIT_S = 30.0
 
 
 def owned_path(env: Mapping[str, str]) -> Path:
     """``<state>/otel/settings-owned.json``, beside the sink's token."""
     return otel.token_path(env).parent / OWNED_FILE
+
+
+@contextlib.contextmanager
+def record_lock(env: Mapping[str, str]):
+    """Hold the record's lock (``<state>/otel/settings-owned.lock``, the package's
+    ``exclusive_lock``) for the block; a lock still held after RECORD_WAIT_S raises
+    ``SettingsRefused`` without running it."""
+    from .sink import SinkLockTimeout, exclusive_lock
+
+    otel.refuse_linked_chain(env)
+    lock = owned_path(env).with_name(RECORD_LOCK)
+    otel.private_dir(lock.parent)
+    held = exclusive_lock(lock, timeout=RECORD_WAIT_S)
+    try:
+        held.__enter__()
+    except SinkLockTimeout:
+        raise SettingsRefused(f"another alr otel command has held {lock} for "
+                              f"{RECORD_WAIT_S:g} s; nothing was changed (try again)") from None
+    try:
+        yield
+    finally:
+        held.__exit__(None, None, None)
 
 
 def _keyed(value: Any, *, strings: bool) -> bool:
@@ -233,8 +273,8 @@ def _keyed(value: Any, *, strings: bool) -> bool:
         for key, val in value.items())
 
 
-def _record_entry(name: Any, value: Any) -> bool:
-    """One top-level entry of the ownership record, in the shape alr writes."""
+def _v1_entry(name: Any, value: Any) -> bool:
+    """One top-level entry of a version 1 record, in the shape 0.1.x wrote."""
     if name == PRIOR:
         return isinstance(value, dict) and all(
             isinstance(k, str) and _keyed(v, strings=False) for k, v in value.items())
@@ -243,86 +283,93 @@ def _record_entry(name: Any, value: Any) -> bool:
     return isinstance(name, str) and _keyed(value, strings=True)
 
 
-def load_owned(env: Mapping[str, str]) -> dict[str, dict[str, str]]:
-    """The ownership record; {} when there is none. A record alr cannot read (a
-    link, not JSON, not the shape alr writes) raises ``SettingsRefused``: alr
-    then claims no key, so it removes none."""
+def _home_entry(value: Any) -> bool:
+    """One home of a version 2 record, in the shape alr writes."""
+    return (isinstance(value, dict) and set(value) == {OWNED, PRIOR, CREATED}
+            and _keyed(value[OWNED], strings=True) and _keyed(value[PRIOR], strings=False)
+            and isinstance(value[CREATED], bool))
+
+
+def _from_v1(value: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """A version 1 record as version 2 homes: one entry per settings path it names
+    at the top (its PRIOR and CREATED name only those)."""
+    prior, created = value.get(PRIOR, {}), value.get(CREATED, [])
+    return {name: {OWNED: dict(owned), PRIOR: dict(prior.get(name, {})),
+                   CREATED: name in created}
+            for name, owned in value.items() if name not in (PRIOR, CREATED)}
+
+
+def _read_record(path: Path) -> Any:
+    """The record file's JSON value as it is (None when absent or unreadable). The
+    one reader of the record; the record is a JSON document, not a sink line."""
+    try:
+        return json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def load_owned(env: Mapping[str, str]) -> dict[str, dict[str, Any]]:
+    """The attached homes, {settings file path: its entry}; {} when there is no
+    record. A version 1 record reads as its homes. A record alr cannot read (a
+    link, not JSON, not a shape alr writes) raises ``SettingsRefused``: alr then
+    claims no key, so it removes none, and stops no sink."""
     path = owned_path(env)
     otel.refuse_linked_chain(env)
     if not _my_file(path):
         return {}
-    try:
-        value = json.loads(path.read_bytes().decode("utf-8"))
-    except (OSError, ValueError, RecursionError):
-        value = None
-    if not isinstance(value, dict) or not all(
-            _record_entry(k, v) for k, v in value.items()):
-        raise SettingsRefused(f"the record of what alr set, {path}, cannot be read; alr "
-                              "removes no setting without it (delete it to start afresh)")
-    return value
+    value = _read_record(path)
+    if isinstance(value, dict) and VERSION in value:
+        homes = value.get(HOMES)
+        if (value[VERSION] == RECORD_VERSION and set(value) == {VERSION, HOMES}
+                and isinstance(homes, dict)
+                and all(isinstance(k, str) and _home_entry(v) for k, v in homes.items())):
+            return {k: {OWNED: dict(v[OWNED]), PRIOR: dict(v[PRIOR]), CREATED: v[CREATED]}
+                    for k, v in homes.items()}
+    elif isinstance(value, dict) and all(_v1_entry(k, v) for k, v in value.items()):
+        return _from_v1(value)
+    raise SettingsRefused(f"the record of what alr set, {path}, cannot be read; alr "
+                          "removes no setting without it (delete it to start afresh)")
 
 
-def save_owned(env: Mapping[str, str], record: Mapping[str, Mapping[str, str]]) -> None:
-    """Write the ownership record atomically, 0600, never through a link."""
+def save_owned(env: Mapping[str, str], homes: Mapping[str, Mapping[str, Any]]) -> None:
+    """Write the record (version 2) atomically, 0600, never through a link."""
     path = owned_path(env)
     otel.refuse_linked_chain(env)
     otel.private_dir(path.parent)
     _my_file(path)
+    record = {VERSION: RECORD_VERSION, HOMES: {k: dict(v) for k, v in homes.items()}}
     atomicfile.write_atomic(path, json.dumps(record, indent=2, sort_keys=True) + "\n",
                             mode=0o600)
 
 
+def _on_disk(env: Mapping[str, str]) -> Any:
+    """The record file's JSON value as it is (None when absent or unreadable)."""
+    return _read_record(owned_path(env))
+
+
 def claim_settings(env: Mapping[str, str], path: Path,
                    want: Mapping[str, str]) -> tuple[list[str], list[str]]:
-    """Set ``want`` in the settings file and record which keys alr set: (the keys
-    set, the keys whose own value was replaced). The record is written first, so
-    a key in the file is never alr's without its record; nothing is written
-    when nothing changes. A user's own value alr replaces is kept in the record
-    (under PRIOR) for ``stop`` to put back."""
-    value = read_settings(path)
-    record = load_owned(env)
-    name = str(path)
-    new, mine, changed, replaced = merge(value or {}, want, record.get(name, {}))
-    block = (value or {}).get("env") or {}
-    prior = {k: v for k, v in record.get(PRIOR, {}).get(name, {}).items() if k in mine}
-    prior.update({k: block[k] for k in replaced})
-    made = bool(mine) and ((value is None and bool(changed)) or name in record.get(CREATED, []))
-    updated = _with_created(
-        _with_entry(_with_entry(record, None, name, mine), PRIOR, name, prior), name, made)
-    if updated != record:
-        save_owned(env, updated)
-    if changed:
-        write_settings(path, new)
-    return changed, replaced
-
-
-def _with_entry(record: Mapping[str, Any], table: str | None, name: str,
-                entry: Mapping[str, Any]) -> dict[str, Any]:
-    """``record`` with ``name``'s entry (at the top, or in ``table``) set to
-    ``entry``, or dropped when ``entry`` is empty; an emptied table goes too."""
-    new = dict(record)
-    inner = new if table is None else dict(new.get(table, {}))
-    if entry:
-        inner[name] = dict(entry)
-    else:
-        inner.pop(name, None)
-    if table is not None:
-        if inner:
-            new[table] = inner
-        else:
-            new.pop(table, None)
-    return new
-
-
-def _with_created(record: Mapping[str, Any], name: str, made: bool) -> dict[str, Any]:
-    """``record`` with ``name`` listed under CREATED when ``made``, else not."""
-    new = dict(record)
-    paths = sorted({p for p in new.get(CREATED, []) if p != name} | ({name} if made else set()))
-    if paths:
-        new[CREATED] = paths
-    else:
-        new.pop(CREATED, None)
-    return new
+    """Set ``want`` in the settings file and attach it in the record: (the keys
+    set, the keys whose own value was replaced). Under the record's lock, the
+    record is written first, so a key in the file is never alr's without its
+    record; nothing is written when nothing changes. A user's own value alr
+    replaces is kept in the entry (PRIOR) for ``stop`` to put back."""
+    with record_lock(env):
+        value = read_settings(path)
+        homes = load_owned(env)
+        name = str(path)
+        entry = homes.get(name, {})
+        new, mine, changed, replaced = merge(value or {}, want, entry.get(OWNED, {}))
+        block = (value or {}).get("env") or {}
+        prior = {k: v for k, v in entry.get(PRIOR, {}).items() if k in mine}
+        prior.update({k: block[k] for k in replaced})
+        made = bool(mine) and ((value is None and bool(changed)) or entry.get(CREATED, False))
+        updated = {**homes, name: {OWNED: mine, PRIOR: prior, CREATED: made}}
+        if updated != homes or _on_disk(env) != {VERSION: RECORD_VERSION, HOMES: updated}:
+            save_owned(env, updated)
+        if changed:
+            write_settings(path, new)
+        return changed, replaced
 
 
 def release_settings(env: Mapping[str, str], path: Path) -> tuple[list[str], list[str]]:
@@ -333,30 +380,31 @@ def release_settings(env: Mapping[str, str], path: Path) -> tuple[list[str], lis
 
 def restore_settings(env: Mapping[str, str],
                      path: Path) -> tuple[list[str], list[str], list[str]]:
-    """Take out the keys alr set whose values are unchanged: (removed, left because
-    changed, given back the user's own earlier value). The file is written only
-    when a key goes, and removed instead when alr created it and the removal
-    leaves it an empty object; the record forgets the file either way (a changed
-    key is no longer alr's)."""
-    value = read_settings(path)
-    record = load_owned(env)
-    name = str(path)
-    owned = record.get(name, {})
-    removed: list[str] = []
-    left: list[str] = []
-    restored: list[str] = []
-    if value is not None and owned:
-        new, removed, left, restored = unmerge(value, owned, record.get(PRIOR, {}).get(name, {}))
-        if (removed or restored) and not new and name in record.get(CREATED, []):
-            if _my_file(path):
-                os.unlink(path)
-        elif removed or restored:
-            write_settings(path, new)
-    updated = _with_created(
-        _with_entry(_with_entry(record, None, name, {}), PRIOR, name, {}), name, False)
-    if updated != record:
-        save_owned(env, updated)
-    return removed, left, restored
+    """Take out the keys alr set whose values are unchanged and detach the settings
+    file: (removed, left because changed, given back the user's own earlier
+    value). Only this file's entry is used and removed; every other home's stays.
+    The file is written only when a key goes, and removed instead when alr
+    created it and the removal leaves it an empty object; the record forgets the
+    file either way (a changed key is no longer alr's)."""
+    with record_lock(env):
+        value = read_settings(path)
+        homes = load_owned(env)
+        name = str(path)
+        entry = homes.get(name, {})
+        owned = entry.get(OWNED, {})
+        removed: list[str] = []
+        left: list[str] = []
+        restored: list[str] = []
+        if value is not None and owned:
+            new, removed, left, restored = unmerge(value, owned, entry.get(PRIOR, {}))
+            if (removed or restored) and not new and entry.get(CREATED):
+                if _my_file(path):
+                    os.unlink(path)
+            elif removed or restored:
+                write_settings(path, new)
+        if name in homes:
+            save_owned(env, {k: v for k, v in homes.items() if k != name})
+        return removed, left, restored
 
 
 def _keys(keys: list[str]) -> str:
@@ -470,16 +518,239 @@ def run_sink(env: Mapping[str, str], port: int, token: str) -> str:
             # and pythonw.exe are redirectors that run the sink as their own child.
             pid = info["pid"] if info else "unknown"
             return f"started the sink at {where} (pid {pid}; log {clean(otel.log_path(env))})"
-    child.terminate()
-    raise SettingsRefused(f"the sink did not answer within {WAIT_S:g} s, so it was stopped (see "
+    ended = _end_unanswered(env, child)
+    raise SettingsRefused(f"the sink did not answer within {WAIT_S:g} s, {ended} (see "
                           f"{otel.log_path(env)}); nothing was changed")
+
+
+def _end_unanswered(env: Mapping[str, str], child: subprocess.Popen) -> str:
+    """End a sink ``start`` ran that did not answer in time, by the sink's OWN pid
+    file (``stop_sink``), never by ``child``'s pid: on Windows the child may be a
+    venv's python.exe or pythonw.exe, a redirector that runs the sink as its own
+    child, so ending it would leave the sink running. With no pid file held, the
+    POSIX child IS the sink (this Python, started directly; no redirector there)
+    and is terminated; on Windows nothing is ended. The words saying which."""
+    try:
+        state, _ = otel.pid_file_state(otel.pid_path(env))
+    except SettingsRefused as exc:
+        return f"and its pid file could not be checked, so it was not stopped ({exc})"
+    if state == "alive":
+        try:
+            return f"so it was stopped by its pid file ({stop_sink(env)})"
+        except SettingsRefused as exc:
+            return f"and it could not be stopped by its pid file ({exc})"
+    if is_posix():
+        child.terminate()
+        return "so it was stopped"
+    return ("and it holds no pid file yet, so it was not stopped (alr otel stop ends it once it "
+            "does)")
+
+
+# --------------------------------------------------------------------------
+# The sink's process identity: its start stamp, and a handle to end it through
+# --------------------------------------------------------------------------
+
+# Windows: OpenProcess access rights, WaitForSingleObject's "signalled" answer.
+PROCESS_TERMINATE = 0x0001
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+SYNCHRONIZE = 0x00100000
+WAIT_OBJECT_0 = 0
+# macOS: proc_pidinfo's PROC_PIDTBSDINFO flavor, the size of its struct
+# proc_bsdinfo, and the offset of pbi_start_tvsec (pbi_start_tvusec follows).
+PROC_PIDTBSDINFO = 3
+BSDINFO_SIZE = 136
+BSDINFO_START = 120
+# Linux: /proc/<pid>/stat's starttime is field 22, the 20th after the ")" that
+# ends field 2 (the command name, which may itself hold spaces and parentheses).
+STAT_START_FIELD = 19
+
+
+class _FileTime(ctypes.Structure):
+    _fields_ = [("low", ctypes.c_uint32), ("high", ctypes.c_uint32)]
+
+
+def _kernel32() -> Any:
+    """kernel32 through ctypes with the five functions ``stop`` uses typed
+    (Windows only: the tests replace this with a fake, no kernel call made)."""
+    k = ctypes.WinDLL("kernel32", use_last_error=True)     # type: ignore[attr-defined]
+    handle, dword, boolean = ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int
+    times = ctypes.POINTER(_FileTime)
+    k.OpenProcess.argtypes, k.OpenProcess.restype = [dword, boolean, dword], handle
+    k.TerminateProcess.argtypes, k.TerminateProcess.restype = [handle, ctypes.c_uint], boolean
+    k.CloseHandle.argtypes, k.CloseHandle.restype = [handle], boolean
+    k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = [handle, dword], dword
+    k.GetProcessTimes.argtypes = [handle, times, times, times, times]
+    k.GetProcessTimes.restype = boolean
+    return k
+
+
+def _creation_time(k: Any, handle: Any) -> int | None:
+    """The creation FILETIME of the process ``handle`` opens, as one integer."""
+    times = [_FileTime() for _ in range(4)]
+    if not k.GetProcessTimes(handle, *(ctypes.pointer(t) for t in times)):
+        return None
+    return (times[0].high << 32) | times[0].low
+
+
+def _windows_start(pid: int) -> int | None:
+    k = _kernel32()
+    handle = k.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return None
+    try:
+        return _creation_time(k, handle)
+    finally:
+        k.CloseHandle(handle)
+
+
+def _proc_stat_start(pid: int) -> int | None:
+    """Linux: ``/proc/<pid>/stat``'s starttime (clock ticks since boot)."""
+    try:
+        data = Path(f"/proc/{pid}/stat").read_bytes()
+    except OSError:
+        return None
+    fields = data[data.rfind(b")") + 1:].split()
+    try:
+        return int(fields[STAT_START_FIELD])
+    except (IndexError, ValueError):
+        return None
+
+
+def _libproc_start(pid: int) -> int | None:
+    """macOS: ``proc_pidinfo(PROC_PIDTBSDINFO)``'s start time, in microseconds."""
+    import ctypes.util
+    import struct
+
+    try:
+        lib = ctypes.CDLL(ctypes.util.find_library("proc") or "libproc.dylib")
+        fn = lib.proc_pidinfo
+    except (OSError, AttributeError):
+        return None
+    fn.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int]
+    fn.restype = ctypes.c_int
+    buf = ctypes.create_string_buffer(BSDINFO_SIZE)
+    if fn(pid, PROC_PIDTBSDINFO, 0, buf, BSDINFO_SIZE) != BSDINFO_SIZE:
+        return None
+    sec, usec = struct.unpack_from("=QQ", buf.raw, BSDINFO_START)
+    return sec * 1_000_000 + usec
+
+
+def process_start(pid: int) -> int | None:
+    """An opaque stamp of when process ``pid`` started: the same for one process at
+    every read, another for a later process that reuses the pid; None when the
+    process is gone or this OS gives no stamp. Windows: the creation time
+    (GetProcessTimes); Linux: /proc's starttime; macOS: libproc's start time."""
+    if not is_posix():
+        return _windows_start(pid)
+    if sys.platform == "darwin":
+        return _libproc_start(pid)
+    return _proc_stat_start(pid)
+
+
+class _NotSignalled(Exception):
+    """The re-check before the signal found the pid file no longer names that
+    sink: the line saying what it found (no process was signalled)."""
+
+
+def _recheck(path: Path, pid: int, start: int | None, *, by_pid: bool = True) -> None:
+    """Immediately before the signal: the pid file is still held, still names
+    ``pid``, still with the start stamp ``start``; and (``by_pid``) when ``start``
+    is known, process ``pid`` has that stamp now (Windows checks the stamp on its
+    handle instead). Raises ``_NotSignalled`` (the sink exited or another one took
+    the file) or ``SettingsRefused`` (``pid`` is now another process than the sink
+    that wrote the file)."""
+    state, info = otel.pid_file_state(path)
+    if state != "alive" or info is None:
+        raise _NotSignalled(f"the sink (pid {pid}) exited before alr signalled it; no process "
+                            "was signalled")
+    if info["pid"] != pid or info.get(otel.START_KEY) != start:
+        raise _NotSignalled(f"the pid file now names another process (pid {info['pid']}) than "
+                            f"the sink (pid {pid}) it named a moment ago; no process was "
+                            "signalled and the file was left as it is")
+    if start is not None and by_pid:
+        now = process_start(pid)
+        if now is None:
+            raise _NotSignalled(f"the sink (pid {pid}) exited before alr signalled it; no "
+                                "process was signalled")
+        if now != start:
+            raise SettingsRefused(f"the sink's pid file {path} names pid {pid}, but that process "
+                                  "started at another time than the sink that wrote the file; "
+                                  "no process was signalled and nothing was changed")
+
+
+def _signal_posix(path: Path, pid: int, start: int | None) -> None:
+    """SIGTERM to the sink ``pid``, through a pidfd where the platform has one
+    (Linux 5.3 and later): the pidfd is opened first, then ``_recheck``, then the
+    signal goes through the pidfd, so it can reach only the process that was the
+    sink at the re-check (a pidfd names one process; a pid can be reused).
+
+    Elsewhere (macOS, an older Linux) there is no process handle: ``_recheck``
+    compares the process's start stamp with the one the sink wrote, immediately
+    before ``os.kill``. A residual window stays: the sink could exit and its pid be
+    reused in the instant between that re-check and the signal. A pid file an
+    older sink wrote carries no stamp, and is re-checked by its lock alone."""
+    import signal
+
+    opener = getattr(os, "pidfd_open", None)
+    sender = getattr(signal, "pidfd_send_signal", None)
+    fd = -1
+    if opener is not None and sender is not None:
+        try:
+            fd = opener(pid)
+        except ProcessLookupError:
+            raise _NotSignalled(f"the sink (pid {pid}) exited before alr signalled it; no "
+                                "process was signalled") from None
+        except OSError:             # no pidfd on this kernel: the start-stamp re-check below
+            fd = -1
+    try:
+        _recheck(path, pid, start)
+        try:
+            if fd >= 0:
+                sender(fd, signal.SIGTERM)
+            else:
+                os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass                    # it exited meanwhile: the wait below sees the lock drop
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def _terminate_windows(path: Path, pid: int, start: int | None) -> None:
+    """Windows: OpenProcess (terminate, synchronize, query) on ``pid``; then, the
+    handle held, ``_recheck`` and a check that the HANDLE's process has the start
+    stamp (creation time) the sink wrote; then TerminateProcess on that handle,
+    and a wait of up to WAIT_S on it for the process to end. While the handle is
+    open the pid cannot be reused, so the process ended is the one checked."""
+    k = _kernel32()
+    handle = k.OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION,
+                           False, pid)
+    if not handle:
+        _recheck(path, pid, start, by_pid=False)    # it exited, or another sink took the file
+        raise SettingsRefused(f"alr could not open the sink's process (pid {pid}) to stop it; "
+                              "no process was signalled and nothing was changed")
+    try:
+        _recheck(path, pid, start, by_pid=False)
+        made = _creation_time(k, handle) if start is not None else None
+        if start is not None and made is None:
+            raise SettingsRefused(f"the start time of the sink's process (pid {pid}) could not "
+                                  "be read, so alr cannot tell it is the sink; no process was "
+                                  "signalled and nothing was changed")
+        if start is not None and made != start:
+            raise SettingsRefused(f"the sink's pid file {path} names pid {pid}, but that process "
+                                  "started at another time than the sink that wrote the file; "
+                                  "no process was signalled and nothing was changed")
+        k.TerminateProcess(handle, 1)
+        k.WaitForSingleObject(handle, int(WAIT_S * 1000))
+    finally:
+        k.CloseHandle(handle)
 
 
 def stop_sink(env: Mapping[str, str]) -> str:
     """Stop the sink ``start`` ran, by its LOCKED pid file only (a file nobody holds
-    is stale: removed, and no process is signalled); the line saying what happened."""
-    import signal
-
+    is stale: removed, and no process is signalled), through a handle on its
+    process where the OS has one (``_signal_posix``, ``_terminate_windows``); the
+    line saying what happened."""
     path = otel.pid_path(env)
     state, info = otel.pid_file_state(path)
     if state == "none":
@@ -490,12 +761,28 @@ def stop_sink(env: Mapping[str, str]) -> str:
         raise SettingsRefused(f"the sink's pid file {path} is held but does not name a sink "
                               "alr can stop; no process was signalled and nothing was changed")
     pid = info["pid"]
-    if not is_posix():
-        return _stop_windows(path, pid)
+    start = info.get(otel.START_KEY)
     try:
-        os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+        if not is_posix():
+            _terminate_windows(path, pid, start)
+        else:
+            _signal_posix(path, pid, start)
+    except _NotSignalled as exc:
+        return str(exc)
+    # Signalled: from here a busy check lock (another alr otel command checking the
+    # sink) never ends stop; it says the sink was asked and the stop goes on.
+    try:
+        if not is_posix():
+            return _after_windows(path, pid)
+        return _after_posix(path, pid)
+    except otel.CheckBusy as exc:
+        return (f"asked the sink (pid {pid}) to stop; whether it stopped was not checked "
+                f"({exc}); alr otel status tells")
+
+
+def _after_posix(path: Path, pid: int) -> str:
+    """POSIX, after the SIGTERM: wait up to WAIT_S for the lock to drop (the sink
+    removes its pid file on a clean exit)."""
     deadline = time.monotonic() + WAIT_S
     while time.monotonic() < deadline:
         state, info = otel.pid_file_state(path)
@@ -539,7 +826,8 @@ def _lock_dropped(path: Path, pid: int) -> tuple[int | None, str]:
     behind (stale) is removed. (None, note) when the lock dropped (or never holds
     this pid again), the note saying so when the stale file could not be removed;
     else the pid the file now names, if another process holds it (a sink that took
-    the file meanwhile included), or ``pid`` itself when it is still held."""
+    the file meanwhile included), or ``pid`` itself when it is still held. A file
+    found changed at its removal (STALE_CHANGED) is named in the note, not removed."""
     deadline = time.monotonic() + WAIT_S
     while True:
         state, info = otel.pid_file_state(path)
@@ -548,6 +836,9 @@ def _lock_dropped(path: Path, pid: int) -> tuple[int | None, str]:
             if gone == otel.STALE_LEFT:
                 return None, (f"; the pid file it left, {clean(path)}, could not be removed "
                               "and was left as it is")
+            if gone == otel.STALE_CHANGED:
+                return None, (f"; the pid file {clean(path)} changed while it was checked and "
+                              "was left as it is")
             if gone != otel.STALE_HELD:     # held: a sink took it; the next look names it
                 return None, ""
         elif state != "alive":
@@ -559,17 +850,11 @@ def _lock_dropped(path: Path, pid: int) -> tuple[int | None, str]:
         time.sleep(POLL_S)
 
 
-def _stop_windows(path: Path, pid: int) -> str:
-    """Windows: one ``SIGTERM`` (TerminateProcess) to the pid the LOCKED pid file
-    names, never CTRL_BREAK (the detached sink has no console, and a console break
-    can reach the caller's own process group); then wait up to WAIT_S for the lock
-    to drop and remove the pid file the terminated sink leaves behind."""
-    import signal
-
-    try:
-        os.kill(pid, signal.SIGTERM)
-    except OSError:
-        pass
+def _after_windows(path: Path, pid: int) -> str:
+    """Windows, after ``_terminate_windows`` (TerminateProcess on the sink's handle,
+    never CTRL_BREAK: the detached sink has no console, and a console break can
+    reach the caller's own process group): wait up to WAIT_S for the lock to drop
+    and remove the pid file the terminated sink leaves behind."""
     held, note = _lock_dropped(path, pid)
     if held is None:
         return f"stopped the sink (pid {pid}){note}"
@@ -587,23 +872,48 @@ def start(*, env: Mapping[str, str], home: Path, out: TextIO, port: int = DEFAUL
     if not token:
         raise SettingsRefused(f"the sink token file {otel.token_path(env)} is empty; delete it "
                               "and run this again (it makes a new token)")
-    out.write(f"alr otel start: {run_sink(env, port, token)}\n")
-    changed, replaced = claim_settings(env, path, wanted(port, token))
+    with record_lock(env):              # the sink and the record change as one step
+        out.write(f"alr otel start: {run_sink(env, port, token)}\n")
+        changed, replaced = claim_settings(env, path, wanted(port, token))
+        others = sorted(n for n in load_owned(env) if n != str(path))
     name = clean(path)
     out.write(f"alr otel start: set {_keys(changed)} in {name}\n" if changed
               else f"alr otel start: {name} already holds the four settings\n")
     if replaced:
         out.write(f"alr otel start: replaced your own value of {_keys(replaced)}\n")
+    if others:
+        out.write(f"alr otel start: the sink also serves {_files(others)}\n")
     out.write(f"alr otel start: {RESTART}\n")
     return 0
 
 
+def _files(names: list[str]) -> str:
+    """"1 other settings file, P" or "N other settings files, P, Q"."""
+    many = "s" if len(names) != 1 else ""
+    return f"{len(names)} other settings file{many}, {', '.join(clean(n) for n in names)}"
+
+
 def stop(*, env: Mapping[str, str], home: Path, out: TextIO) -> int:
-    """``alr otel stop``."""
+    """``alr otel stop``: detach this settings file (the one ``--home`` or
+    ``CLAUDE_CONFIG_DIR`` names) and stop the sink when no other settings file is
+    attached to it; under the record's lock, so a ``start`` meanwhile waits."""
     path = settings_path(env, home)
-    out.write(f"alr otel stop: {stop_sink(env)}\n")
-    existed = os.path.lexists(path)
-    removed, left, restored = restore_settings(env, path)
+    with record_lock(env):
+        attached = load_owned(env)
+        others = sorted(n for n in attached if n != str(path))
+        unattached = bool(others) and str(path) not in attached
+        if unattached:
+            out.write(f"alr otel stop: {clean(path)} was not attached to the sink, so nothing "
+                      f"was restored; the sink still serves {_files(others)}\n")
+        elif others:
+            out.write(f"alr otel stop: the sink keeps running: it still serves "
+                      f"{_files(others)} (run alr otel stop with {CONFIG_DIR_ENV} set to "
+                      "that file's directory to detach it, and keep the same --home, or none, "
+                      "as the start used)\n")
+        else:
+            out.write(f"alr otel stop: {stop_sink(env)}\n")
+        existed = os.path.lexists(path)
+        removed, left, restored = restore_settings(env, path)
     name = clean(path)
     if removed:
         out.write(f"alr otel stop: removed {_keys(removed)} from {name}\n")
@@ -613,11 +923,12 @@ def stop(*, env: Mapping[str, str], home: Path, out: TextIO) -> int:
     if restored:
         out.write(f"alr otel stop: put back your own earlier value of {_keys(restored)} "
                   f"in {name}\n")
-    if not removed and not restored:
+    if not removed and not restored and not unattached:
         out.write(f"alr otel stop: no setting alr set is left to remove in {name}\n")
     if left:
         out.write(f"alr otel stop: left {_keys(left)} in {name}: changed since alr set it\n")
-    out.write(f"alr otel stop: {RESTART}\n")
+    if not unattached:
+        out.write(f"alr otel stop: {RESTART}\n")
     return 0
 
 
@@ -747,10 +1058,16 @@ def status(*, env: Mapping[str, str], home: Path, out: TextIO) -> int:
         code = 1
     owned: Mapping[str, str] = {}
     try:
-        owned = load_owned(env).get(str(path), {})
+        homes = load_owned(env)
     except SettingsRefused as exc:
         lines.append(f"settings: the record of what alr set, {clean(owned_path(env))}, cannot "
                      f"be read ({exception_detail(exc)}); no key is shown as set by alr")
+    else:
+        owned = homes.get(str(path), {}).get(OWNED, {})
+        # every settings file alr otel start attached to this sink, this one marked
+        lines += [f"attached: {clean(n)}" + (" (this settings file)" if n == str(path) else "")
+                  for n in sorted(homes)] or ["attached: no settings file (alr otel start "
+                                              "attaches one)"]
     if code == 0:
         lines += [_key_line(key, block, owned) for key in SETTINGS_KEYS]
     base = MANAGED_SETTINGS_PATH

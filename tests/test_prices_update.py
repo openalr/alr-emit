@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import errno
+import gc
 import http.server
 import io
 import json
@@ -22,6 +23,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import weakref
 import zlib
 from pathlib import Path
 
@@ -915,6 +917,57 @@ def test_a_socket_the_host_cannot_make_moves_on_to_the_next_address(monkeypatch)
         prices_update.fetch(url)
     assert str(refused.value) == f"could not fetch {url} (URLError)"
     assert tried == [(LB, 9)]
+    # the cause is the second address's refusal, not the first address's EAFNOSUPPORT
+    reason = refused.value.__cause__.reason
+    assert isinstance(reason, ConnectionRefusedError)
+    assert str(reason) == "refused"
+
+
+@pytest.mark.parametrize("second_connects", [True, False])
+def test_the_last_error_of_the_address_walk_is_not_kept_alive_by_the_walk(
+        https_site, monkeypatch, second_connects):
+    """The walk keeps the last error to raise it if no address connects. That reference
+    must be cleared on every way out: an error held by the walk's own frame, which its
+    traceback also holds, outlives the fetch until the cycle collector runs. With the
+    collector off, the first address's refusal (when the second connects) or the last
+    one's (when none does) is gone as soon as the fetch ends."""
+    base = https_site()
+    port = int(base.rsplit(":", 1)[1])
+    seen = []
+
+    class Refused(ConnectionRefusedError):
+        def __init__(self, *args):
+            super().__init__(*args)
+            seen.append(weakref.ref(self))
+
+    real_connect = socket.socket.connect
+
+    def connect(self, address):
+        if address[1] == 1 or not second_connects:
+            raise Refused(errno.ECONNREFUSED, "refused")
+        return real_connect(self, address)
+
+    monkeypatch.setattr(socket, "getaddrinfo", lambda host, port_, *a, **k: [
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", (LB, 1)),
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", (LB, port))])
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    gc.collect()
+    gc.disable()
+    try:
+        if second_connects:
+            assert prices_update.fetch(base + "/prices/v2/latest.json") == BOOK
+        else:
+            try:                    # no excinfo: it would hold the last error itself
+                prices_update.fetch(base + "/prices/v2/latest.json")
+            except prices_update.UpdateRefused:
+                pass
+            else:
+                raise AssertionError("the fetch was refused by no address")
+            assert len(seen) == 2                     # both addresses were tried
+        assert seen
+        assert [ref() for ref in seen] == [None] * len(seen)
+    finally:
+        gc.enable()
 
 
 def test_a_prompt_chunked_reply_with_extensions_and_trailers_is_read_whole(tmp_path,

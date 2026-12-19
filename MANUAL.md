@@ -25,15 +25,15 @@ alr-emit is on PyPI:
 
 ```
 uv tool install alr-emit
-alr --version                    # OpenALR alr-emit 0.1.2
+alr --version                    # OpenALR alr-emit 0.2.0
 ```
 
-Or install a wheel file (`alr_emit-0.1.2-py3-none-any.whl`, from `uv build --wheel`
+Or install a wheel file (`alr_emit-0.2.0-py3-none-any.whl`, from `uv build --wheel`
 or one you were given):
 
 ```
-uv tool install ./alr_emit-0.1.2-py3-none-any.whl
-alr --version                    # OpenALR alr-emit 0.1.2
+uv tool install ./alr_emit-0.2.0-py3-none-any.whl
+alr --version                    # OpenALR alr-emit 0.2.0
 ```
 
 The per-OS walkthrough (uv, the hash check, PATH) is on the OpenALR site,
@@ -938,7 +938,7 @@ turn-start hook, however late its record is written.
 ### `/alr-ctl`
 
 - `status`: one line that starts with the installed version, e.g.
-  `alr-emit 0.1.2 · emitting · session <id> · harness claude-code · profile personal · last turn 7 emitted, 8 open · sink file <your home>/.alr-emit/records.jsonl`.
+  `alr-emit 0.2.0 · emitting · session <id> · harness claude-code · profile personal · last turn 7 emitted, 8 open · sink file <your home>/.alr-emit/records.jsonl`.
 - `stop [<reason>]` / `start`: on the personal profile, `stop` stops
   metering as a recorded gap: the stop is a record, and each turn opened
   while stopped is journaled as unmetered with the reason, and no turn
@@ -1005,7 +1005,11 @@ never asks for an effort), and the hours, role, and
 hourly rate of the people who would otherwise do the work. It shows the
 finished `plan.json` and the budget total and asks before it writes the file
 in the current directory; it never overwrites a file of that name without an
-explicit yes, and offers another name instead. On a yes it issues the plan
+explicit yes, and offers another name instead. Before it asks whether to issue
+the plan, it says who the plan will be issued as: the name it adds with `--by`,
+else `$ALR_PRINCIPAL` (the interview asks for another person's name only when the plan is meant for
+someone else, and then adds it with `--by`).
+On a yes it issues the plan
 with `alr plan new` (or `alr plan revise` with your reason, when
 `alr plan show` already shows a plan for the project) and shows OpenALR's own
 output. It runs no other `alr` command that writes.
@@ -1202,8 +1206,11 @@ attempt with its reason, and `alr trust` shows the routes a file would take
 before you trust it. The first turn of each session in that repository says
 so once, on stderr: `alr: records go to <destination> per
 <repo>/.alr/config.toml` (or `alr: records are written to <log_dir> per
-...`). Nothing in this release transmits by these keys: `transmit` and
-`destination` are recorded and shown only.
+...`). A routed `transmit` or `destination` is recorded and shown only:
+nothing sends by `transmit`, and a project file's `destination` is never where
+`alr send` goes. `alr send` is the one command that sends, only when you run
+it, to the destination you give it (`--destination`, `ALR_DESTINATION` or your
+user config).
 
 #### `provider` and `credential`
 
@@ -1386,7 +1393,9 @@ value either way:
    containing `/`, `\`, or `..` are refused.
 
 An invalid tag is dropped with one stderr note that gives its line or entry
-number, never its text; it never fails emission. A reserved key (`project:`,
+number, never its text; it never fails emission. So is a tag a repository may
+not set (an `effort:` tag, say) in a trusted project config's `default_tags`
+or in `.alr-tags`. A reserved key (`project:`,
 `task:`, `client:`, `cost_center:`, `work_type:`) keeps one value: the tag
 from the higher layer (within one layer, the later line) replaces the other,
 which is named once on stderr. The same rule holds for `build_record`.
@@ -1598,8 +1607,8 @@ does the setup below:
 
 ```
 alr otel start         # runs the sink in the background and sets Claude Code's telemetry settings for it
-alr otel status        # the sink, each setting and what overrides it; read-only
-alr otel stop          # stops that sink and removes the settings OpenALR set
+alr otel status        # the sink, the settings files it serves, each setting and what overrides it; read-only
+alr otel stop          # removes the settings OpenALR set, and stops that sink once no other settings file uses it
 ```
 
 `alr otel start` runs `alr otel-sink` in the background (port 4318, or `--port N`)
@@ -1620,8 +1629,28 @@ only the keys whose values you have not changed since, putting back a value of
 yours that `alr otel start` replaced (a key you changed is left and named; a key
 you had already set to the same value is yours and stays). A settings file that
 `alr otel start` created is removed by `alr otel stop` when nothing else is left in
-it; a file that was there before is never removed. `alr otel status` prints one line each and never
-the token: the settings file it used, whether the sink is running, each of the four
+it; a file that was there before is never removed.
+
+Several Claude Code settings files can share one sink. Run `alr otel start` once
+for each, with `CLAUDE_CONFIG_DIR` naming its directory: the first starts the sink,
+and each later one finds it running, sets the four keys in its own file, and names
+the files the sink already serves. The record keeps one entry per settings file
+(`{"version": 2, "homes": {<settings file>: ...}}`; a record an earlier release
+wrote is read as it is, and written in this shape at the next change), and every
+change to it is made under a lock, `<state>/otel/settings-owned.lock`.
+`alr otel stop` detaches one settings file: the one `--home` names, or
+`$CLAUDE_CONFIG_DIR/settings.json` when that is set, as for `start`. It removes only
+that file's keys, as above, and stops the sink only when no other settings file is
+attached; otherwise the sink keeps running and stop names the files it still
+serves (run `alr otel stop` with each one's `CLAUDE_CONFIG_DIR` to detach it). With
+one settings file, `alr otel stop` does what it always did. `--home DIR` names
+another home and so another state directory, with its own sink, token, and record:
+two homes do not share a sink, and a second home's `alr otel start` on a port the
+first one's sink holds is refused.
+
+`alr otel status` prints one line each and never
+the token: the settings file it used, whether the sink is running, the settings
+files the sink serves (`attached:`, this one marked), each of the four
 keys (set by OpenALR, set by OpenALR then changed, set by you, or missing), any managed
 settings file or drop-in that sets a telemetry variable (managed settings win over
 OpenALR's), a `remote-settings.json` beside your settings as a hint of server-managed
@@ -1635,6 +1664,39 @@ that is beside your Python), and `alr otel stop` ends it (TerminateProcess, neve
 console break) and removes the pid file it leaves behind. A Windows stop leaves a
 `.sink.pid.*.tmp` file in `<state>/otel` (the second name the sink gave that pid
 file): stop does not sweep it; the next `alr otel start` removes it.
+`alr otel stop` ends only the process that wrote the pid file. The sink writes its
+own start time beside its pid, and stop compares it with the process it is about
+to end, through a handle on that process: OpenProcess, then TerminateProcess on
+that handle, on Windows; a pidfd on Linux 5.3 and later. On macOS and an older
+Linux there is no such handle: stop reads the process's start time again just
+before the signal, which leaves an instant in which a reused pid could be
+signalled. A pid file whose process started at another time is refused, and no
+process is signalled. A pid file a sink from an earlier release wrote has no start
+time; stop checks it by its lock alone. When the sink `alr otel start` runs does
+not answer within 3 seconds, start ends it by its own pid file, as `alr otel stop`
+does, and never by the process it started: on Windows that process can be the
+`python.exe` or `pythonw.exe` of a virtual environment, which runs the sink as its
+own child. A Windows sink that has not written its pid file by then is left
+running, and the refusal says so; `alr otel stop` ends it once it has.
+Every `alr otel` command that looks at the sink's pid file (`status` included)
+first takes a lock on `<state>/otel/sink.pid.check` beside it, so a lock another
+command holds for a moment is never taken for a running sink's. The command makes
+that file (0600) when there is none and never removes it, so `alr otel status`
+can leave it behind too. When that lock stays busy after `alr otel stop` has
+signalled the sink, stop says the sink was asked to stop and that whether it
+stopped was not checked, and still removes the settings OpenALR set.
+
+Two limits of these checks are accepted. On Windows, which has no way to open a
+file without following a link, `alr otel` checks that `sink.pid.check` is not a
+link before it opens it, and compares the two afterwards: a link put in place
+between the check and the open is refused, but the open may already have created
+an empty file where the link pointed. Making a link on Windows needs a privilege
+or Developer Mode, and the directory is your own. And a pid-file lock that is not
+held by a sink (one a pre-release build of OpenALR took in the same state
+directory, or one taken by hand) still reads as a running sink: `alr otel stop`
+then refuses when the pid file carries a start time that does not match its
+process, but a pid file a sink from an earlier release wrote carries none, and
+that pid is signalled.
 
 By hand, run the sink and point Claude Code at it:
 
@@ -1749,9 +1811,10 @@ stderr, and the session's turn records carry the problem in
 ## Viewing records: `alr`
 
 `alr` reads record files on your machine and prints what they add up to.
-It uses the standard library only. Three commands can open a network
+It uses the standard library only. Four commands can open a network
 connection, and only when you type them: `alr prices update` fetches a price
-book, `alr syslog send` sends records to a receiver you name, and
+book, `alr syslog send` sends records to a receiver you name, `alr send`
+posts records to the ingest endpoint you configure, and
 `alr install hermes --yes` runs Hermes's own package manager, which may fetch
 packages (see the Hermes plugin's install). `alr otel-sink` only listens on the
 loopback interface (below), and `alr check`, `alr otel start`, and
@@ -1772,6 +1835,7 @@ alr tag last project:alpha             # append an alr-tag/0.1 event
 alr tag last project:alpha --remove
 alr tag last sprint-3 --session        # every request of the session
 alr tag last --session --turns 3-7 --move task:a task:b --reason "wrong task"   # retag turns done
+alr tag --session SID --from-now sprint-9 -sprint-8 --reason "moved"   # a live session, next turn on
 alr check                       # lines and documents that could not be used
 alr projects check             # project codes in the records against alr-projects.csv
 alr plan show --project P       # a project's plan per cost basis (Plans and acceptances)
@@ -1787,9 +1851,12 @@ alr prices local list           # your local rates, and the file they are in
 alr otel-sink                   # receive Claude Code's own per-turn cost figure (loopback only)
 alr otel-env                    # write Claude Code's settings for the sink to a 0600 file to source
 alr otel start                  # run the sink in the background and set Claude Code's settings for it
-alr otel status                 # the sink, each setting and what overrides it (read-only)
-alr otel stop                   # stop that sink and remove the settings OpenALR set
+alr otel status                 # the sink, the settings files it serves, each setting and what overrides it (read-only)
+alr otel stop                   # remove the settings OpenALR set; stop that sink once no other settings file uses it
 alr syslog send --to tls://logs.example.com:6514 --dry-run   # see the syslog frames first
+alr export --since 2026-03-01T00:00:00Z --project alpha --out alpha.jsonl   # the usable documents, filtered
+alr export --state export.json     # only the lines added since the last run
+alr send --dry-run                 # the batches alr send would post, without sending them
 ```
 
 What the numbers mean:
@@ -1882,9 +1949,18 @@ What the numbers mean:
 - **Synthetic records** (`synthetic: true`) are left out unless you pass
   `--include-synthetic`.
 - **Nothing is dropped silently.** A line that is not JSON, a record
-  that is invalid, a repeated `alr_id` (every copy is left out), and a
-  tag event that matches no record are all counted in a footer and
-  listed by `alr check`.
+  that is invalid, a repeated `alr_id` whose copies differ (every copy is
+  left out), and a tag event that matches no record are all counted in a
+  footer and listed by `alr check`. Exact copies are not left out (next
+  bullet): the footer does not count them, and `alr check` is where they
+  are named.
+- **Exact copies are one record.** A record set that repeats an `alr_id`
+  is still invalid, but when every copy is the same record (the same text
+  once each is written in RFC 8785 canonical JSON, so key order, number
+  spelling such as `1.0` or `1`, and spacing do not count) the copies are
+  read as one record, in every figure, and `alr check` warns, naming the
+  id and the `file:line` of each copy. Two different records under one
+  `alr_id` are a problem as before: every copy is left out.
 
 `alr prices update` fetches from a URL, and only when you run it. (`alr otel-sink` accepts connections from this machine only.) It fetches the gzip book `https://prices.openalr.org/prices/v2/latest.json.gz`
 (or `--url` / `ALR_EMIT_PRICES_URL`) and its detached signature, the same URL
@@ -1989,6 +2065,8 @@ signing key: 21fe31dfa154a261, the organization key acme from your config (key i
 prints the version available beside the one in use, and stores nothing.
 `alr prices reset` removes the stored books (each book and its `.sig`, nothing
 else), so the bundled book is used again; it uses no network.
+
+`alr prices update` follows a same-origin redirect even when the redirect reply's own body is badly framed (it reads at most 4096 bytes of that body and never uses it). The redirect's target is checked as any redirect's is, so this changes nothing about what is fetched.
 
 **Local rates.** Your own rates (a negotiated rate, a discount, a model the
 signed book does not list) go in a local rates file, never signed:
@@ -2133,6 +2211,47 @@ tags in force from the next turn only, with one session event, and turns
 already done keep `task:a`. A move changes the turns already done, with two
 tag lines each, and changes the tags in force only with `--from-now`.
 
+### Changing a live session's tags from a shell: `alr tag --session <session_id> --from-now`
+
+"The session is still running and its next turns belong to sprint 9." Change its tags
+in force from a shell, with nobody at the harness:
+
+```
+alr tag --session <session_id> --from-now sprint-9 -sprint-8 --reason "sprint moved" --by ops
+```
+
+- **Tags, in order.** Each `TAG` is added and each `-TAG` (or `-key:`) removed, in the
+  order typed, exactly as `/alr-tag add` and `/alr-tag rm` apply them. A tag to
+  remove that starts with `h` goes after `--` (`-- -hotfix`), where every word is a
+  tag. The checks are `/alr-tag`'s, made by the same code: a reserved key holds one
+  value (the later one wins), a malformed `effort:` and a `task_class:` tag are refused,
+  and `tag_checks` warns or refuses as it does in the session. A refusal writes nothing.
+- **Which session.** The session is found in this machine's session state, which also
+  names its harness (Claude Code, Hermes, or interactive Grok Build), so a session that
+  has written no record yet is found. A session id no harness holds here is refused
+  (`unknown_session`), and so is one that two harnesses hold, naming them
+  (`ambiguous_session`). Either way the command exits non-zero and writes nothing.
+- **From the next turn; no past record.** Nothing is written to the record file: the
+  change is one `alr-session/0.1` session event in the session's outbox, sent on with
+  the session's next record, and the session's next turn carries the new tags. Turns
+  already done keep theirs (to retag them, use `--move`).
+- **Who and why.** The event records cause `shell` (a change typed in the harness
+  records `command`), `changed_by` from `--by` (else `$ALR_TAGGER`, else your user
+  name; refused when none can be found), and `reason` from `--reason`, which is
+  required: a missing or empty reason is refused, as a move's is. Under the managed
+  profile `changed_by` stays empty, as for every session event: the receiver records
+  the authenticated sender.
+- **Undo.** `/alr-tag undo` in the session reverts a shell change like any other tag
+  change.
+- **A turn starting at the same moment.** The command takes the record file's lock
+  (when the file exists) and then the session's lock, the order a move takes them. A
+  turn that takes the session lock first keeps the old tags and the change starts at
+  the turn after it; a turn that takes it after the command carries the new tags.
+- **The record form is unchanged.** Without `--from-now`, `alr tag --session
+  <session_id> TAG` still tags every past request of the session and never touches its
+  tags in force. `--from-now` with `--move` is the move above; `--from-now` takes no
+  `--remove` and no `--turns`.
+
 ### Machine-readable output: `--json`
 
 `alr summary`, `alr turns`, and `alr check` take `--json`: one JSON document
@@ -2174,6 +2293,7 @@ nothing to stdout, as without `--json`.
 | `records`, `current`, `grades`, `cost_corrections`, `tag_events` | the counts on the first text line |
 | `other_schemas{}` | documents of another schema, by schema, with a count |
 | `problems[]` | lines and documents that could not be used, as the text prints after `problem: ` and in its order: an invalid plan or acceptance and a plan or acceptance conflict first, then the records' |
+| `collapsed_repeats[]` | `{alr_id, places[]}`: an `alr_id` repeated as exact copies and read as one record, with the `file:line` of each copy; a warning, never a problem |
 | `ignored_supersedes[]`, `ambiguous_cost_corrections[]`, `ignored_cost_corrections[]` | `{alr_id or correction_id, reason}` |
 | `unmatched_tag_events[]` | `{tag_id, reason, action, tag, request_id, alr_id or null}` |
 | `notes[]` | `{alr_id, note}` |
@@ -3000,8 +3120,8 @@ number), then run `alr install <harness>` again for each harness you use; the
 preview shows what it adds or refreshes, or says it is already installed:
 
 ```
-uv tool install --reinstall alr-emit     # or: uv tool install --reinstall ./alr_emit-0.1.2-py3-none-any.whl
-alr --version                            # OpenALR alr-emit 0.1.2
+uv tool install --reinstall alr-emit     # or: uv tool install --reinstall ./alr_emit-0.2.0-py3-none-any.whl
+alr --version                            # OpenALR alr-emit 0.2.0
 alr install <harness>
 alr install <harness> --yes
 ```
@@ -3591,6 +3711,217 @@ target do not overlap.
 **`--dry-run`** prints the frames to standard output, from the start of each
 file, and touches no cursor and no network.
 
+## Exporting records: `alr export`
+
+```
+alr export [FILE...] [--out FILE] [--since TIME] [--until TIME] [--project P] [--redact [--redact-key-file FILE]]
+alr export --state FILE [FILE...]
+```
+
+`alr export` writes the usable documents of some record files to one stream:
+standard output, or `--out FILE`. It is a reader like the rest of `alr`: it takes
+the same files (none named means the emitters' file; a directory contributes its
+`*.jsonl` files), changes none of them, and opens no network connection. What it
+writes is for a person or a program that wants the documents, such as an
+accountant, a manager who merges the exports of several people, or a collector
+that reads JSON lines.
+
+**What is written.** Every document `alr summary` can use, of every 0.1 type:
+records (`alr/0.1`), tag events, grades, cost corrections, plans and acceptances.
+Each is written as its own line, byte for byte as it is in the file (a line
+ending in a carriage return keeps it), in file order. Lines it cannot use are not
+written: a line that is not JSON, a document that is invalid against its schema
+or has no schema, and a document of another schema (`alr-session/0.1`
+included). They are counted on standard error by kind, and not named one by one;
+`alr check` names them. A set that repeats an `alr_id` is judged as every
+reader judges it: exact copies (the same record once written in RFC 8785
+canonical form) are written once, as the first copy, and copies that differ are
+all left out and counted.
+
+**Filters.** `--since TIME` and `--until TIME` take an RFC 3339 time with an
+offset (`2026-03-01T00:00:00Z`) and are compared as instants against a record's
+`finished_at`: a record finished at `--since` is in, one finished at `--until`
+is out. `--project P` keeps the records whose `project:` tag, as the readers
+resolve it (the record's own tags and the tag events together), is `P`; a
+superseded record follows the project of its latest version. A tag event, a
+grade or a cost correction goes with the request it targets, so it is written
+when any record of that request is. A plan or an acceptance follows `--project`
+only: the time window does not apply to it. With a filter, an amendment that
+targets no record in the files is left out.
+
+**`--out FILE`** writes the file atomically (a temporary file in the same
+directory, then a rename) with mode 0600 when it is new. It refuses a path that
+is one of the files being read, even through a link, and writes nothing.
+
+**`--redact`** writes each line with its names replaced by keyed hashes, by the
+dashboard's rule (`alr dashboard --redact`): the same value always gives the
+same token, so the result can still be joined, grouped and counted. Replaced:
+every `alr_id`, `supersedes`, request, parent, agent, session, conversation
+and chain id; `task_class`; every tag value (a key of the engine's own, such as
+`project:`, stays readable) and every other tag key; a credential's `id` and
+`label`; a plan's and an acceptance's project, task names, principals, roles,
+notes, evidence and reasons; a grade's comment and grader; a tag event's
+principal and reason; a cost correction's reason and source; and every other
+string the line holds that no field of the spec names. The rule fails closed: a
+string stays readable only when it is the schema name, a word of one of the
+spec's fixed lists in the field that list belongs to (outcome, pricing source,
+origin kind, cost basis, parent inclusion, baseline method, change, a
+credential's kind, a tag event's action, and a turn index space of `eager`), or
+the name of a model, provider or harness that is a plain public name (letters,
+digits and `._+:-`, at most 64 characters). Every other string is replaced,
+including `billing_basis`, `cost_allocation`, `pricing_version`, `runtime`,
+`harness_version` and any text inside `tokens`. So is the name of any member
+the spec does not define, and of every key inside such a member or a tool call.
+Inside `tokens`, the five counts the spec names (`input`, `output`,
+`cache_read`, `cache_write` and `reasoning`) keep their names; any other key
+there is replaced. Numbers, booleans, nulls and timestamps are kept. A project in a record's tag, in
+a plan and in an acceptance gets one token, so a redacted file is as consistent
+as the original.
+
+Without `--redact-key-file` the key is random for the run and thrown away, so
+two runs give different tokens. `--redact-key-file FILE` derives the tokens from
+the file's content (at least 16 random bytes, for example
+`head -c 32 /dev/urandom > FILE`; a shorter file is refused), so the same input
+with the same key gives the same bytes in every run; whoever holds the key can
+test guesses against the tokens, so keep it private. A redacted line is written
+in RFC 8785 form, so the same record in two exports from two files collapses to
+one when they are merged. Every redacted line is read back and judged as the
+same kind of document before anything is written; if one cannot be (a value
+that cannot be a token and still be valid, or a number with no canonical
+form), the export stops, names its `file:line`, and writes nothing.
+
+**`--state FILE`** is the incremental form. It prints every complete line after
+the offset `FILE` holds, byte for byte, whether or not the line is usable or
+valid: a line that is not JSON, a blank line, a document of another schema, an
+invalid record, a line ending in a carriage return and a byte order mark at the
+start of a file all come out as they are. It does no judging and no collapsing,
+and counts nothing. It flushes standard output, and
+only then saves the new offset (atomically, mode 0600, never through a
+symbolic link). If the run dies between the two, the lines come again; none is
+lost. With nothing new it prints nothing and exits 0; a missing `FILE` starts
+from the beginning. A last line with no line terminator may still be being
+written: it is left for a later run. The state keeps, per input file, the
+identity of the file (device and inode, a hash of its first bytes, and a hash of
+the bytes just before the offset), as the syslog cursor does. If a file is
+shorter than the offset, was replaced, or was rewritten before the offset, the
+export refuses with exit status 3, names the file and the cause, and changes
+nothing; remove `FILE` to start over. Two exports on one state file do not
+overlap. `--state` takes no `--out`, filter or `--redact` (exit status 1). It
+cannot tell an earlier run's exact copies from a later one's, so a copy
+appended after its first is printed again, and it cannot tell a line a reader
+would leave out from one it would use: a receiver that merges should
+deduplicate on `alr_id` and judge each line itself (`alr export` without
+`--state` does that judging).
+
+**Exit status.** 0 done; 1 refused (a missing file, a bad time or key file, an
+`--out` that is an input, a refused option); 2 a usage error; 3 a `--state`
+mismatch.
+
+## Sending records over HTTPS: `alr send`
+
+```
+alr send [FILE...] [--destination URL] [--ca-file FILE] [--no-gzip] [--dry-run]
+```
+
+`alr send` posts the record lines already on disk to an ingest endpoint you
+configure, over HTTPS. It connects only to the destination you configure, and
+only when you run it: no hook, adapter or emit path loads its network code, so
+recording a turn never touches the network. It is a reader like the rest of
+`alr`: it takes the same files (none named means the emitters' file; a directory
+contributes its `*.jsonl` files) and changes none of them.
+
+**The destination.** `--destination URL`, an https URL such as
+`https://ingest.example.com` (a port and a path may follow the host), else the
+`destination` key from `ALR_DESTINATION` or your user (provisioned) config.
+There is no default host. A repository's project file never chooses it, not
+even through a `[routing]` grant: a cloned repository must not be able to point
+your token at its own host. On the managed profile only the provisioned value
+counts, and a different `--destination` is refused. Only `https` is accepted. A
+URL with a user name or password is refused (neither is shown), and so is one
+with a query or a fragment. The batches go to `PATH/v1/records` (`POST`).
+
+**The token.** `ALR_SEND_TOKEN`, else the file `send.token` in the OpenALR home
+(`$ALR_EMIT_HOME`, else `~/.alr-emit`). It is sent as `Authorization: Bearer`
+and nowhere else: there is no option for it, an argument `alr send` does not
+know is refused without being repeated, and no message, cursor or record holds
+it. The file must be a regular file, never a link; on Linux and macOS it must
+be yours and grant nothing to group or other (mode 0600). The token is visible
+ASCII with no space, tab, carriage return or line feed; one line feed at the end
+of the file is read as the file's end.
+
+**What is sent.** Each complete line, byte for byte as the file holds it (a
+carriage return or a byte order mark included; the service quarantines a line
+with a byte order mark as `not_json`), each ending in a line feed. Blank lines
+are skipped and counted. A last line with no line feed may still be being
+written: it is left for a later run. A batch is at most 1,000 lines and 1 MiB,
+counted before compression, and smaller when the service says so (a `413`
+reply's `limits`, or the `ALR-Max-Batch-Bytes`, `ALR-Max-Batch-Lines` and
+`ALR-Max-Line-Bytes` headers of any reply). A batch never holds lines of two
+files, and the batches go in file order, one at a time; lines are never
+reordered or grouped.
+
+**A line too large to send.** A line is at most 1 MiB (1,048,576 bytes), or
+less when the service advertises a smaller line limit (a `413` reply's
+`limits`, or the `ALR-Max-Line-Bytes` header); a larger advertised value never
+raises it. A line's size is its bytes without the line feed that ends it; a
+carriage return before the line feed counts. A line of exactly the limit is
+sent. A line over it is never sent: `alr send` skips it and reports it here,
+in the form a quarantined line takes, with its size and its SHA-256 hash and
+never its content, for example
+`records.jsonl:42: line_too_large (1048577 bytes, sha256 9f2c...)`. It counts
+as quarantined, under `line_too_large`, and the cursor passes it as it passes a
+batch the service took, so the next run does not report it again. The lines
+before and after it are batched as usual. A run whose only problem was such
+lines exits 0. That report line and the counts are the only record of it: the
+service never sees the line. `--dry-run` reports it the same way.
+
+The body is gzip-compressed (`Content-Encoding: gzip`)
+unless `--no-gzip`, and always carries a `Content-Length`. TLS always verifies
+the certificate and the host name (TLS 1.2 or newer), against the system's
+trust store or `--ca-file FILE`; nothing turns that off. A redirect is never
+followed.
+
+**Replies.** A batch is taken, and the cursor moves past it, only when the
+service answers `200` with `received` equal to the lines sent and `received`
+equal to `accepted + duplicate + quarantined`. For each batch `alr send` prints
+one line: the lines sent, received, accepted, duplicate and quarantined, and
+each quarantine code with its count; then one line per quarantined line, its
+`file:line` and code. It never prints a line's content. A `413` halves the batch
+by lines (rounded up) and sends it again; the smaller size holds for the rest of
+the run. A `408`, `429`, `5xx`,
+a connection failure or a timeout is retried up to 3 times (4 attempts): the
+wait is the reply's `Retry-After` (seconds or a date, at most 300 seconds), else
+a back-off that doubles from 1 second, drawn at random below that ceiling, at
+most 30 seconds. Each attempt has 60 seconds from the connect to the last byte
+of the reply, and 20 seconds for each network operation in it. A certificate
+that does not verify is never retried.
+
+**The cursor.** One per destination, a small JSON file in `send/` under the
+OpenALR home, mode 0600, kept as the syslog cursor is (the file's identity and a
+hash of the bytes before the offset). It is never the state file of
+`alr export --state`: each keeps its own offset. A file that was replaced,
+shortened or rewritten before the offset is sent again from the start, with a
+warning; the service removes the duplicates by `alr_id`. Two sends to one
+destination do not overlap: the second is refused. With nothing new, `alr send`
+makes no request and exits 0.
+
+**`--dry-run`** prints the batches a send would make now (the files, the lines,
+the bytes; never the content): each file from where the destination's cursor
+stopped, so only what is new. A file the send would send again from the start
+(replaced, shortened or rewritten) is shown from its start, with the same
+warning. It reads the cursor but never locks or writes it, opens no network
+connection, reads no token, and writes nothing.
+
+**Exit status.** 0 sent, or nothing new; 1 refused here (an argument, the
+destination, the token, a send already running, an unreadable cursor); 2 a
+usage error; 4 the service refused the token (`401` or `403`); 5 a reply that
+breaks the protocol (a redirect, a `1xx` or a `2xx` other than `200`, a `200`
+whose counts cannot be read or do not match); 6 the service refused a batch
+(`400`, `415`, another `4xx`, or a `413` for one line); 7 gave up after the
+retries, or a certificate that does not verify. On 4, 5, 6 and 7 the HTTP status
+and the service's `error` code are printed, and the cursor stays after the last
+batch the service took.
+
 ## Installing into a harness: `alr install`
 
 ```
@@ -3959,7 +4290,7 @@ Each of these is a documented gap, not a silent one:
 - One organization price-book key at a time: OpenALR trusts at most two keys, the built-in one included. With two or more organization keys configured, none of them is trusted until the list is cut to one.
 - `alr prices update`'s 60-second deadline (`FETCH_DEADLINE_S`) can be passed in one case: the host-name lookup has no time limit (Python gives it none), so a slow lookup can run past `FETCH_DEADLINE_S`; the fetch is refused as soon as the lookup returns, and nothing is stored. A host with several addresses does not pass it: each connect attempt gets the 20-second timeout (`TIMEOUT_S`) or the time left as it starts, whichever is less.
 - On Python 3.10 a multi-line `price_book_keys` array is not read: the whole user config fails to load. Write it on one line.
-- Nothing in this release transmits by `transmit` and `destination`: a routed `transmit` or `destination` is recorded and shown only; the notice "records go to `<destination>`" names the configured route.
+- A routed `transmit` or `destination` is recorded and shown only: nothing sends by `transmit`, and a project file's `destination` is never where `alr send` goes. `alr send` is the one command that sends, only when you run it, to the destination you give it (`--destination`, `ALR_DESTINATION` or your user config); the notice "records go to `<destination>`" names the configured route.
 - The Hermes plugin resolves its record file once, when it loads, from the gateway's working directory, so its route notice is once per gateway process.
 - `allow_log_dirs` is matched case-sensitively against the resolved path; on a case-folding file system a pattern spelled in another case does not match (it fails closed). An IPv6 destination matches only the identical spelling.
 - A comment that is exactly `t <N>` or `-t <N>` (one whole number) cannot be written with `/alr-grade`; it is read as a turn number. `alr grade --comment` can still write it.

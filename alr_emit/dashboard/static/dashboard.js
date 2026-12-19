@@ -1,6 +1,6 @@
 /* Agent labor dashboard, first page.
  *
- * Reads the one data document (window.ALR_DASHBOARD_DATA, data_version "9"),
+ * Reads the one data document (window.ALR_DASHBOARD_DATA, data_version "10"),
  * expands its columns and adds up rows the Python engine has already resolved.
  * It resolves nothing: no supersession, correction, tag or estimate rule lives
  * here. Every string from the records reaches the page through textContent or
@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var KNOWN_VERSION = "9";
+  var KNOWN_VERSION = "10";
   var BASES = [
     ["metered", "Metered"],
     ["api_equivalent", "API-Equivalent"],
@@ -789,7 +789,27 @@
     cols.sh_alloc = column(table, "sh_alloc");
     cols.sh_partial = column(table, "sh_partial");
     cols.sh_over = column(table, "sh_over");
+    /* Turns are counted from turn records only (a row with a turn_index). A session record
+     * states the turn count of its whole session, which its turn records already make up:
+     * counted again it doubles them. A row with no turn_index counts its turns only when its
+     * session holds no numbered turn at all (older records, or a harness that does not number
+     * turns), where it is all there is. A row `alr turns` lists as `sub` (a child turn; the sub
+     * column is the engine's own verdict, render.is_sub) is no turn of the session and is not
+     * counted. The set is read over the whole table, so a period filter does not change which
+     * rows count. */
+    cols.turn_index = column(table, "turn_index");
+    cols.session = column(table, "session");
+    cols.sub = column(table, "sub");
+    cols.numbered = {};
+    for (var i = 0; i < table.n; i++) {
+      if (cols.turn_index[i] !== null && cols.session[i] >= 0) { cols.numbered[cols.session[i]] = true; }
+    }
     return cols;
+  }
+
+  function countsTurns(c, i) {
+    if (c.sub[i] === 1) { return false; }
+    return c.turn_index[i] !== null || c.session[i] < 0 || c.numbered[c.session[i]] !== true;
   }
 
   /* A share, in whole nano-dollars as the document holds it: added to (or, for a share taken,
@@ -866,7 +886,7 @@
       agg.tokens[kind] += c["tok_" + kind][i];
       if (agg.tokens[kind] > MAX_SAFE) { agg.tokensUnsafe[kind] = true; }
     }
-    if (c.turns[i] !== null) { agg.turns.sum += c.turns[i]; agg.turns.known += 1; }
+    if (c.turns[i] !== null && countsTurns(c, i)) { agg.turns.sum += c.turns[i]; agg.turns.known += 1; }
     if (c.wall_ms[i] !== null) { agg.wall.sum += c.wall_ms[i]; agg.wall.known += 1; }
     if (c.grade[i] !== null) { agg.grade.sum += c.grade[i]; agg.grade.n += 1; }
   }
@@ -1181,14 +1201,23 @@
     return grouped(value);
   }
 
-  function table(headers, rows, numericFrom) {
+  /* A column kept on one line (class nowrap): the stylesheet lets a cell break anywhere, which
+   * splits a short word such as "accepted" in a narrow column. nowrap: column indexes, or none. */
+  function markNoWrap(node, nowrap, i) {
+    if (nowrap && nowrap.indexOf(i) >= 0) { node.className = node.className ? node.className + " nowrap" : "nowrap"; }
+    return node;
+  }
+
+  function table(headers, rows, numericFrom, nowrap) {
     var t = el("table");
     var head = el("tr");
-    headers.forEach(function (h, i) { head.appendChild(cell("th", h, i >= numericFrom)); });
+    headers.forEach(function (h, i) { head.appendChild(markNoWrap(cell("th", h, i >= numericFrom), nowrap, i)); });
     t.appendChild(head);
     rows.forEach(function (row) {
       var tr = el("tr");
-      row.forEach(function (text, i) { tr.appendChild(cell(i === 0 ? "th" : "td", text, i >= numericFrom)); });
+      row.forEach(function (text, i) {
+        tr.appendChild(markNoWrap(cell(i === 0 ? "th" : "td", text, i >= numericFrom), nowrap, i));
+      });
       t.appendChild(tr);
     });
     return t;
@@ -1226,7 +1255,7 @@
     var more = [];
     var head = el("tr");
     model.headers.forEach(function (h, i) {
-      var th = cell("th", h, i >= model.numericFrom);
+      var th = markNoWrap(cell("th", h, i >= model.numericFrom), model.nowrap, i);
       if (primary.indexOf(i) < 0) { th.setAttribute("data-more", "1"); more.push(th); }
       head.appendChild(th);
     });
@@ -1253,7 +1282,7 @@
           c.appendChild(button);
           c.appendChild(firstText ? firstText(r, text) : document.createTextNode(String(text)));
         } else {
-          c = cell("td", text, i >= model.numericFrom);
+          c = markNoWrap(cell("td", text, i >= model.numericFrom), model.nowrap, i);
         }
         if (primary.indexOf(i) < 0) {
           c.setAttribute("data-more", "1");
@@ -3241,7 +3270,8 @@
         "session to see its turns below; records with no session are grouped under (none).", "note"));
       shown.push(el("p",
         "A figure marked (incomplete) is a minimum: part of its cost is missing. The drill-down shows every " +
-        "record of a session, even outside the period. Turns is the sum of the turn counts the records state.",
+        "record of a session, even outside the period. Turns is the sum of the turn counts of the " +
+        "turn records; in a session with numbered turns, a row with no turn number (a session record, an auxiliary call) and a child turn are not counted.",
         "note"));
       if (list.synthetic_left_out > 0) {
         shown.push(el("p", count(list.synthetic_left_out) + " synthetic record(s) left out of this list.", "note"));
@@ -3829,7 +3859,7 @@
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-label", label);
     if (!primary) {
-      wrap.appendChild(table(model.headers, model.body, model.numericFrom));
+      wrap.appendChild(table(model.headers, model.body, model.numericFrom, model.nowrap));
       return wrap;
     }
     /* in two rows, the Expand all / Collapse all button, then the region holding the table */
@@ -3917,6 +3947,8 @@
    * Status, Budget (USD) and AC (USD) stay in the Tasks row; Task, Baseline Value (USD), AC (USD) and
    * Leverage (Baseline / AC) in the Worth It row. A wider screen keeps the full tables. */
   var EV_TASKS_PRIMARY = [0, 1, 2, 6];
+  /* The Status column (accepted, withdrawn, in progress, planned) stays on one line. */
+  var EV_TASKS_NOWRAP = [1];
   var EV_WORTH_PRIMARY = [0, 1, 4, 6];
 
   function evText(value) {
@@ -4048,8 +4080,8 @@
     "does not name is its project's, from the project list) and their AC, joined by the task: tag. " +
     "Each key splits the same budget: the keys are never added together.";
 
-  function evTable(label, headers, body, numericFrom) {
-    return { label: label, headers: headers, body: body, numericFrom: numericFrom };
+  function evTable(label, headers, body, numericFrom, nowrap) {
+    return { label: label, headers: headers, body: body, numericFrom: numericFrom, nowrap: nowrap };
   }
 
   /* A cost basis as the page shows it, in the page's one spelling. Only the shown text is
@@ -4110,7 +4142,7 @@
         var spent = evSpend(t.ac);
         return [evText(t.task), evStatus(t), evPlaces(t.budget_usd), evText(t.planned_start),
           evText(t.planned_finish), evPlaces(t.pv), spent[0], spent[1], evAcceptance(t.acceptance)];
-      }), 2), phone: EV_TASKS_PRIMARY });
+      }), 2, EV_TASKS_NOWRAP), phone: EV_TASKS_PRIMARY });
     evShareNotes(m, plan);
     var byTag = plainObject(plan.by_tag);
     var tagRows = [];

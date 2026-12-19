@@ -307,12 +307,26 @@ def cost_cell(corpus: Corpus, record: dict[str, Any]) -> str:
     return ", ".join(texts)
 
 
+def is_sub(corpus: Corpus, record: dict[str, Any]) -> bool:
+    """Whether ``alr turns`` lists ``record`` as ``sub``, a subagent's record: it names a
+    parent request, and either a current record of that request has a turn index, or no
+    current record of it is held and the record's request id carries a ``:sub:`` segment
+    (a child turn written while its parent turn is still open). The one rule: the
+    dashboard's ``sub`` column is this function's answer."""
+    parent = record.get("parent_request_id")
+    if not parent:
+        return False
+    held = corpus.current_by_request.get(parent, [])
+    return any(p.get("turn_index") is not None for p in held) or (
+        not held and ":sub:" in str(record.get("request_id")))
+
+
 def turn_label(corpus: Corpus, record: dict[str, Any], ordinal: int,
                numbered: dict[Any, dict[int, dict[str, Any]]] | None = None) -> str:
     """The ``#`` cell of ``alr turns``.
 
-    A subagent's record is ``sub`` (its parent is itself a turn record, or its
-    request id carries a ``:sub:`` segment); a session record (no turn index, no
+    A subagent's record is ``sub`` (``is_sub``: its parent is itself a turn record, or its
+    parent is not held and its request id carries a ``:sub:`` segment); a session record (no turn index, no
     parent, and turn records name it as their parent) is ``session``; any
     other record with a turn index shows that index, so a root turn that is a
     child of its session record reads as its turn number, not ``sub``. A finished
@@ -327,9 +341,7 @@ def turn_label(corpus: Corpus, record: dict[str, Any], ordinal: int,
     parent = record.get("parent_request_id")
     index = record.get("turn_index")
     if parent:
-        held = corpus.current_by_request.get(parent, [])
-        if any(p.get("turn_index") is not None for p in held) or (
-                not held and ":sub:" in str(record.get("request_id"))):
+        if is_sub(corpus, record):
             return "sub"
     elif index is None and any(
             r.get("parent_request_id") == record.get("request_id")

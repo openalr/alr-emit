@@ -115,7 +115,7 @@ def _no_ambient_tags(monkeypatch, tmp_path_factory):
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path_factory.mktemp("xdg-state")))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("xdg-config")))
     for name in ("ALR_TRANSMIT", "ALR_DESTINATION", "ALR_TASK_CLASS", "ALR_LOG_DIR",
-                 "ALR_PROFILE"):
+                 "ALR_PROFILE", "ALR_SEND_TOKEN"):
         monkeypatch.delenv(name, raising=False)
 
 

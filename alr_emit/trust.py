@@ -168,8 +168,14 @@ def summary_lines(path: Path, cfg: cf.Config | None, parsed: dict[str, Any] | No
     ``[routing]`` table (``modes``) would take from it, and what is refused."""
     lines = [f"alr: this repository has project settings: {clean(str(path))}"]
     if parsed:
-        shown = "; ".join(f"{clean(k)} = {cf.attempt_text(v)}"
-                          for k, v in parsed.items() if k in cf.PROJECT_FACTS)
+        split = _default_tags(parsed)
+        # Only the default_tags the load would apply are shown; the rest are listed as
+        # refused below (a malformed value is shown as it is: the load refuses it whole).
+        facts = {k: (split[0] if k == "default_tags" and split is not None else v)
+                 for k, v in parsed.items() if k in cf.PROJECT_FACTS}
+        if split is not None and not split[0]:
+            del facts["default_tags"]
+        shown = "; ".join(f"{clean(k)} = {cf.attempt_text(v)}" for k, v in facts.items())
         if shown:
             lines.append("  " + shown)
         routes = "; ".join(f"{clean(k)} = {cf.route_text(v)}"
@@ -205,8 +211,29 @@ def refused_names(parsed: Mapping[str, Any],
     which ``Config.notes`` names once instead, and a routing key the user's
     ``[routing]`` table (``modes``) takes from a project file."""
     routed = _routed(modes)
-    return [k for k in parsed if k not in cf.PROJECT_FACTS and k not in cf.USER_ONLY_TABLES
-            and k not in routed]
+    names = [k for k in parsed if k not in cf.PROJECT_FACTS and k not in cf.USER_ONLY_TABLES
+             and k not in routed]
+    split = _default_tags(parsed)
+    if split is not None and split[1]:
+        # the default_tags a repository may not set (an effort: tag, say), by entry number
+        numbers = [n for n, _tag in split[1]]
+        names.append(f"default_tags entr{'ies' if len(numbers) != 1 else 'y'} "
+                     + " ".join(str(n) for n in numbers[:8]) + (" ..." if len(numbers) > 8 else ""))
+    return names
+
+
+def _default_tags(parsed: Mapping[str, Any]) -> tuple[list[str], list[tuple[int, str]]] | None:
+    """A project file's ``default_tags`` as the load splits it (``config.project_default_tags``):
+    the tags it would apply and the ones it refuses, or None when the file sets none or sets
+    a value that is not a list of strings."""
+    if "default_tags" not in parsed:
+        return None
+    try:
+        tags = cf._coerce("default_tags", parsed["default_tags"], "project")
+    except cf.ConfigError:
+        return None
+    kept, outside, invalid = cf.project_default_tags(tags)
+    return kept, sorted(outside + invalid)
 
 
 def trust(path: Path, env: Mapping[str, str], out: TextIO, *, yes: bool,

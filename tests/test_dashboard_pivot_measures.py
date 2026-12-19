@@ -113,6 +113,20 @@ def test_turns_and_wall_time_are_summed_over_the_records_that_have_them(tmp_path
     assert cell(table, "2026-10-02", "Turns") == "n/a"
 
 
+def test_turns_are_counted_from_turn_records_not_a_session_records_own_count(tmp_path):
+    # session s1: four turn records of one turn each, and the session record stating its 4
+    # turns (16 turns shown as 32 before); session s2 has only a record with no turn_index, whose
+    # count is all there is; a record with no session counts its own
+    docs = [rec(session_id="s1", turn_index=n, turns=1, **at("10-01", 8 + n)) for n in range(1, 5)]
+    docs += [rec(session_id="s1", turns=4, **at("10-01", 14)),
+             rec(session_id="s2", turns=2, **at("10-01", 15)),
+             rec(turns=3, **at("10-01", 16))]
+    page = page_for(tmp_path, docs, [{"down": ["day"]}])
+    by_day = {r["labels"][0]: r["figures"] for r in page["pivots"][0]["result"]["lines"]}
+    assert by_day["2026-10-01"]["turns"] == 4 + 2 + 3
+    assert cell(page["pivots"][0]["table"], "(total)", "Turns") == "9"
+
+
 def test_grade_mean_and_graded_share_count_records(tmp_path):
     docs = [rec(request_id="g1", **at("10-01")), rec(request_id="g2", **at("10-01", 13)),
             rec(request_id="g3", **at("10-02")),

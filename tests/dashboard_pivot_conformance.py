@@ -116,7 +116,15 @@ def figures_of(doc, rows, shares=False, reserved=False) -> dict:
         for i in rows) for b in BASES}
     out["estimate_lower_bound"] = any(c["est_lower"][i] for i in rows)
     out["unknown"] = sum(c["unknown"][i] for i in rows)
-    turns = [c["turns"][i] for i in rows if c["turns"][i] is not None]
+    # turns come from turn records (a turn_index); a row without one counts only when its
+    # session holds no numbered turn at all (read over the whole document, not the period)
+    numbered = {c["session"][i] for i in range(len(c["session"]))
+                if c["turn_index"][i] is not None and c["session"][i] >= 0}
+    # a row `alr turns` lists as ``sub`` (a child turn: the sub column, the engine's verdict) is not
+    # counted
+    turns = [c["turns"][i] for i in rows if c["turns"][i] is not None
+             and c["sub"][i] != 1 and (
+        c["turn_index"][i] is not None or c["session"][i] < 0 or c["session"][i] not in numbered)]
     wall = [c["wall_ms"][i] for i in rows if c["wall_ms"][i] is not None]
     grades = [c["grade"][i] for i in rows if c["grade"][i] is not None]
     out["turns"], out["wall_ms"] = (sum(turns) if turns else None), (sum(wall) if wall else None)

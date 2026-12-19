@@ -1,6 +1,6 @@
 # Dashboard data contract
 
-`data_version: "9"`. Produced by `alr_emit.dashboard.build_data(paths, price_book=None,
+`data_version: "10"`. Produced by `alr_emit.dashboard.build_data(paths, price_book=None,
 tz="local", include_synthetic=False, redact=False, as_of=None, project_names=None)`. A front end filters and sums
 these rows; it resolves nothing (no supersession, correction, parent-inclusion, tag
 or estimate rule lives outside the viewer engine).
@@ -23,6 +23,15 @@ This contract and its tests name four rules:
 
 ## Changelog
 
+- **Version 10**: one column is added, `sub` (see Columns): 1 when `alr turns` lists the row as
+  `sub`, a child turn, by the engine's own rule (`render.is_sub`): the record names a parent
+  request, and either a current record of that request has a turn index, or none is held and the
+  record's request id carries a `:sub:` segment (a child turn written while its parent turn is still
+  open). The page counts no turns of a `sub` row and no longer works the first half of that rule
+  out from `request` and `parent_request`, so the second half, which a reader cannot see in the
+  document, is followed too. No column is removed, renamed or re-typed, and every other column and
+  key holds what it held in version 9. The version changes because a column was added; a reader
+  of version 9 would count a child turn whose parent turn is not yet in the file.
 - **Version 9** (before first release): one column is added, `sh_over` (see Shares): 1 when
   the shares taken off the row's cost exceed it by more than the tolerance
   (`summary.SHARE_TOLERANCE_USD`, 1e-9 USD), decided once by the engine on the unrounded sums
@@ -110,7 +119,7 @@ the tag index once, as `<key>:(ambiguous)`, and an empty value (`project:`) is t
 
 | key | type | meaning |
 |---|---|---|
-| `data_version` | string | `"9"` |
+| `data_version` | string | `"10"` |
 | `header` | object | see Header |
 | `rows` | int | N, the length of every column |
 | `dicts` | object | per string column (every dictionary column except `request`): array of distinct strings |
@@ -188,6 +197,7 @@ the column holds unchanged.
 | `grade` | int 1-5 | null when ungraded | `Corpus.latest_grade[request_id]` |
 | `partial` | 0/1 | never null | record `cost_is_partial` |
 | `synthetic` | 0/1 | never null | record `synthetic` |
+| `sub` | 0/1 | never null | 1 when `alr turns` lists the record as `sub` (a child turn): `render.is_sub(corpus, record)`, the function `alr turns` labels with, so the parent lookup holds every current record, a synthetic one included, whatever `include_synthetic` says; else 0. The page counts no turns of a row whose `sub` is 1 |
 | `tok_input`, `tok_output`, `tok_cache_read`, `tok_cache_write` | int | 0 | record `tokens`, 0 for a row whose `verdict` is `included` (its tokens are its parent's) |
 | `tok_reasoning` | int | 0 | as above; a breakdown of `tok_output`, never added to it |
 | `cost_metered`, `cost_api_equivalent`, `cost_unstated` | float | null when no known figure of that basis is booked on the row | sum of `Corpus.bookings[alr_id]` with that `basis` and a known `cost_usd` |
@@ -613,7 +623,8 @@ read beside the records: never records and never `problems`; `alr check` lists t
 `rows_ambiguous_<key>` for each reserved key.
 
 The lists carry the detail: `problems` (`source`, `reason`: invalid lines, schema
-failures, repeated `alr_id`s, unreadable files), `other_schemas` (schema -> count;
+failures, repeated `alr_id`s whose copies differ, unreadable files; exact copies are
+read as one record and are not a problem), `other_schemas` (schema -> count;
 plans and acceptances, `alr-plan/0.1` and `alr-acceptance/0.1`, are read beside the
 records and are not counted here; their counts are the three above),
 `ignored_supersedes_links`, `ambiguous_cost_corrections`, `ignored_cost_corrections`,

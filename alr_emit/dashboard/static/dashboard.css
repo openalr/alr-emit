@@ -24,6 +24,7 @@ table { border-collapse: collapse; margin: 0.5rem 0; }
 th, td { border: 1px solid #8884; padding: 0.25rem 0.6rem; text-align: left; }
 .tablewrap { overflow-x: auto; }
 .tablewrap td, .tablewrap th { overflow-wrap: anywhere; }
+.tablewrap td.nowrap, .tablewrap th.nowrap { overflow-wrap: normal; white-space: nowrap; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .note { opacity: 0.8; max-width: 55rem; }
 .bad { font-weight: bold; }
